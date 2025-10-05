@@ -1,0 +1,89 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Omni Documentation",
+  "colors": {
+    "primary": "#4F46E5",
+    "light": "#818CF8",
+    "dark": "#3730A3"
+  },
+  "favicon": {
+    "light": "/logo/omni-logo-dark-256.png",
+    "dark": "/logo/omni-logo-256.png"
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Getting Started",
+        "pages": ["index", "quickstart", "architecture"]
+      },
+      {
+        "group": "Deployment",
+        "pages": [
+          "deployment/overview",
+          "deployment/docker-compose",
+          "deployment/aws-terraform",
+          "deployment/configuration",
+          "deployment/requirements"
+        ]
+      },
+      {
+        "group": "Connectors",
+        "pages": [
+          "connectors/overview",
+          "connectors/google-workspace",
+          "connectors/slack",
+          "connectors/atlassian",
+          "connectors/filesystem",
+          "connectors/permissions"
+        ]
+      },
+      {
+        "group": "User Guide",
+        "pages": [
+          "user-guide/search",
+          "user-guide/ai-assistant",
+          "user-guide/filters",
+          "user-guide/access-control"
+        ]
+      },
+      {
+        "group": "Administration",
+        "pages": [
+          "admin/user-management",
+          "admin/connector-management",
+          "admin/monitoring",
+          "admin/backup-restore",
+          "admin/upgrades"
+        ]
+      },
+      {
+        "group": "Operations",
+        "pages": [
+          "operations/troubleshooting",
+          "operations/performance-tuning",
+          "operations/security",
+          "operations/logging"
+        ]
+      }
+    ],
+    "global": {
+      "anchors": [
+        {
+          "anchor": "GitHub",
+          "href": "https://github.com/getomnico/omni",
+          "icon": "github"
+        }
+      ]
+    }
+  },
+  "logo": {
+    "light": "/logo/omni-logo-full.svg",
+    "dark": "/logo/omni-logo-full-dark.svg"
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/getomnico/omni"
+    }
+  }
+}

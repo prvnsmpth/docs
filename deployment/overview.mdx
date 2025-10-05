@@ -1,0 +1,221 @@
+---
+title: "Deployment Overview"
+description: "Choose the right deployment strategy for your needs"
+---
+
+Omni supports multiple deployment strategies to fit different use cases, from local development to enterprise-scale production deployments.
+
+## Deployment Options
+
+<CardGroup cols={2}>
+  <Card title="Docker Compose" icon="docker" href="/deployment/docker-compose">
+    Development, small teams, single-server deployments
+  </Card>
+
+  <Card title="AWS Terraform" icon="aws" href="/deployment/aws-terraform">
+    Production, enterprise deployments, high availability
+  </Card>
+</CardGroup>
+
+## Architecture Components
+
+All deployment options include these core components:
+
+### Core Services
+- **omni-web**: SvelteKit frontend and API backend
+- **omni-searcher**: Search query processing and ranking
+- **omni-indexer**: Document processing and indexing
+- **omni-ai**: Embedding generation and LLM orchestration
+
+### Connector Services
+- **omni-google-connector**: Google Drive and Gmail sync
+- **omni-slack-connector**: Slack messages and files sync
+- **omni-atlassian-connector**: Confluence and JIRA sync
+- **omni-filesystem-connector**: Local/network filesystem sync
+
+### Infrastructure
+- **PostgreSQL**: Primary database with pg_search and pgvector
+- **Redis**: Caching and session management
+- **Load Balancer**: Traffic distribution (Caddy or ALB)
+
+## Deployment Workflows
+
+### Docker Compose Workflow
+
+```mermaid
+graph TD
+    A[Clone Repository] --> B[Configure .env]
+    B --> C[docker compose up]
+    C --> D[Access at localhost:3000]
+    D --> E[Configure Connectors]
+```
+
+**Time to production**: 10-15 minutes
+
+### AWS Terraform Workflow
+
+```mermaid
+graph TD
+    A[Clone Repository] --> B[Configure terraform.tfvars]
+    B --> C[terraform init]
+    C --> D[terraform plan]
+    D --> E[terraform apply]
+    E --> F[Configure DNS]
+    F --> G[Access via custom domain]
+    G --> H[Configure Connectors]
+```
+
+**Time to production**: 30-45 minutes
+
+
+## Resource Requirements
+
+### Development & Small Teams
+- **CPU**: 4-8 cores
+- **RAM**: 8-16 GB
+- **Storage**: 50-200 GB SSD
+- **Documents**: Up to 500K
+- **Users**: 1-50
+
+### Production Deployments
+- **CPU**: 16+ cores
+- **RAM**: 32+ GB
+- **Storage**: 500 GB+ SSD
+- **Documents**: 500K-10M+
+- **Users**: 50-1000+
+
+See [Resource Requirements](/deployment/requirements) for detailed specifications.
+
+## Database
+
+Omni uses **ParadeDB**, a PostgreSQL distribution optimized for search:
+- Built-in BM25 ranking for full-text search
+- Vector similarity search with pgvector
+- Faster indexing and queries
+- Better memory management
+- Native search analytics
+
+ParadeDB provides a single database for everything - documents, vectors, user data, and search indexes - simplifying the architecture while delivering excellent performance for up to 10M+ documents.
+
+## LLM Options
+
+Choose your LLM provider based on requirements:
+
+### Anthropic Claude (Easiest)
+- **Setup**: Just add API key
+- **Cost**: Pay per token
+- **Best for**: Quick start, variable usage
+- **Privacy**: Data sent to Anthropic
+
+### Self-Hosted vLLM (Most Private)
+- **Setup**: Requires GPU (recommended) or CPU
+- **Cost**: Infrastructure only
+- **Best for**: High volume, data privacy
+- **Privacy**: Data stays in your infrastructure
+
+### AWS Bedrock (AWS Customers)
+- **Setup**: AWS account with Bedrock access
+- **Cost**: Pay per token (competitive)
+- **Best for**: Existing AWS deployments
+- **Privacy**: Data stays in your AWS account
+
+### OpenAI (Alternative)
+- **Setup**: Just add API key
+- **Cost**: Pay per token
+- **Best for**: Testing, comparison
+- **Privacy**: Data sent to OpenAI
+
+See [Configuration](/deployment/configuration) for detailed LLM setup.
+
+## Network Requirements
+
+### Docker Compose
+- **Inbound**: Port 80/443 (if exposing publicly)
+- **Outbound**: Internet access for LLM APIs and connector sources
+- **Internal**: All services communicate via Docker network
+
+### AWS Terraform
+- **Inbound**: ALB (80/443) in public subnets
+- **Outbound**: NAT Gateway for ECS tasks
+- **Internal**: Private subnets for all services
+
+## Security Considerations
+
+### Required for Production
+- HTTPS/TLS encryption (use valid certificate)
+- Strong passwords and secrets
+- Regular security updates
+- Firewall rules (whitelist IP ranges)
+- Database encryption at rest
+- Backup strategy
+
+### Recommended
+- VPN or bastion host for admin access
+- Multi-factor authentication (MFA)
+- Audit logging
+- Intrusion detection
+- Regular security scans
+- Disaster recovery plan
+
+See [Security](/operations/security) for comprehensive security hardening.
+
+## Cost Estimation
+
+### Docker Compose (Self-Hosted)
+- **Infrastructure**: $50-200/month
+  - Server: $40-150/month (Hetzner, DigitalOcean, AWS EC2)
+  - Storage: $10-50/month
+- **LLM API**: $50-500/month (depends on usage)
+- **Total**: $100-700/month
+
+### AWS Terraform
+- **Infrastructure**: $200-1000+/month
+  - ECS Fargate: $50-300/month
+  - RDS/ParadeDB: $50-400/month
+  - ElastiCache: $30-150/month
+  - ALB: $25/month
+  - Data transfer: $20-100/month
+  - S3 storage: $5-50/month
+- **LLM API**: $50-500/month (or $0 if self-hosted)
+- **Total**: $250-1500+/month
+
+
+## Migration Path
+
+Start small and scale as needed:
+
+```
+Docker Compose (Dev)
+    ↓
+Docker Compose (Production - Single Server)
+    ↓
+AWS Terraform (Small - Single AZ)
+    ↓
+AWS Terraform (HA - Multi-AZ)
+```
+
+Data migration tools are provided to move between deployment types.
+
+## Next Steps
+
+Choose your deployment path:
+
+<CardGroup cols={2}>
+  <Card title="Docker Compose" icon="docker" href="/deployment/docker-compose">
+    Start with self-hosted deployment
+  </Card>
+  <Card title="AWS Terraform" icon="aws" href="/deployment/aws-terraform">
+    Deploy to AWS with Terraform
+  </Card>
+</CardGroup>
+
+Or learn more about:
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="gear" href="/deployment/configuration">
+    Environment variables and settings
+  </Card>
+  <Card title="Requirements" icon="list-check" href="/deployment/requirements">
+    Detailed resource requirements
+  </Card>
+</CardGroup>
