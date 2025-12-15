@@ -3,602 +3,135 @@ title: "Docker Compose Deployment"
 description: "Deploy Omni with Docker Compose for development or single-server production"
 ---
 
-Docker Compose provides the simplest way to deploy Omni. It's perfect for development, testing, small teams, or single-server production deployments.
+Docker Compose is the simplest deployment option, suitable for development, small teams (up to ~100 users), and single-server production with up to 1-2M documents.
 
-## When to Use Docker Compose
-
-**✅ Good for**:
-- Development and testing environments
-- Small to medium teams (1-100 users)
-- Up to 1-2 million documents
-- Single-server deployments
-- Quick proof-of-concept
-- Cost-conscious deployments
-
-**❌ Consider alternatives for**:
-- High availability requirements (multi-server)
-- Auto-scaling needs
-- Very large document collections (10M+)
-- Enterprise compliance requirements
-- Multi-region deployments
+For high availability, auto-scaling, or multi-region deployments, see [AWS Deployment with Terraform](/deployment/aws-terraform).
 
 ## Prerequisites
 
-Before you begin, ensure you have:
+- Docker 24.0+ with Compose v2
+- Linux (Ubuntu 22.04+), macOS, or Windows with WSL2
 
-- **Docker** 24.0+ with Docker Compose v2
-- **Operating System**: Linux (Ubuntu 22.04+), macOS, or Windows with WSL2
-- **Hardware**: See minimum requirements below
-- **Domain** (optional): Required for HTTPS and Google Workspace webhooks
-
-### Minimum Hardware Requirements
-
-| Component | Minimum | Recommended |
-|-----------|---------|-------------|
+| Resource | Minimum | Recommended |
+|----------|---------|-------------|
 | CPU | 4 cores | 8+ cores |
 | RAM | 8 GB | 16+ GB |
 | Storage | 50 GB SSD | 200+ GB SSD |
-| Network | 100 Mbps | 1 Gbps |
 
-See [Resource Requirements](/deployment/requirements) for detailed sizing.
-
-## Installation Steps
-
-### Step 1: Clone the Repository
+## Quick Start
 
 ```bash
+# Clone and setup
 git clone https://github.com/getomnico/omni.git
 cd omni
-```
-
-### Step 2: Create Environment File
-
-Copy the example environment file:
-
-```bash
 cp .env.example .env
 ```
 
-### Step 3: Configure Environment Variables
-
-Edit `.env` and set the required variables. At minimum, configure:
-
-<AccordionGroup>
-  <Accordion title="Database Configuration">
-    ```bash
-    # PostgreSQL Configuration
-    DATABASE_HOST=postgres
-    DATABASE_PORT=5432
-    DATABASE_NAME=omni
-    DATABASE_USER=omni
-    DATABASE_PASSWORD=your-secure-password-here  # ⚠️ CHANGE THIS
-
-    # Generate secure password
-    DATABASE_PASSWORD=$(openssl rand -base64 32)
-    ```
-  </Accordion>
-
-  <Accordion title="Security Configuration">
-    ```bash
-    # Session Management
-    SESSION_SECRET=your-32-character-secret-key  # ⚠️ CHANGE THIS
-
-    # Data Encryption
-    ENCRYPTION_KEY=your-32-character-encryption-key  # ⚠️ CHANGE THIS
-    ENCRYPTION_SALT=your-16-char-salt  # ⚠️ CHANGE THIS
-
-    # Generate secure secrets
-    SESSION_SECRET=$(openssl rand -hex 16)
-    ENCRYPTION_KEY=$(openssl rand -hex 16)
-    ENCRYPTION_SALT=$(openssl rand -hex 8)
-    ```
-  </Accordion>
-
-  <Accordion title="Application Configuration">
-    ```bash
-    # Application URL (change for production)
-    APP_URL=http://localhost:3000
-
-    # For production with domain:
-    # APP_URL=https://omni.yourcompany.com
-
-    # Environment
-    NODE_ENV=production
-    LOG_LEVEL=info
-    ```
-  </Accordion>
-
-  <Accordion title="LLM Provider Configuration">
-    Choose one LLM provider:
-
-    **Option 1: Anthropic (Easiest)**
-    ```bash
-    LLM_PROVIDER=anthropic
-    ANTHROPIC_API_KEY=sk-ant-your-api-key-here
-    ```
-
-    **Option 2: Self-hosted vLLM (Most Private)**
-    ```bash
-    LLM_PROVIDER=vllm
-    VLLM_URL=http://vllm:8000
-    VLLM_MODEL=meta-llama/Llama-2-7b-chat-hf
-    ```
-
-    **Option 3: AWS Bedrock**
-    ```bash
-    LLM_PROVIDER=bedrock
-    AWS_REGION=us-east-1
-    AWS_ACCESS_KEY_ID=your-access-key
-    AWS_SECRET_ACCESS_KEY=your-secret-key
-    BEDROCK_MODEL_ID=anthropic.claude-v2
-    ```
-  </Accordion>
-
-  <Accordion title="Embeddings Configuration">
-    ```bash
-    # Jina AI for embeddings (get free key at jina.ai)
-    EMBEDDING_PROVIDER=jina
-    JINA_API_KEY=your-jina-api-key-here
-    JINA_MODEL=jina-embeddings-v3
-    ```
-  </Accordion>
-
-  <Accordion title="Redis Configuration">
-    ```bash
-    REDIS_HOST=redis
-    REDIS_PORT=6379
-    REDIS_PASSWORD=  # Leave empty for no password (dev)
-    # For production, set a password:
-    # REDIS_PASSWORD=$(openssl rand -base64 32)
-    ```
-  </Accordion>
-</AccordionGroup>
-
-See [Configuration Reference](/deployment/configuration) for all available options.
-
-### Step 4: Choose Deployment Mode
-
-Omni provides different Docker Compose profiles for different scenarios:
-
-#### Development Mode
-
-Includes hot-reload, exposed ports for debugging, and development tools:
+Edit `.env` with required configuration:
 
 ```bash
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.dev.yml \
-  --env-file .env up -d
+# Database (generate secure password: openssl rand -base64 32)
+DATABASE_HOST=postgres
+DATABASE_PORT=5432
+DATABASE_NAME=omni
+DATABASE_USER=omni
+DATABASE_PASSWORD=CHANGE_ME
+
+# Security (generate: openssl rand -hex 16)
+SESSION_SECRET=CHANGE_ME
+ENCRYPTION_KEY=CHANGE_ME
+ENCRYPTION_SALT=CHANGE_ME  # 16 chars
+
+# Application
+APP_URL=http://localhost:3000  # or https://omni.yourcompany.com
+NODE_ENV=production
+
+# LLM Provider (choose one)
+LLM_PROVIDER=anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+
+# Embeddings
+EMBEDDING_PROVIDER=jina
+JINA_API_KEY=...
+
+# Redis
+REDIS_HOST=redis
+REDIS_PORT=6379
 ```
 
-**Features**:
-- Source code mounted for hot-reload
-- All service ports exposed
-- Verbose logging
-- Development tools included
+See [Configuration Reference](/deployment/configuration) for all options.
 
-#### Production Mode (Without vLLM)
+## Start Services
 
-Uses pre-built images from GitHub Container Registry:
+For convenience, define an alias:
 
 ```bash
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml \
-  --env-file .env up -d
+alias omni-compose="docker compose -f docker/docker-compose.yml -f docker/docker-compose.prod.yml --env-file .env"
 ```
 
-**Features**:
-- Optimized production images
-- Only necessary ports exposed
-- Production logging levels
-- Automatic health checks
+Start Omni:
+```bash
+omni-compose up -d
+```
 
-#### Production Mode (With vLLM)
+Monitor startup (2-5 min for first run):
+```bash
+omni-compose logs -f
+omni-compose ps  # all services should show "healthy"
+```
 
-Includes self-hosted LLM inference server:
+Access at `http://localhost:3000`. First user becomes admin.
+
+## Services
+
+| Service | Port | Purpose |
+|---------|------|---------|
+| caddy | 80/443 | Reverse proxy, TLS termination |
+| omni-web | 3000 | Frontend + API |
+| omni-searcher | 3001 | Search service |
+| omni-indexer | 3002 | Document indexing |
+| omni-ai | 3003 | LLM/embedding service |
+| postgres | 5432 | Database (ParadeDB) |
+| redis | 6379 | Cache, sessions |
+
+## Data & Backups
+
+Critical volumes to back up:
+
+| Volume | Priority | Content |
+|--------|----------|---------|
+| `postgres_data` | Critical | All application data |
+| `caddy_data` | High | TLS certificates |
 
 ```bash
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml \
-  --env-file .env --profile vllm up -d
-```
+# Backup database
+omni-compose exec postgres pg_dump -U omni omni | gzip > backup_$(date +%Y%m%d).sql.gz
 
-**Requirements**:
-- NVIDIA GPU recommended (or use CPU mode with `VLLM_DEVICE=cpu`)
-- 16+ GB RAM
-- 50+ GB storage for model weights
-
-<Warning>
-vLLM with CPU is significantly slower than GPU. For production, use a GPU or an external LLM provider.
-</Warning>
-
-### Step 5: Wait for Services to Start
-
-Monitor the startup progress:
-
-```bash
-# View all service logs
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml logs -f
-
-# Check service status
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml ps
-```
-
-**Expected startup time**: 2-5 minutes (first time may take longer to download images)
-
-Look for these key messages:
-- PostgreSQL: `database system is ready to accept connections`
-- Redis: `Ready to accept connections`
-- omni-web: `Server listening on port 3000`
-- omni-ai: `Application startup complete`
-
-### Step 6: Verify Installation
-
-Check that all services are healthy:
-
-```bash
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml ps
-```
-
-You should see all services in `running` state with `healthy` status:
-- `postgres` - Database
-- `redis` - Cache
-- `omni-web` - Web UI and API
-- `omni-searcher` - Search service
-- `omni-indexer` - Document indexing
-- `omni-ai` - AI/ML service
-- `omni-google-connector` (if enabled)
-- `omni-slack-connector` (if enabled)
-- `omni-atlassian-connector` (if enabled)
-- `caddy` - Reverse proxy
-- `vllm` (if using --profile vllm)
-
-### Step 7: Access Omni
-
-Open your browser and navigate to:
-
-```
-http://localhost:3000
-```
-
-Or if you configured a custom domain:
-
-```
-https://omni.yourcompany.com
-```
-
-### Step 8: Create Admin Account
-
-On first access, you'll see the setup page:
-
-1. Enter admin email address
-2. Set a strong password (12+ characters recommended)
-3. Click "Create Account"
-
-<Check>
-The first user is automatically granted administrator privileges.
-</Check>
-
-## Service Architecture
-
-The Docker Compose deployment creates the following service topology:
-
-```
-                    Internet
-                        ↓
-              ┌─────────────────┐
-              │  Caddy (80/443) │  ← Reverse proxy & TLS
-              └────────┬────────┘
-                       ↓
-              ┌─────────────────┐
-              │   omni-web      │  ← SvelteKit frontend + API
-              │   (Port 3000)   │
-              └────┬──────┬─────┘
-                   │      │
-        ┏━━━━━━━━━━┻━━━━━━┻━━━━━━━━━━━━━━━┓
-        ┃                                  ┃
-  ┌─────▼──────┐   ┌──────────┐   ┌──────▼──────┐
-  │  searcher  │   │  indexer │   │   omni-ai   │
-  │ (Port 3001)│   │(Port 3002)│   │ (Port 3003) │
-  └─────┬──────┘   └────┬─────┘   └──────┬──────┘
-        │               │                 │
-        │      ┌────────┴────────┐       │
-        │      │   Connectors    │       │
-        │      │  (Ports 4001+)  │       │
-        │      └────────┬────────┘       │
-        │               │                 │
-   ┌────▼───────────────▼─────────────────▼────┐
-   │         PostgreSQL (Port 5432)            │
-   │         (ParadeDB with pg_search)         │
-   └───────────────────────────────────────────┘
-        │
-   ┌────▼─────────────────────┐
-   │   Redis (Port 6379)      │
-   │   (Cache & Sessions)     │
-   └──────────────────────────┘
-```
-
-## Docker Compose Files
-
-Omni uses a layered Docker Compose configuration:
-
-### `docker-compose.yml` (Base)
-
-Contains the core service definitions used by all deployments:
-- Service names and images
-- Network configuration
-- Volume definitions
-- Health check definitions
-- Base environment variables
-
-### `docker-compose.dev.yml` (Development Override)
-
-Development-specific overrides:
-- Mounts source code for hot-reload
-- Exposes all service ports
-- Uses `dev` image tags
-- Enables verbose logging
-- Includes development tools
-
-### `docker-compose.prod.yml` (Production Override)
-
-Production-specific overrides:
-- Uses pre-built images from GHCR
-- Only exposes Caddy port (80/443)
-- Production logging levels
-- Resource limits
-- Restart policies
-
-## Persistent Data
-
-Docker volumes store persistent data:
-
-| Volume | Purpose | Backup Priority |
-|--------|---------|-----------------|
-| `postgres_data` | Database files | **Critical** |
-| `redis_data` | Redis persistence (AOF) | Medium |
-| `ai_models` | AI model cache | Low (re-downloadable) |
-| `vllm_models` | vLLM model cache | Low (re-downloadable) |
-| `caddy_data` | TLS certificates | High |
-| `caddy_config` | Caddy configuration | Medium |
-
-### Backup Database
-
-```bash
-# Create backup
-docker compose exec postgres pg_dump -U omni omni | gzip > backup_$(date +%Y%m%d).sql.gz
-
-# Restore from backup
-gunzip < backup_20250104.sql.gz | \
-  docker compose exec -T postgres psql -U omni omni
-```
-
-### Backup All Volumes
-
-```bash
-# Stop services
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml down
-
-# Backup volume
-docker run --rm \
-  -v omni_postgres_data:/data \
-  -v $(pwd)/backups:/backup \
-  ubuntu tar czf /backup/postgres_$(date +%Y%m%d).tar.gz /data
-
-# Start services
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml up -d
+# Restore
+gunzip < backup.sql.gz | omni-compose exec -T postgres psql -U omni omni
 ```
 
 ## Upgrading
 
-### Upgrade to Latest Version
-
 ```bash
-# Pull latest images
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml pull
-
-# Restart services with new images
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml up -d
-
-# Database migrations run automatically via migrator container
+omni-compose pull
+omni-compose up -d
+# Migrations run automatically
 ```
 
-### Rollback to Previous Version
+## Common Issues
 
-```bash
-# Stop services
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml down
+| Problem | Solution |
+|---------|----------|
+| Services won't start | Check `omni-compose logs` for errors; verify `.env` values |
+| Database connection errors | Wait for postgres "ready to accept connections"; check DATABASE_* vars |
+| Out of memory | Increase Docker memory; set `INDEXER_CONCURRENCY=2` in `.env` |
+| Port conflicts | Check `netstat -tulpn \| grep -E ':(3000\|5432\|6379)'` |
 
-# Restore from backup (if needed)
-gunzip < backup_before_upgrade.sql.gz | \
-  docker compose exec -T postgres psql -U omni omni
-
-# Use specific version tag
-# Edit docker-compose.prod.yml and change image tags to previous version
-# Then start services
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml up -d
-```
-
-## Monitoring
-
-### View Logs
-
-```bash
-# All services
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml logs -f
-
-# Specific service
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml logs -f omni-web
-
-# Last 100 lines
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml logs --tail=100
-```
-
-### Check Resource Usage
-
-```bash
-# CPU and memory usage
-docker stats
-
-# Disk usage
-docker system df -v
-```
-
-### Health Checks
-
-All services include health checks accessible via:
-
-```bash
-# Check service health
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.prod.yml ps
-
-# Manual health check
-curl http://localhost:3000/health
-```
-
-## Troubleshooting
-
-<AccordionGroup>
-  <Accordion title="Services won't start">
-    **Symptoms**: Containers exit immediately or restart loop
-
-    **Solutions**:
-    1. Check logs for error messages:
-       ```bash
-       docker compose logs
-       ```
-
-    2. Verify environment variables are set correctly in `.env`
-
-    3. Check port conflicts:
-       ```bash
-       sudo netstat -tulpn | grep -E ':(3000|5432|6379|80|443)'
-       ```
-
-    4. Ensure sufficient disk space:
-       ```bash
-       df -h
-       ```
-  </Accordion>
-
-  <Accordion title="Cannot connect to database">
-    **Symptoms**: Services show database connection errors
-
-    **Solutions**:
-    1. Verify PostgreSQL is running and healthy:
-       ```bash
-       docker compose ps postgres
-       docker compose logs postgres
-       ```
-
-    2. Wait for PostgreSQL to fully start (look for "ready to accept connections")
-
-    3. Check DATABASE_* environment variables match
-
-    4. Test connection manually:
-       ```bash
-       docker compose exec postgres psql -U omni -d omni -c "SELECT 1;"
-       ```
-  </Accordion>
-
-  <Accordion title="Out of memory errors">
-    **Symptoms**: Containers killed by OOM, services crashing
-
-    **Solutions**:
-    1. Increase Docker memory limit (Docker Desktop: Settings → Resources)
-
-    2. Reduce concurrent indexing:
-       ```bash
-       # In .env
-       INDEXER_CONCURRENCY=2  # Default is 4
-       ```
-
-    3. Disable vLLM if running on insufficient hardware
-
-    4. Monitor memory usage:
-       ```bash
-       docker stats
-       ```
-  </Accordion>
-
-  <Accordion title="Slow search performance">
-    **Symptoms**: Search takes >2 seconds, high CPU
-
-    **Solutions**:
-    1. Check PostgreSQL query performance:
-       ```bash
-       docker compose exec postgres psql -U omni -d omni
-       # Then run: EXPLAIN ANALYZE your_query;
-       ```
-
-    2. Verify indexes exist:
-       ```bash
-       docker compose exec postgres psql -U omni -d omni -c "\d documents"
-       ```
-
-    3. Increase PostgreSQL shared memory in docker-compose.yml:
-       ```yaml
-       postgres:
-         command: postgres -c shared_buffers=2GB -c effective_cache_size=6GB
-       ```
-
-    4. Enable Redis caching for frequent queries
-  </Accordion>
-
-  <Accordion title="SSL/TLS certificate issues">
-    **Symptoms**: HTTPS not working, certificate errors
-
-    **Solutions**:
-    1. Check Caddy logs:
-       ```bash
-       docker compose logs caddy
-       ```
-
-    2. Verify domain DNS points to your server:
-       ```bash
-       dig omni.yourcompany.com
-       ```
-
-    3. Ensure ports 80 and 443 are open:
-       ```bash
-       sudo ufw status
-       ```
-
-    4. Let's Encrypt rate limits: wait 1 hour or use staging:
-       ```bash
-       # In Caddyfile, add:
-       acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
-       ```
-  </Accordion>
-</AccordionGroup>
-
-For more troubleshooting tips, see [Operations Guide](/operations/troubleshooting).
+See [Troubleshooting Guide](/operations/troubleshooting) for detailed diagnostics.
 
 ## Next Steps
 
-<CardGroup cols={2}>
-  <Card title="Connect Data Sources" icon="plug" href="/connectors/overview">
-    Set up connectors for Google, Slack, Confluence, etc.
-  </Card>
-  <Card title="Configure Settings" icon="gear" href="/deployment/configuration">
-    Fine-tune environment variables and settings
-  </Card>
-  <Card title="User Management" icon="users" href="/admin/user-management">
-    Add users and configure permissions
-  </Card>
-  <Card title="Monitoring" icon="chart-line" href="/admin/monitoring">
-    Set up monitoring and alerts
-  </Card>
-</CardGroup>
+- [Connect Data Sources](/connectors/overview) - Google, Slack, Confluence, etc.
+- [Configuration Reference](/deployment/configuration) - All environment variables
+- [User Management](/admin/user-management) - Add users and permissions

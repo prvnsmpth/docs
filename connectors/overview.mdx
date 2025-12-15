@@ -1,0 +1,71 @@
+---
+title: "Connectors Overview"
+description: "Connect your data sources to Omni for unified search and AI-powered answers"
+---
+
+Connectors are the bridge between your organization's data sources and Omni. Each connector syncs content from a specific platform, making it searchable and available to the AI assistant.
+
+## Available Connectors
+
+<CardGroup cols={2}>
+  <Card title="Google Workspace" icon="google" href="/connectors/google-workspace">
+    Drive, Docs, Sheets, Slides, and Gmail
+  </Card>
+  <Card title="Atlassian" icon="confluence" href="/connectors/atlassian">
+    Confluence wikis and JIRA issues
+  </Card>
+  <Card title="Web" icon="globe" href="/connectors/web">
+    Crawl and index any public website
+  </Card>
+</CardGroup>
+
+<Note>
+More connectors (Slack, Notion, GitHub, and others) are on the roadmap. Check the [GitHub repository](https://github.com/getomnico/omni) for updates.
+</Note>
+
+## How Connectors Work
+
+All Omni connectors follow the same pattern:
+
+1. **Authentication** — You provide credentials (API keys, OAuth tokens, or service accounts) that grant Omni read-only access to the data source.
+
+2. **Initial Sync** — The connector performs a full sync of all accessible content. This may take minutes to hours depending on the amount of data.
+
+3. **Incremental Updates** — After the initial sync, the connector periodically checks for new or updated content and syncs only the changes.
+
+4. **Permission Inheritance** — Users only see search results for content they have access to in the original data source.
+
+## Choosing a Connector
+
+| If you want to search... | Use this connector |
+|--------------------------|-------------------|
+| Google Drive files, Docs, Sheets, Gmail | [Google Workspace](/connectors/google-workspace) |
+| Confluence pages and JIRA issues | [Atlassian](/connectors/atlassian) |
+| Public documentation sites or knowledge bases | [Web](/connectors/web) |
+
+## Common Setup Steps
+
+While each connector has specific configuration requirements, the general setup process is:
+
+1. Navigate to **Settings** → **Integrations** in Omni
+2. Click **Add Source** and select your connector
+3. Provide the required credentials and configuration
+4. Start the initial sync
+5. Monitor progress in the admin panel
+
+## Security
+
+- **Read-only access** — Connectors only read data; they cannot modify content in your source systems
+- **Credential storage** — All credentials are encrypted at rest
+- **Permission sync** — Access controls from source systems are respected in Omni
+
+## What's Next
+
+<CardGroup cols={2}>
+  <Card title="Google Workspace" icon="google" href="/connectors/google-workspace">
+    Connect Google Drive, Docs, and Gmail
+  </Card>
+  <Card title="Atlassian" icon="confluence" href="/connectors/atlassian">
+    Connect Confluence and JIRA
+  </Card>
+</CardGroup>
