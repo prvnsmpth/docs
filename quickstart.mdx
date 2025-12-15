@@ -3,7 +3,7 @@ title: "Quick Start"
 description: "Get Omni running locally in 5 minutes"
 ---
 
-This guide will help you deploy Omni on your local machine using Docker Compose. You'll have a working Omni instance with search and AI capabilities in under 10 minutes.
+This guide will help you deploy Omni on your local machine using Docker Compose.
 
 ## Prerequisites
 
@@ -14,7 +14,6 @@ Before you begin, ensure you have:
 - **Hardware**: Minimum 8GB RAM, 20GB disk space
 - **API Keys**:
   - Anthropic API key (for AI features) OR self-hosted LLM setup
-  - Jina AI API key (for embeddings) - get free at [jina.ai](https://jina.ai)
 
 <Note>
 For production deployments, see our comprehensive [Deployment Guide](/deployment/overview).
@@ -52,10 +51,6 @@ APP_URL=http://localhost:3000
 # LLM Provider (Anthropic for quickstart)
 LLM_PROVIDER=anthropic
 ANTHROPIC_API_KEY=sk-ant-your-api-key-here
-
-# Embeddings Provider
-EMBEDDING_PROVIDER=jina
-JINA_API_KEY=your-jina-api-key-here
 ```
 
 <Tip>
@@ -74,13 +69,11 @@ openssl rand -hex 8
 Launch all services using Docker Compose:
 
 ```bash
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.dev.yml \
-  --env-file .env up -d
+docker compose -f docker/docker-compose.yml --env-file .env up -d
 ```
 
 <Note>
-The first startup will take 2-3 minutes as Docker pulls images and initializes the database.
+The first startup will take a few minutes as Docker pulls images and initializes the database.
 </Note>
 
 ## Step 4: Verify Installation
@@ -88,8 +81,7 @@ The first startup will take 2-3 minutes as Docker pulls images and initializes t
 Check that all services are running:
 
 ```bash
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.dev.yml ps
+docker ps
 ```
 
 You should see all services in "running" state:
@@ -139,12 +131,9 @@ Now let's connect a data source so you have something to search.
 
 Here's how to connect a local filesystem (simplest option):
 
-1. Navigate to **Settings** → **Connectors**
-2. Click **Add Connector** → **Filesystem**
-3. Configure the path:
-   ```
-   Path: /path/to/your/documents
-   ```
+1. Navigate to **Settings** → **Integrations**
+2. Under **Available Integrations**, find the **Filesystem** connector and click **Connect**.
+3. Configure the path.
 4. Click **Connect** and wait for initial sync
 
 <Tip>
