@@ -1,0 +1,91 @@
+---
+title: "Connector Management"
+description: "Monitor and manage your connected data sources"
+---
+
+## Overview
+
+Each connector runs as an independent service (a Docker container in self-hosted deployments, or an ECS task on AWS) and syncs data independently. The Admin panel provides visibility into connector status and controls for managing sync operations.
+
+<Note>
+For instructions on adding a new connector, see the [Connectors Overview](/connectors/overview).
+</Note>
+
+## Viewing Connector Status
+
+Navigate to **Settings** → **Integrations** to see all configured connectors.
+
+<Frame caption="The Integrations page shows connected sources and available connectors">
+  <img src="/images/omni-connectors-1.png" alt="Omni Integrations" />
+</Frame>
+
+For each connector, you can see:
+- **Enabled/Disabled** status
+- **Last sync** timestamp
+- **Sync progress** when a sync is running (including document count)
+
+## Enabling and Disabling Connectors
+
+Each connector can be enabled or disabled independently. A disabled connector:
+- Stops syncing new content
+- Retains previously indexed documents
+- Can be re-enabled at any time
+
+To toggle a connector's status, click **Configure** and change the enabled setting.
+
+## Sync Operations
+
+### Automatic Sync
+
+Connectors automatically sync on a schedule. After the initial full sync, incremental syncs run periodically to capture new and updated content.
+
+### Manual Sync
+
+To trigger a manual sync:
+
+1. Navigate to **Settings** → **Integrations**
+2. Select the connector
+3. Click **Sync Now**
+
+<Warning>
+You can only trigger a manual sync if no sync is currently running. If a sync is in progress, the button will be disabled.
+</Warning>
+
+## Removing a Connector
+
+To disconnect a data source:
+
+1. Navigate to **Settings** → **Integrations**
+2. Select the connector
+3. Click **Remove**
+4. Confirm the removal
+
+When you remove a connector:
+- The connector service is stopped
+- All indexed documents from that source are deleted
+- Users will no longer see results from that source
+
+## Troubleshooting
+
+### Connector shows "Error" status
+
+Check the connector logs. For Docker Compose deployments:
+
+```bash
+docker logs omni-<connector-name>-connector
+```
+
+For AWS deployments, check CloudWatch Logs for the connector's ECS task.
+
+Common issues:
+- Expired or revoked credentials
+- API rate limiting
+- Network connectivity problems
+
+### Sync seems stuck
+
+If a sync has been running for an unusually long time:
+
+1. Check the connector logs for errors
+2. Restart the connector service if needed
+3. Contact support if the issue persists

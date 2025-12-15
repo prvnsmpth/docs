@@ -23,8 +23,7 @@
           "deployment/overview",
           "deployment/docker-compose",
           "deployment/aws-terraform",
-          "deployment/configuration",
-          "deployment/requirements"
+          "deployment/configuration"
         ]
       },
       {
@@ -50,18 +49,8 @@
         "pages": [
           "admin/user-management",
           "admin/connector-management",
-          "admin/monitoring",
           "admin/backup-restore",
           "admin/upgrades"
-        ]
-      },
-      {
-        "group": "Operations",
-        "pages": [
-          "operations/troubleshooting",
-          "operations/performance-tuning",
-          "operations/security",
-          "operations/logging"
         ]
       }
     ],
