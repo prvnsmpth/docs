@@ -119,25 +119,25 @@ Now let's connect a data source so you have something to search.
   <Card title="Google Workspace" icon="google" href="/connectors/google-workspace">
     Connect Drive, Docs, and Gmail
   </Card>
-  <Card title="Slack" icon="slack" href="/connectors/slack">
-    Index messages and files
+  <Card title="Atlassian" icon="atlassian" href="/connectors/atlassian">
+    Connect Confluence and JIRA
   </Card>
-  <Card title="Confluence" icon="atlassian" href="/connectors/atlassian">
-    Search Confluence pages
+  <Card title="Web" icon="globe" href="/connectors/web">
+    Crawl and index websites
   </Card>
 </CardGroup>
 
 ### Quick Connector Setup Example
 
-Here's how to connect a local filesystem (simplest option):
+Here's how to connect a website using the Web connector:
 
 1. Navigate to **Settings** → **Integrations**
-2. Under **Available Integrations**, find the **Filesystem** connector and click **Connect**.
-3. Configure the path.
+2. Under **Available Integrations**, find the **Web** connector and click **Connect**
+3. Enter the root URL of the website you want to index (e.g., `https://docs.example.com`)
 4. Click **Connect** and wait for initial sync
 
 <Tip>
-Start with a small directory (under 100 files) to test the indexing process.
+Start with a low **Max Pages** value (e.g., 100) to test the crawler before doing a full crawl.
 </Tip>
 
 ## What's Next?

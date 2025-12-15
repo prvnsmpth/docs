@@ -32,10 +32,8 @@
         "pages": [
           "connectors/overview",
           "connectors/google-workspace",
-          "connectors/slack",
           "connectors/atlassian",
-          "connectors/filesystem",
-          "connectors/permissions"
+          "connectors/web"
         ]
       },
       {
