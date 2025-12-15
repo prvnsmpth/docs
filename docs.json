@@ -39,9 +39,9 @@
       {
         "group": "User Guide",
         "pages": [
-          "user-guide/search",
+          "user-guide/chat-vs-search",
           "user-guide/ai-assistant",
-          "user-guide/filters",
+          "user-guide/search",
           "user-guide/access-control"
         ]
       },
