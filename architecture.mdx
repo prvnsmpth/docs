@@ -9,7 +9,7 @@ description: "Understanding how Omni works under the hood"
 
 Omni bets on PostgreSQL. Instead of stitching together separate systems for storage, search, and message queuing, Omni uses PostgreSQL for all three. Services communicate through a message queue backed by a PostgreSQL table. The same database handles full-text search and vector search. One database to deploy, monitor, back up, and understand.
 
-### Why This Works
+### Why Postgres?
 
 Enterprise search typically means running a primary database alongside a dedicated search engine like Elasticsearch and a message broker like Kafka, plus the glue code to keep them in sync. That's significant operational overhead for most organizations.
 
