@@ -1,0 +1,203 @@
+---
+title: "Slack"
+description: "Connect Slack workspaces to Omni for unified search across messages, threads, and files"
+---
+
+The Slack connector enables Omni to index and search content from your Slack workspace, including channel messages, threads, and text files.
+
+## Overview
+
+### What Gets Indexed
+
+| Source | Content |
+|--------|---------|
+| Channel Messages | Messages from public and private channels (where bot is a member) |
+| Threads | Full thread conversations with all replies |
+| Text Files | Text-based file attachments (`.txt`, `.md`, `.json`, etc.) |
+
+### How It Works
+
+1. A Slack bot is installed in your workspace with read-only permissions
+2. The connector syncs messages from channels where the bot is a member
+3. Messages are grouped by date and thread for efficient indexing
+4. Permission inheritance ensures users only see content from channels they can access
+
+<Note>
+The connector uses read-only access. Omni cannot post messages or modify any content in your Slack workspace.
+</Note>
+
+## Prerequisites
+
+Before setting up the Slack connector, ensure you have:
+
+- **Slack workspace admin access** to install apps
+- **Omni deployment** with the Slack connector service running
+
+## Setup
+
+### Step 1: Create a Slack App
+
+1. Go to [Slack API Apps](https://api.slack.com/apps)
+2. Click **Create New App**
+3. Choose **From scratch**
+4. Enter app name: `Omni Search`
+5. Select your workspace
+6. Click **Create App**
+
+### Step 2: Configure Bot Token Scopes
+
+1. In your app settings, go to **OAuth & Permissions**
+2. Scroll to **Scopes** → **Bot Token Scopes**
+3. Add the following scopes:
+
+| Scope | Purpose |
+|-------|---------|
+| `channels:history` | Read message history from public channels |
+| `channels:read` | View basic channel information |
+| `groups:history` | Read message history from private channels |
+| `groups:read` | View basic private channel information |
+| `users:read` | View user profiles for author information |
+| `files:read` | Download text files attached to messages |
+
+### Step 3: Install App to Workspace
+
+1. Go to **OAuth & Permissions**
+2. Click **Install to Workspace**
+3. Review and authorize the permissions
+4. Copy the **Bot User OAuth Token** (starts with `xoxb-`)
+
+<Warning>
+Keep your bot token secure. Anyone with access to this token can read messages from your Slack workspace.
+</Warning>
+
+### Step 4: Add Bot to Channels
+
+The connector can only index channels where the bot is a member. To add the bot:
+
+1. Open the channel you want to index in Slack
+2. Click the channel name to open details
+3. Go to **Integrations** tab
+4. Click **Add apps**
+5. Find and add **Omni Search**
+
+<Tip>
+For private channels, you must manually add the bot. For public channels, the bot can join automatically, but explicit invitation is recommended.
+</Tip>
+
+### Step 5: Configure Omni Environment
+
+Add the following to your `.env` file:
+
+```bash
+SLACK_CLIENT_ID=your-slack-client-id
+SLACK_CLIENT_SECRET=your-slack-client-secret
+SLACK_BOT_TOKEN=xoxb-your-bot-token
+```
+
+### Step 6: Connect in Omni
+
+1. Navigate to **Settings** → **Integrations** in Omni
+2. Find **Slack** and click **Connect**
+3. Enter your Slack workspace details
+4. Click **Connect**
+5. Click **Sync Now** to start the initial sync
+
+<Check>
+Your Slack connector is now configured. Initial indexing may take a while depending on the amount of content in your channels.
+</Check>
+
+## Managing the Integration
+
+### Viewing Sync Status
+
+Navigate to **Settings** → **Integrations** → **Slack** to view:
+
+- Last sync time
+- Number of indexed messages and files
+- Any sync errors
+
+### Sync Modes
+
+The Slack connector supports two sync modes:
+
+| Mode | Description |
+|------|-------------|
+| **Full** | Syncs all messages from all channels (used for initial sync) |
+| **Incremental** | Syncs only new messages since last sync (used for updates) |
+
+After the initial full sync, the connector automatically performs incremental syncs to capture new messages.
+
+### Adding More Channels
+
+To index additional channels:
+
+1. Add the Omni bot to the new channel (see Step 4)
+2. The next sync will automatically include the new channel
+
+### Removing the Integration
+
+1. Navigate to **Settings** → **Integrations** → **Slack**
+2. Click **Remove**
+3. Optionally, uninstall the Omni app from your Slack workspace
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Messages not appearing in search">
+    Common causes:
+    - Bot is not a member of the channel
+    - Sync has not completed yet
+    - Channel permissions don't allow the user to see results
+
+    **Solution**: Add the bot to the channel and trigger a manual sync.
+  </Accordion>
+
+  <Accordion title="Bot token validation failed">
+    The token may be expired or revoked.
+
+    **Solution**:
+    1. Go to your Slack app settings
+    2. Regenerate the Bot User OAuth Token
+    3. Update the `SLACK_BOT_TOKEN` in your `.env` file
+    4. Restart the Slack connector service
+  </Accordion>
+
+  <Accordion title="Rate limiting errors">
+    Slack has API rate limits. The connector handles these automatically with backoff.
+
+    **Solution**: Wait for the connector to retry. For large workspaces, initial sync may take longer due to rate limits.
+  </Accordion>
+
+  <Accordion title="Private channel messages not indexed">
+    The bot must be explicitly invited to private channels.
+
+    **Solution**: Open the private channel, go to **Integrations** → **Add apps**, and add the Omni bot.
+  </Accordion>
+
+  <Accordion title="Files not being indexed">
+    Only text-based files are indexed. Binary files (images, PDFs, etc.) are skipped.
+
+    **Supported file types**: `text/*`, `application/json`, `application/xml`
+  </Accordion>
+</AccordionGroup>
+
+## Security Considerations
+
+- **Read-only access**: The bot only has read permissions
+- **Channel-based permissions**: Users only see messages from channels they can access in Slack
+- **Token security**: Bot tokens should be treated like passwords
+- **Audit logging**: Monitor bot activity in Slack's audit logs
+
+## What's Next
+
+<CardGroup cols={3}>
+  <Card title="Search Your Data" icon="magnifying-glass" href="/user-guide/search">
+    Learn how to search across Slack messages
+  </Card>
+  <Card title="AI Assistant" icon="robot" href="/user-guide/ai-assistant">
+    Ask questions about your Slack conversations
+  </Card>
+  <Card title="Add More Connectors" icon="plug" href="/connectors/overview">
+    Connect additional data sources
+  </Card>
+</CardGroup>

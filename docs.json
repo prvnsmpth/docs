@@ -32,7 +32,18 @@
           "connectors/overview",
           "connectors/google-workspace",
           "connectors/atlassian",
+          "connectors/slack",
+          "connectors/hubspot",
+          "connectors/filesystem",
           "connectors/web"
+        ]
+      },
+      {
+        "group": "Developers",
+        "pages": [
+          "developers/sdk-overview",
+          "developers/python-sdk",
+          "developers/typescript-sdk"
         ]
       },
       {

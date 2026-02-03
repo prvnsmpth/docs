@@ -250,6 +250,22 @@ For AWS Bedrock:
 For Jina embeddings, get a free API key at https://jina.ai. The free tier includes 1M tokens/month.
 </Tip>
 
+### Conversation Compaction
+
+For long conversations that exceed LLM context limits, Omni automatically compacts older messages into a summary while preserving recent messages.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `ENABLE_CONVERSATION_COMPACTION` | No | `true` | Enable automatic conversation compaction |
+| `MAX_CONVERSATION_INPUT_TOKENS` | No | `150000` | Maximum token limit (compaction triggers at 80%) |
+| `COMPACTION_RECENT_MESSAGES_COUNT` | No | `20` | Number of recent messages to keep intact |
+| `COMPACTION_SUMMARY_MAX_TOKENS` | No | `2000` | Maximum tokens for the generated summary |
+| `COMPACTION_CACHE_TTL_SECONDS` | No | `86400` | Cache TTL for summaries (24 hours) |
+
+<Note>
+Compaction triggers when conversation tokens reach 80% of `MAX_CONVERSATION_INPUT_TOKENS` (default: 120,000 tokens). The compactor preserves tool_use/tool_result pairs and caches summaries in Redis.
+</Note>
+
 ## Batch Embedding Inference (AWS Bedrock)
 
 For large-scale embedding generation using AWS Bedrock batch inference:
@@ -309,6 +325,65 @@ See [Slack Connector Setup](/connectors/slack) for detailed instructions.
 Generate an API token at https://id.atlassian.com/manage-profile/security/api-tokens.
 See [Atlassian Connector Setup](/connectors/atlassian) for detailed instructions.
 </Note>
+
+## HubSpot Connector
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `HUBSPOT_CONNECTOR_PORT` | No | `4004` | HubSpot connector service port |
+
+The HubSpot connector requires credentials to be configured through the Omni UI:
+- **Private App Token**: A HubSpot private app token (starts with `pat-na1-`)
+- **Portal ID**: Your HubSpot portal ID (optional)
+
+**Required OAuth scopes** for Private Apps:
+- `crm.objects.contacts.read`
+- `crm.objects.companies.read`
+- `crm.objects.deals.read`
+- `tickets`
+- `e-commerce` (for engagements)
+
+<Note>
+See [HubSpot Connector Setup](/connectors/hubspot) for detailed instructions.
+</Note>
+
+## Filesystem Connector
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `FILESYSTEM_CONNECTOR_PORT` | No | `4006` | Filesystem connector service port |
+
+The Filesystem connector is configured through source settings:
+- **base_path**: Root directory path to scan (required)
+- **scan_interval_seconds**: Full scan interval (default: 300)
+- **file_extensions**: Whitelist of extensions to include (optional)
+- **exclude_patterns**: Path patterns to exclude (optional)
+- **max_file_size_bytes**: Maximum file size to process (default: 10MB for content)
+
+<Note>
+See [Filesystem Connector Setup](/connectors/filesystem) for detailed instructions including Docker volume mounting.
+</Note>
+
+## Connector Manager
+
+The connector-manager service orchestrates all connector operations.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `CONNECTOR_MANAGER_PORT` | No | `8090` | Connector manager service port |
+| `MAX_CONCURRENT_SYNCS` | No | `10` | Maximum concurrent syncs across all sources |
+| `MAX_CONCURRENT_SYNCS_PER_TYPE` | No | `3` | Maximum concurrent syncs per connector type |
+| `SCHEDULER_INTERVAL_SECONDS` | No | `30` | How often scheduler checks for due syncs |
+| `STALE_SYNC_TIMEOUT_MINUTES` | No | `10` | Timeout to mark a sync as stale/failed |
+
+**Connector URLs** (used by connector-manager to communicate with connectors):
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `CONNECTOR_GOOGLE_URL` | Yes | - | Google connector URL |
+| `CONNECTOR_SLACK_URL` | Yes | - | Slack connector URL |
+| `CONNECTOR_ATLASSIAN_URL` | Yes | - | Atlassian connector URL |
+| `CONNECTOR_WEB_URL` | Yes | - | Web connector URL |
 
 ## Storage Configuration
 

@@ -30,8 +30,9 @@ For message queuing, Omni uses a PostgreSQL table with row locking. This adds po
 | **omni-web** | SvelteKit frontend and API gateway. Handles auth, serves the UI, and routes requests to backend services. |
 | **omni-searcher** | Rust service that executes hybrid search (full-text + vector) against PostgreSQL and applies permission filtering. |
 | **omni-indexer** | Rust service that consumes events from the message queue, extracts document content, generates embeddings, and writes to PostgreSQL. |
-| **omni-ai** | Python/FastAPI service for embedding generation and LLM orchestration (supports Claude, Bedrock, OpenAI, or self-hosted via vLLM). |
-| **Connectors** | Rust microservices that sync data from external sources (Google Drive, Gmail, Slack, Confluence, JIRA, filesystem) and publish events to the queue. |
+| **omni-ai** | Python/FastAPI service for embedding generation and LLM orchestration (supports Claude, Bedrock, OpenAI, or self-hosted via vLLM). Includes conversation compaction for handling long conversations. |
+| **connector-manager** | Rust service that orchestrates connector sync operations, manages scheduling, tracks progress, and provides SDK endpoints for custom connectors. |
+| **Connectors** | Microservices that sync data from external sources (Google Drive, Gmail, Slack, HubSpot, Confluence, JIRA, filesystem) and publish events to the queue. Built using the Python or TypeScript SDK, or as native Rust services. |
 
 ## Permissions
 

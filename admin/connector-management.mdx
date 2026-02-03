@@ -5,11 +5,36 @@ description: "Monitor and manage your connected data sources"
 
 ## Overview
 
-Each connector runs as an independent service (a Docker container in self-hosted deployments, or an ECS task on AWS) and syncs data independently. The Admin panel provides visibility into connector status and controls for managing sync operations.
+Each connector runs as an independent service (a Docker container in self-hosted deployments, or an ECS task on AWS) and syncs data independently. The **connector-manager** service orchestrates all connector operations, including scheduling syncs, tracking progress, and managing concurrent operations.
 
 <Note>
 For instructions on adding a new connector, see the [Connectors Overview](/connectors/overview).
 </Note>
+
+## Connector Manager
+
+The connector-manager service is the central orchestrator for all connector operations. It provides:
+
+| Capability | Description |
+|------------|-------------|
+| **Sync Orchestration** | Triggers syncs on-demand or on schedule |
+| **Progress Tracking** | Real-time sync progress via Server-Sent Events |
+| **Concurrency Control** | Limits concurrent syncs (default: 10 global, 3 per type) |
+| **Stale Sync Detection** | Marks hung syncs as failed after 10 minutes |
+| **SDK Endpoints** | API for custom connectors built with Python/TypeScript SDK |
+
+### Configuration
+
+Key connector-manager settings (via environment variables):
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `MAX_CONCURRENT_SYNCS` | `10` | Maximum concurrent syncs across all sources |
+| `MAX_CONCURRENT_SYNCS_PER_TYPE` | `3` | Maximum concurrent syncs per connector type |
+| `SCHEDULER_INTERVAL_SECONDS` | `30` | How often scheduler checks for due syncs |
+| `STALE_SYNC_TIMEOUT_MINUTES` | `10` | Timeout to mark a sync as stale/failed |
+
+See [Configuration Reference](/deployment/configuration) for all options.
 
 ## Viewing Connector Status
 
@@ -72,7 +97,11 @@ When you remove a connector:
 Check the connector logs. For Docker Compose deployments:
 
 ```bash
+# Check specific connector logs
 docker logs omni-<connector-name>-connector
+
+# Check connector-manager logs for orchestration issues
+docker logs omni-connector-manager
 ```
 
 For AWS deployments, check CloudWatch Logs for the connector's ECS task.
@@ -81,11 +110,41 @@ Common issues:
 - Expired or revoked credentials
 - API rate limiting
 - Network connectivity problems
+- Connector-manager unable to reach connector service
 
 ### Sync seems stuck
 
 If a sync has been running for an unusually long time:
 
-1. Check the connector logs for errors
-2. Restart the connector service if needed
-3. Contact support if the issue persists
+1. Check the connector-manager logs for heartbeat failures:
+   ```bash
+   docker logs omni-connector-manager | grep -i "stale\|timeout"
+   ```
+2. Check the connector logs for errors
+3. Syncs are marked as failed after 10 minutes of inactivity (configurable via `STALE_SYNC_TIMEOUT_MINUTES`)
+4. Restart the connector service if needed
+
+### Connector not receiving sync requests
+
+Verify connector-manager can reach the connector:
+
+1. Check connector URL configuration:
+   ```bash
+   # Ensure CONNECTOR_<TYPE>_URL is set correctly
+   echo $CONNECTOR_GOOGLE_URL
+   ```
+2. Test connectivity from connector-manager:
+   ```bash
+   docker exec omni-connector-manager curl http://<connector>:<port>/health
+   ```
+3. Check connector-manager logs for connection errors
+
+### Too many concurrent syncs
+
+If syncs are queuing or timing out:
+
+1. Check current sync count in connector-manager logs
+2. Adjust concurrency limits:
+   - `MAX_CONCURRENT_SYNCS` (default: 10)
+   - `MAX_CONCURRENT_SYNCS_PER_TYPE` (default: 3)
+3. Consider staggering sync schedules for different sources

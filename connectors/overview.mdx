@@ -14,14 +14,23 @@ Connectors are the bridge between your organization's data sources and Omni. Eac
   <Card title="Atlassian" icon="confluence" href="/connectors/atlassian">
     Confluence wikis and JIRA issues
   </Card>
+  <Card title="Slack" icon="slack" href="/connectors/slack">
+    Messages, threads, and file attachments
+  </Card>
+  <Card title="HubSpot" icon="hubspot" href="/connectors/hubspot">
+    Contacts, companies, deals, and activities
+  </Card>
+  <Card title="Filesystem" icon="folder" href="/connectors/filesystem">
+    Local files and directories
+  </Card>
   <Card title="Web" icon="globe" href="/connectors/web">
     Crawl and index any public website
   </Card>
 </CardGroup>
 
-<Note>
-More connectors (Slack, Notion, GitHub, and others) are on the roadmap. Check the [GitHub repository](https://github.com/getomnico/omni) for updates.
-</Note>
+<Tip>
+Need to connect a custom data source? Use the [Python SDK](/developers/python-sdk) or [TypeScript SDK](/developers/typescript-sdk) to build your own connector.
+</Tip>
 
 ## How Connectors Work
 
@@ -41,7 +50,11 @@ All Omni connectors follow the same pattern:
 |--------------------------|-------------------|
 | Google Drive files, Docs, Sheets, Gmail | [Google Workspace](/connectors/google-workspace) |
 | Confluence pages and JIRA issues | [Atlassian](/connectors/atlassian) |
+| Slack messages, threads, and files | [Slack](/connectors/slack) |
+| HubSpot CRM records and activities | [HubSpot](/connectors/hubspot) |
+| Local files and directories | [Filesystem](/connectors/filesystem) |
 | Public documentation sites or knowledge bases | [Web](/connectors/web) |
+| Custom data sources | [Build with SDK](/developers/sdk-overview) |
 
 ## Common Setup Steps
 
@@ -67,5 +80,11 @@ While each connector has specific configuration requirements, the general setup 
   </Card>
   <Card title="Atlassian" icon="confluence" href="/connectors/atlassian">
     Connect Confluence and JIRA
+  </Card>
+  <Card title="Build Custom Connector" icon="code" href="/developers/sdk-overview">
+    Create your own connector with Python or TypeScript
+  </Card>
+  <Card title="Connector Management" icon="gear" href="/admin/connector-management">
+    Monitor and manage your connected sources
   </Card>
 </CardGroup>
