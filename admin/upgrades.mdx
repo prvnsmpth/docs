@@ -11,6 +11,8 @@ If you haven't already, set up the alias:
 alias omni-compose="docker compose -f docker/docker-compose.yml --env-file .env"
 ```
 
+### Upgrade to Latest
+
 Pull the latest images and restart:
 
 ```bash
@@ -19,6 +21,27 @@ omni-compose up -d
 ```
 
 Database migrations run automatically on startup.
+
+### Pin a Specific Version
+
+To pin all Omni services to a specific release, set `OMNI_VERSION` in your `.env` file:
+
+```bash
+OMNI_VERSION=0.2.1
+```
+
+Then pull and restart:
+
+```bash
+omni-compose pull
+omni-compose up -d
+```
+
+When `OMNI_VERSION` is unset, all services default to `latest`.
+
+<Tip>
+Pinning a version is recommended for production deployments to avoid unexpected changes during restarts.
+</Tip>
 
 ## AWS (Terraform)
 
@@ -32,9 +55,3 @@ aws ecs update-service --cluster omni --service omni-searcher --force-new-deploy
 ```
 
 Repeat for any connector services you have running.
-
-## Best Practices
-
-- **Backup first** — Always [backup your database](/admin/backup-restore) before upgrading
-- **Check release notes** — Review the changelog for breaking changes or migration steps
-- **Test in staging** — If possible, test upgrades in a non-production environment first

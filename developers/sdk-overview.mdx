@@ -38,15 +38,6 @@ Both SDKs provide the same core capabilities:
   </Card>
 </CardGroup>
 
-## Choosing an SDK
-
-| Choose Python if... | Choose TypeScript if... |
-|---------------------|-------------------------|
-| Your team is experienced with Python | Your team prefers TypeScript/Node.js |
-| The data source has a Python SDK | The data source has a JavaScript/TypeScript SDK |
-| You're prototyping quickly | You need strong type safety |
-| You prefer FastAPI/async patterns | You prefer Express patterns |
-
 Both SDKs are functionally equivalent. Choose the language your team is most comfortable with.
 
 ## Architecture
@@ -69,7 +60,7 @@ Custom connectors integrate with Omni through the connector-manager service:
 
 ### Connector Lifecycle
 
-1. **connector-manager** triggers a sync via HTTP `POST /sync`
+1. **omni-connector-manager** triggers a sync via HTTP `POST /sync`
 2. Your connector receives the request with source configuration and credentials
 3. Your connector fetches data from the external source
 4. Documents are emitted through the SDK, which sends them to connector-manager
@@ -140,19 +131,6 @@ class MyConnector(Connector):
 if __name__ == "__main__":
     MyConnector().serve(port=8000)
 ```
-
-## Environment Variables
-
-All SDK-based connectors require:
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `CONNECTOR_MANAGER_URL` | Yes | URL of the connector-manager service |
-| `PORT` | No | HTTP server port (default: 8000) |
-| `DATABASE_URL` | Conditional | PostgreSQL connection string |
-
-Database connection can also be configured with individual variables:
-- `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_NAME`
 
 ## Example Connectors
 
