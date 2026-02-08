@@ -19,11 +19,13 @@ Before you begin, ensure you have:
 For production deployments, see our comprehensive [Deployment Guide](/deployment/overview).
 </Note>
 
-## Step 1: Clone the Repository
+## Step 1: Download Omni
 
 ```bash
-git clone https://github.com/getomnico/omni.git
-cd omni
+mkdir -p omni/docker && cd omni
+curl -fsSL -o docker/docker-compose.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.yml
+curl -fsSL -o Caddyfile https://raw.githubusercontent.com/getomnico/omni/master/Caddyfile
+curl -fsSL -o .env.example https://raw.githubusercontent.com/getomnico/omni/master/.env.example
 ```
 
 ## Step 2: Create Environment Configuration
@@ -84,14 +86,17 @@ Check that all services are running:
 docker ps
 ```
 
-You should see all services in "running" state:
+You should see all containers in "running" state:
 - `omni-web`
 - `omni-searcher`
 - `omni-indexer`
 - `omni-ai`
-- `postgres`
-- `redis`
-- `caddy`
+- `omni-connector-manager`
+- `omni-postgres`
+- `omni-redis`
+- `omni-caddy`
+
+You will also see one container per connector: Google, Atlassian, Slack, etc. You may choose to exclude containers that you don't intent to use by removing them from the compose config.
 
 ## Step 5: Access Omni
 
@@ -165,8 +170,7 @@ Now that Omni is running, explore these features:
   <Accordion title="Services won't start">
     Check Docker logs for errors:
     ```bash
-    docker compose -f docker/docker-compose.yml \
-      -f docker/docker-compose.dev.yml logs
+    docker compose -f docker/docker-compose.yml logs
     ```
 
     Common causes:
@@ -178,8 +182,7 @@ Now that Omni is running, explore these features:
   <Accordion title="Cannot access http://localhost:3000">
     Verify the web service is running:
     ```bash
-    docker compose -f docker/docker-compose.yml \
-      -f docker/docker-compose.dev.yml ps omni-web
+    docker compose -f docker/docker-compose.yml ps omni-web
     ```
 
     Check if port 3000 is accessible:
@@ -191,8 +194,7 @@ Now that Omni is running, explore these features:
   <Accordion title="Database connection errors">
     Ensure PostgreSQL is fully started:
     ```bash
-    docker compose -f docker/docker-compose.yml \
-      -f docker/docker-compose.dev.yml logs postgres
+    docker compose -f docker/docker-compose.yml logs postgres
     ```
 
     Wait for the message: "database system is ready to accept connections"
@@ -204,8 +206,7 @@ Now that Omni is running, explore these features:
     - Check API key has sufficient credits
     - Review AI service logs:
     ```bash
-    docker compose -f docker/docker-compose.yml \
-      -f docker/docker-compose.dev.yml logs omni-ai
+    docker compose -f docker/docker-compose.yml logs omni-ai
     ```
   </Accordion>
 </AccordionGroup>
@@ -215,15 +216,13 @@ Now that Omni is running, explore these features:
 To stop all services:
 
 ```bash
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.dev.yml down
+docker compose -f docker/docker-compose.yml down
 ```
 
 To stop and remove all data (including the database):
 
 ```bash
-docker compose -f docker/docker-compose.yml \
-  -f docker/docker-compose.dev.yml down -v
+docker compose -f docker/docker-compose.yml down -v
 ```
 
 <Warning>

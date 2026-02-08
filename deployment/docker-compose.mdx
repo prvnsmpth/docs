@@ -21,9 +21,13 @@ For high availability, auto-scaling, or multi-region deployments, see [AWS Deplo
 ## Quick Start
 
 ```bash
-# Clone and setup
-git clone https://github.com/getomnico/omni.git
-cd omni
+# Create project directory
+mkdir -p omni/docker && cd omni
+
+# Download required files
+curl -fsSL -o docker/docker-compose.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.yml
+curl -fsSL -o Caddyfile https://raw.githubusercontent.com/getomnico/omni/master/Caddyfile
+curl -fsSL -o .env.example https://raw.githubusercontent.com/getomnico/omni/master/.env.example
 cp .env.example .env
 ```
 
@@ -82,6 +86,17 @@ omni-compose ps  # all services should show "healthy"
 
 Access at `http://localhost:3000`. First user becomes admin.
 
+<Tip>
+**GPU Support:** For GPU-accelerated local LLM or embedding inference, also download the GPU override:
+```bash
+curl -fsSL -o docker/docker-compose.gpu.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.gpu.yml
+```
+Then start with GPU support:
+```bash
+omni-compose -f docker/docker-compose.gpu.yml --profile local-embeddings up -d
+```
+</Tip>
+
 ## Services
 
 | Service | Port | Purpose |
@@ -115,6 +130,10 @@ gunzip < backup.sql.gz | omni-compose exec -T postgres psql -U omni omni
 ## Upgrading
 
 ```bash
+# Pull latest compose and config files
+curl -fsSL -o docker/docker-compose.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.yml
+curl -fsSL -o Caddyfile https://raw.githubusercontent.com/getomnico/omni/master/Caddyfile
+
 omni-compose pull
 omni-compose up -d
 # Migrations run automatically
