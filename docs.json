@@ -33,6 +33,7 @@
           "connectors/google-workspace",
           "connectors/atlassian",
           "connectors/slack",
+          "connectors/github",
           "connectors/hubspot",
           "connectors/filesystem",
           "connectors/web"

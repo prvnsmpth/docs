@@ -42,7 +42,7 @@ Both SDKs are functionally equivalent. Choose the language your team is most com
 
 ## Architecture
 
-Custom connectors integrate with Omni through the connector-manager service:
+Custom connectors integrate with Omni exclusively through HTTP communication with the connector-manager service. Connectors have **no direct database access** — all document emission, state management, and content storage is handled via the SDK client which communicates with connector-manager over HTTP.
 
 ```
 ┌─────────────────┐         ┌───────────────────┐         ┌─────────────┐
@@ -173,7 +173,7 @@ services:
   my-connector:
     build: ./connectors/my-connector
     environment:
-      CONNECTOR_MANAGER_URL: http://connector-manager:8090
+      CONNECTOR_MANAGER_URL: http://connector-manager:3004
       PORT: 8000
     networks:
       - omni-network

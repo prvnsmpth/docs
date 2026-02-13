@@ -19,7 +19,6 @@ pip install omni-connector
 - `uvicorn` - ASGI server
 - `httpx` - Async HTTP client
 - `pydantic` - Data validation
-- `asyncpg` - PostgreSQL async driver
 
 ## Quick Start
 
@@ -471,6 +470,68 @@ mypy omni_connector/
 
 ```bash
 ruff check omni_connector/
+```
+
+## Testing
+
+The SDK includes a testing module (`omni_connector.testing`) with utilities for writing integration tests for your connectors.
+
+### TestHarness
+
+The `TestHarness` class provides a self-contained environment for testing your connector without needing a running Omni deployment.
+
+```python
+import pytest
+from omni_connector.testing import TestHarness
+from my_connector import MyConnector
+
+@pytest.fixture
+def harness():
+    return TestHarness(MyConnector())
+
+@pytest.mark.asyncio
+async def test_full_sync(harness):
+    # Seed test data
+    harness.set_source_config({"api_url": "https://api.example.com"})
+    harness.set_credentials({"api_key": "test-key"})
+
+    # Run sync
+    result = await harness.run_sync()
+
+    # Assert results
+    assert result.status == "completed"
+    assert result.documents_emitted > 0
+
+@pytest.mark.asyncio
+async def test_incremental_sync(harness):
+    # Run initial sync
+    harness.set_source_config({"api_url": "https://api.example.com"})
+    harness.set_credentials({"api_key": "test-key"})
+    first_result = await harness.run_sync()
+
+    # Run incremental sync with state from first run
+    second_result = await harness.run_sync(state=first_result.state)
+    assert second_result.status == "completed"
+```
+
+### Assertions
+
+The harness captures all emitted documents, errors, and state changes for easy assertion:
+
+```python
+async def test_document_content(harness):
+    harness.set_source_config({"feed_url": "https://example.com/feed"})
+    result = await harness.run_sync()
+
+    # Check emitted documents
+    assert len(result.documents) == 5
+    assert result.documents[0].title == "Expected Title"
+
+    # Check for errors
+    assert len(result.errors) == 0
+
+    # Check final state
+    assert "last_sync_time" in result.state
 ```
 
 ## API Reference

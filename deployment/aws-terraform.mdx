@@ -39,7 +39,7 @@ paradedb_instance_type = "r5.large"
 paradedb_volume_size   = 200              # GB
 
 # Optional: Custom domain
-custom_domain       = "omni.yourcompany.com"
+custom_domain       = "omni.<your domain>.com"
 ssl_certificate_arn = "arn:aws:acm:us-east-1:xxx:certificate/xxx"
 
 # Optional: Connectors (add as needed)
@@ -66,7 +66,7 @@ terraform output omni_url        # Application URL
 terraform output alb_dns_name    # For DNS CNAME record
 ```
 
-Create a CNAME record pointing your domain to the ALB DNS name, then access at `https://omni.yourcompany.com`.
+Create a CNAME record pointing your domain to the ALB DNS name, then access at `https://omni.<your domain>.com`.
 
 ## Infrastructure Overview
 

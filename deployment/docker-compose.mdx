@@ -38,7 +38,7 @@ Edit `.env` with required configuration:
 DATABASE_HOST=postgres
 DATABASE_PORT=5432
 DATABASE_NAME=omni
-DATABASE_USER=omni
+DATABASE_USERNAME=omni
 DATABASE_PASSWORD=CHANGE_ME
 
 # Security (generate: openssl rand -hex 16)
@@ -47,20 +47,19 @@ ENCRYPTION_KEY=CHANGE_ME
 ENCRYPTION_SALT=CHANGE_ME  # 16 chars
 
 # Application
-APP_URL=http://localhost:3000  # or https://omni.yourcompany.com
-NODE_ENV=production
+APP_URL=http://localhost:3000  # or https://omni.<your domain>.com
 
 # LLM Provider (choose one)
 LLM_PROVIDER=anthropic
-ANTHROPIC_API_KEY=sk-ant-...
+LLM_API_KEY=sk-ant-...
+LLM_MODEL=claude-sonnet-4-5
 
 # Embeddings
 EMBEDDING_PROVIDER=jina
-JINA_API_KEY=...
+EMBEDDING_API_KEY=jina_your-key
 
 # Redis
-REDIS_HOST=redis
-REDIS_PORT=6379
+REDIS_URL=redis://redis:6379
 ```
 
 See [Configuration Reference](/deployment/configuration) for all options.
@@ -106,7 +105,7 @@ omni-compose -f docker/docker-compose.gpu.yml --profile local-embeddings up -d
 | omni-searcher | 3001 | Search service |
 | omni-indexer | 3002 | Document indexing |
 | omni-ai | 3003 | LLM/embedding service |
-| connector-manager | 8090 | Connector orchestration, sync scheduling, SDK endpoints |
+| connector-manager | 3004 | Connector orchestration, sync scheduling, SDK endpoints |
 | postgres | 5432 | Database (ParadeDB) |
 | redis | 6379 | Cache, sessions |
 

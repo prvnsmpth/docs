@@ -56,7 +56,7 @@ All environment variables can be set in your `.env` file for Docker Compose depl
     ENCRYPTION_SALT=your-16-char-salt
 
     # Application
-    APP_URL=https://omni.yourcompany.com
+    APP_URL=https://omni.<your domain>.com
 
     # LLM Provider
     LLM_PROVIDER=anthropic
@@ -74,7 +74,7 @@ All environment variables can be set in your `.env` file for Docker Compose depl
     S3_REGION=us-east-1
 
     # HTTPS
-    ACME_EMAIL=admin@yourcompany.com
+    ACME_EMAIL=admin@<your domain>.com
     ```
   </Accordion>
 </AccordionGroup>
@@ -152,6 +152,7 @@ openssl rand -hex 8
 | `SEARCHER_PORT` | No | `3001` | Search service port |
 | `INDEXER_PORT` | No | `3002` | Indexer service port |
 | `AI_SERVICE_PORT` | No | `3003` | AI service port |
+| `CONNECTOR_MANAGER_PORT` | No | `3004` | Connector manager port |
 
 ### Connector Services
 
@@ -161,7 +162,7 @@ openssl rand -hex 8
 | `SLACK_CONNECTOR_PORT` | No | `4002` | Slack connector port |
 | `ATLASSIAN_CONNECTOR_PORT` | No | `4003` | Atlassian connector port |
 | `WEB_CONNECTOR_PORT` | No | `4004` | Web connector port |
-| `CONNECTOR_MANAGER_PORT` | No | `4005` | Connector manager port |
+| `GITHUB_CONNECTOR_PORT` | No | `4005` | GitHub connector port |
 
 ### Optional Services
 
@@ -195,6 +196,7 @@ These URLs are used for internal communication between services. In Docker Compo
 | `SLACK_CONNECTOR_URL` | Yes | `http://slack-connector:${SLACK_CONNECTOR_PORT}` | Slack connector URL |
 | `ATLASSIAN_CONNECTOR_URL` | Yes | `http://atlassian-connector:${ATLASSIAN_CONNECTOR_PORT}` | Atlassian connector URL |
 | `WEB_CONNECTOR_URL` | Yes | `http://web-connector:${WEB_CONNECTOR_PORT}` | Web connector URL |
+| `GITHUB_CONNECTOR_URL` | Yes | `http://github-connector:${GITHUB_CONNECTOR_PORT}` | GitHub connector URL |
 
 ### Optional Service URLs
 
@@ -338,6 +340,12 @@ For large-scale embedding generation using AWS Bedrock batch inference:
 | `EMBEDDING_BATCH_ACCUMULATION_POLL_INTERVAL` | No | `10` | Interval to check queue (10 sec) |
 | `EMBEDDING_BATCH_MONITOR_POLL_INTERVAL` | No | `300` | Interval to check batch status (5 min) |
 
+## Feature Flags
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `AI_ANSWER_ENABLED` | No | `true` | Enable or disable AI-generated answers in search results |
+
 ## AI Service Configuration
 
 | Variable | Required | Default | Description |
@@ -384,6 +392,23 @@ S3_BUCKET=omni-content-prod
 S3_REGION=us-east-1
 # Uses IAM role in AWS, or set AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
 ```
+
+## Connector-Specific Configuration
+
+### Google Workspace Connector
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `GOOGLE_SYNC_INTERVAL_SECONDS` | No | `86400` | Interval between Google sync runs (default: 24 hours) |
+| `GOOGLE_WEBHOOK_URL` | No | - | Public URL for Google Drive change notifications (e.g., `https://yourdomain.com/google-webhook`) |
+| `WEBHOOK_RENEWAL_CHECK_INTERVAL_SECONDS` | No | `3600` | How often to check and renew Google Drive webhooks (default: 1 hour) |
+| `GOOGLE_MAX_AGE_DAYS` | No | `712` | Maximum age of documents to index (documents older than this are skipped) |
+
+### Web Connector
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `WEB_SYNC_INTERVAL_SECONDS` | No | `86400` | Interval between web recrawl runs (default: 24 hours) |
 
 ## Logging & Monitoring
 

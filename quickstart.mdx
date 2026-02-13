@@ -52,7 +52,8 @@ APP_URL=http://localhost:3000
 
 # LLM Provider (Anthropic for quickstart)
 LLM_PROVIDER=anthropic
-ANTHROPIC_API_KEY=sk-ant-your-api-key-here
+LLM_API_KEY=sk-ant-your-api-key-here
+LLM_MODEL=claude-sonnet-4-5
 ```
 
 <Tip>
@@ -96,7 +97,7 @@ You should see all containers in "running" state:
 - `omni-redis`
 - `omni-caddy`
 
-You will also see one container per connector: Google, Atlassian, Slack, etc. You may choose to exclude containers that you don't intent to use by removing them from the compose config.
+You will also see one container per connector: Google, Atlassian, Slack, GitHub, etc. You may choose to exclude containers that you don't intend to use by removing them from the compose config.
 
 ## Step 5: Access Omni
 
@@ -202,7 +203,7 @@ Now that Omni is running, explore these features:
 
   <Accordion title="AI responses not working">
     Check your LLM provider configuration:
-    - Verify `ANTHROPIC_API_KEY` is set correctly
+    - Verify `LLM_API_KEY` is set correctly
     - Check API key has sufficient credits
     - Review AI service logs:
     ```bash
