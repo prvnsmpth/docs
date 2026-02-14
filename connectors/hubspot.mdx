@@ -23,10 +23,9 @@ The HubSpot connector enables Omni to index and search content from your HubSpot
 
 ### How It Works
 
-1. A HubSpot private app provides read-only API access
+1. A HubSpot app access token provides read-only API access
 2. The connector syncs CRM objects and engagement activities
-3. Records are linked by owner (hubspot_owner_id)
-4. Full sync mode indexes all accessible records
+3. Full sync mode indexes all accessible records
 
 <Note>
 The connector uses read-only access. Omni cannot create, modify, or delete any records in your HubSpot account.
@@ -37,60 +36,58 @@ The connector uses read-only access. Omni cannot create, modify, or delete any r
 Before setting up the HubSpot connector, ensure you have:
 
 - **HubSpot account** with API access (Professional or Enterprise plan recommended)
-- **Admin access** to create private apps in HubSpot
-- **Omni deployment** with the HubSpot connector service running
+- A [**HubSpot developer account**](https://developers.hubspot.com) to create and install an app
 
 ## Setup
 
-### Step 1: Create a HubSpot Private App
+### Step 1: Create a HubSpot App
 
-1. Log in to your HubSpot account
-2. Go to **Settings** (gear icon) → **Integrations** → **Private Apps**
-3. Click **Create a private app**
-4. Enter app name: `Omni Search`
-5. Add a description: `Read-only access for Omni enterprise search`
+Create an app on HubSpot's developer platform. See [HubSpot's app creation guide](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/overview) for full instructions.
+
+1. Install the HubSpot CLI and run `hs project create`
+2. Choose **App** as the project type
+3. Select **static token** authentication (for single-account access)
 
 ### Step 2: Configure Scopes
 
-In the **Scopes** tab, add the following permissions:
+Add the following scopes to your app's `app-hsmeta.json` under `requiredScopes`:
 
 | Scope | Purpose |
 |-------|---------|
-| `crm.objects.contacts.read` | Read contact records |
+| `crm.objects.contacts.read` | Read contacts and engagement activities (calls, emails, meetings, notes, tasks) |
 | `crm.objects.companies.read` | Read company records |
 | `crm.objects.deals.read` | Read deal records |
 | `tickets` | Read ticket records |
-| `e-commerce` | Read engagement activities (calls, emails, meetings, notes, tasks) |
 
-### Step 3: Create the App
+### Step 3: Install and Get Your Access Token
 
-1. Click **Create app**
-2. Review the permissions and click **Continue creating**
-3. Copy the **Access token** (starts with `pat-na1-`)
+1. Upload your app with `hs project upload`
+2. In HubSpot, go to the project's **Distribution** tab and install the app on your account
+3. Copy the **access token** from the app settings
 
 <Warning>
-Keep your access token secure. Anyone with access to this token can read your HubSpot CRM data.
+Keep your access token secure. Anyone with access to this token can read your HubSpot CRM data. You can rotate tokens at any time from your app settings.
 </Warning>
 
-### Step 4: Note Your Portal ID (Optional)
-
-Your HubSpot Portal ID can help identify records:
-
-1. In HubSpot, look at your URL: `https://app.hubspot.com/contacts/{portal_id}/...`
-2. The number in the URL is your Portal ID
-
-### Step 5: Connect in Omni
+### Step 4: Connect in Omni
 
 1. Navigate to **Settings** → **Integrations** in Omni
 2. Find **HubSpot** and click **Connect**
-3. Enter your Private App access token
-4. Optionally enter your Portal ID
-5. Click **Connect**
-6. Click **Sync Now** to start the initial sync
+3. Enter your access token
+4. Click **Connect**
+5. Click **Configure** against the Hubspot integration, enable it and click **Save Configuration**. This will automatically trigger the initial sync.
 
 <Check>
 Your HubSpot connector is now configured. Initial indexing depends on the number of records in your CRM.
 </Check>
+
+<Accordion title="Using a Legacy Private App instead">
+  If you have an existing [legacy Private App](https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview), its access token will also work. However, HubSpot recommends the new developer platform for new integrations. To create a legacy Private App:
+
+  1. Go to **Settings** → **Integrations** → **Private Apps**
+  2. Click **Create a private app** and configure the same scopes listed above
+  3. Copy the access token (starts with `pat-na1-`) and use it in the Omni connection step
+</Accordion>
 
 ## Managing the Integration
 
@@ -133,62 +130,16 @@ The connector fetches specific properties for each object type. Here are the key
 
 1. Navigate to **Settings** → **Integrations** → **HubSpot**
 2. Click **Remove**
-3. Optionally, delete the private app in HubSpot:
-   - Go to **Settings** → **Integrations** → **Private Apps**
-   - Find the Omni app and click **Delete**
-
-## Troubleshooting
-
-<AccordionGroup>
-  <Accordion title="Authentication failed (401 error)">
-    The access token may be invalid or revoked.
-
-    **Solution**:
-    1. Go to HubSpot **Settings** → **Integrations** → **Private Apps**
-    2. Regenerate the access token
-    3. Update the token in Omni settings
-    4. Trigger a new sync
-  </Accordion>
-
-  <Accordion title="Records not appearing in search">
-    Common causes:
-    - Sync has not completed yet
-    - Records were created after the last sync
-    - Private app lacks required scopes
-
-    **Solution**: Check that all required scopes are enabled and trigger a manual sync.
-  </Accordion>
-
-  <Accordion title="Rate limiting (429 errors)">
-    HubSpot has API rate limits. The connector handles these automatically.
-
-    **Solution**: The connector will retry with exponential backoff. For large CRMs, initial sync may take longer.
-  </Accordion>
-
-  <Accordion title="Engagements not indexed">
-    Engagement activities (calls, emails, meetings, notes, tasks) require the `e-commerce` scope.
-
-    **Solution**: Add the `e-commerce` scope to your private app and regenerate the access token.
-  </Accordion>
-
-  <Accordion title="Sync taking too long">
-    Large HubSpot accounts with many records will take longer to sync.
-
-    **Factors affecting sync time**:
-    - Number of contacts, companies, and deals
-    - Number of engagement activities
-    - HubSpot API rate limits
-
-    Monitor progress in the admin panel.
-  </Accordion>
-</AccordionGroup>
+3. Optionally, uninstall the app in HubSpot:
+   - Go to your project's **Distribution** tab
+   - Uninstall the Omni app from your account
 
 ## Security Considerations
 
-- **Read-only access**: The private app only has read permissions
+- **Read-only access**: The access token only has read permissions
 - **Token security**: Access tokens should be treated like passwords
+- **Token rotation**: Rotate tokens periodically for security from your app settings
 - **Data visibility**: All users can search indexed HubSpot records (no per-user permissions)
-- **Token rotation**: Regenerate tokens periodically for security
 
 <Note>
 HubSpot data indexed by Omni is visible to all Omni users. Consider this when connecting accounts with sensitive CRM data.
