@@ -38,28 +38,57 @@ Before setting up the Slack connector, ensure you have:
 ### Step 1: Create a Slack App
 
 1. Go to [Slack API Apps](https://api.slack.com/apps)
-2. Click **Create New App**
-3. Choose **From scratch**
-4. Enter app name: `Omni Search`
-5. Select your workspace
-6. Click **Create App**
+2. Click **Create New App** → **From an app manifest**
+3. Select your workspace and click **Next**
+4. Choose **YAML** and paste the following manifest:
 
-### Step 2: Configure Bot Token Scopes
+```yaml
+display_information:
+  name: Omni Search
+  description: Read-only bot for Omni search indexing
+features:
+  bot_user:
+    display_name: Omni Search
+    always_online: false
+oauth_config:
+  scopes:
+    bot:
+      - channels:history
+      - channels:join
+      - channels:read
+      - files:read
+      - groups:history
+      - groups:read
+      - im:history
+      - usergroups:read
+      - users:read
+      - users:read.email
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
+```
 
-1. In your app settings, go to **OAuth & Permissions**
-2. Scroll to **Scopes** → **Bot Token Scopes**
-3. Add the following scopes:
+5. Click **Next**, review the summary, and click **Create**
+
+<Accordion title="What each scope does">
 
 | Scope | Purpose |
 |-------|---------|
 | `channels:history` | Read message history from public channels |
+| `channels:join` | Allow bot to join public channels for indexing |
 | `channels:read` | View basic channel information |
+| `files:read` | Download text files attached to messages |
 | `groups:history` | Read message history from private channels |
 | `groups:read` | View basic private channel information |
+| `im:history` | Read direct message history |
+| `usergroups:read` | View user groups in the workspace |
 | `users:read` | View user profiles for author information |
-| `files:read` | Download text files attached to messages |
+| `users:read.email` | View user email addresses for identity matching |
 
-### Step 3: Install App to Workspace
+</Accordion>
+
+### Step 2: Install App to Workspace
 
 1. Go to **OAuth & Permissions**
 2. Click **Install to Workspace**
@@ -70,7 +99,7 @@ Before setting up the Slack connector, ensure you have:
 Keep your bot token secure. Anyone with access to this token can read messages from your Slack workspace.
 </Warning>
 
-### Step 4: Add Bot to Channels
+### Step 3: Add Bot to Channels
 
 During sync, the bot automatically joins all public channels. For private channels, you must manually add the bot:
 
@@ -84,7 +113,7 @@ During sync, the bot automatically joins all public channels. For private channe
 Public channels are automatically indexed — the bot joins them during each sync. You only need to manually invite the bot to **private channels** you want indexed.
 </Tip>
 
-### Step 5: Connect in Omni
+### Step 4: Connect in Omni
 
 1. Navigate to **Settings** → **Integrations** in Omni
 2. Find **Slack** and click **Connect**
@@ -121,7 +150,7 @@ After the initial full sync, the connector automatically performs incremental sy
 
 To index additional channels:
 
-1. Add the Omni bot to the new channel (see Step 4)
+1. Add the Omni bot to the new channel (see Step 3)
 2. The next sync will automatically include the new channel
 
 ### Removing the Integration
