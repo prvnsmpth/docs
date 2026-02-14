@@ -109,22 +109,32 @@ The HubSpot connector currently supports **full sync** mode:
 
 ### Record Properties
 
-The connector fetches specific properties for each object type. Here are the key properties indexed:
+The connector fetches specific properties for each object type. All object types include `hubspot_owner_id` for ownership tracking.
 
-**Contacts:**
-- `firstname`, `lastname`, `email`, `phone`
-- `company`, `jobtitle`, `lifecyclestage`
-- `createdate`, `hs_lastmodifieddate`
+<Accordion title="Indexed properties by object type">
+  **CRM Objects**
 
-**Companies:**
-- `name`, `domain`, `industry`, `phone`
-- `numberofemployees`, `annualrevenue`
-- `createdate`, `hs_lastmodifieddate`
+  | Object Type | Properties |
+  |-------------|------------|
+  | Contacts | `firstname`, `lastname`, `email`, `phone`, `company`, `jobtitle`, `lifecyclestage` |
+  | Companies | `name`, `domain`, `industry`, `phone`, `numberofemployees`, `annualrevenue` |
+  | Deals | `dealname`, `amount`, `pipeline`, `dealstage`, `closedate`, `hs_deal_stage_probability` |
+  | Tickets | `subject`, `content`, `hs_ticket_priority`, `hs_pipeline`, `hs_pipeline_stage` |
 
-**Deals:**
-- `dealname`, `amount`, `pipeline`, `dealstage`
-- `closedate`, `hs_deal_stage_probability`
-- `createdate`, `hs_lastmodifieddate`
+  All CRM objects also include: `hubspot_owner_id`, `createdate`, `hs_lastmodifieddate`
+
+  **Engagement Activities**
+
+  | Object Type | Properties |
+  |-------------|------------|
+  | Calls | `hs_call_title`, `hs_call_body`, `hs_call_duration`, `hs_call_direction` |
+  | Emails | `hs_email_subject`, `hs_email_text`, `hs_email_html`, `hs_email_direction` |
+  | Meetings | `hs_meeting_title`, `hs_meeting_body`, `hs_meeting_start_time`, `hs_meeting_end_time` |
+  | Notes | `hs_note_body` |
+  | Tasks | `hs_task_subject`, `hs_task_body`, `hs_task_status`, `hs_task_priority` |
+
+  All engagement activities also include: `hubspot_owner_id`, `hs_timestamp`, `hs_createdate`, `hs_lastmodifieddate`
+</Accordion>
 
 ### Removing the Integration
 
