@@ -20,14 +20,17 @@ Connectors are the bridge between your organization's data sources and Omni. Eac
   <Card title="HubSpot" icon="hubspot" href="/connectors/hubspot">
     Contacts, companies, deals, and activities
   </Card>
-  <Card title="Filesystem" icon="folder" href="/connectors/filesystem">
-    Local files and directories
-  </Card>
   <Card title="GitHub" icon="github" href="/connectors/github">
     Repositories, issues, pull requests, and discussions
   </Card>
+  <Card title="Fireflies" icon="microphone" href="/connectors/fireflies">
+    Meeting transcripts, summaries, and action items
+  </Card>
   <Card title="Web" icon="globe" href="/connectors/web">
     Crawl and index any public website
+  </Card>
+  <Card title="Filesystem" icon="folder" href="/connectors/filesystem">
+    Local files and directories
   </Card>
 </CardGroup>
 
@@ -39,42 +42,19 @@ Need to connect a custom data source? Use the [Python SDK](/developers/python-sd
 
 All Omni connectors follow the same pattern:
 
-1. **Authentication** — You provide credentials (API keys, OAuth tokens, or service accounts) that grant Omni read-only access to the data source.
+1. **Authentication**: You provide credentials (API keys, OAuth tokens, or service accounts) that grant Omni read-only access to the data source.
 
-2. **Initial Sync** — The connector performs a full sync of all accessible content. This may take minutes to hours depending on the amount of data.
+2. **Initial Sync**: The connector performs a full sync of all accessible content. This may take minutes to hours depending on the amount of data.
 
-3. **Incremental Updates** — After the initial sync, the connector periodically checks for new or updated content and syncs only the changes.
+3. **Incremental Updates**: After the initial sync, the connector periodically checks for new or updated content and syncs only the changes.
 
-4. **Permission Inheritance** — Users only see search results for content they have access to in the original data source.
-
-## Choosing a Connector
-
-| If you want to search... | Use this connector |
-|--------------------------|-------------------|
-| Google Drive files, Docs, Sheets, Gmail | [Google Workspace](/connectors/google-workspace) |
-| Confluence pages and JIRA issues | [Atlassian](/connectors/atlassian) |
-| Slack messages, threads, and files | [Slack](/connectors/slack) |
-| HubSpot CRM records and activities | [HubSpot](/connectors/hubspot) |
-| Local files and directories | [Filesystem](/connectors/filesystem) |
-| GitHub repos, issues, PRs, and discussions | [GitHub](/connectors/github) |
-| Public documentation sites or knowledge bases | [Web](/connectors/web) |
-| Custom data sources | [Build with SDK](/developers/sdk-overview) |
-
-## Common Setup Steps
-
-While each connector has specific configuration requirements, the general setup process is:
-
-1. Navigate to **Settings** → **Integrations** in Omni
-2. Click **Add Source** and select your connector
-3. Provide the required credentials and configuration
-4. Start the initial sync
-5. Monitor progress in the admin panel
+4. **Permission Inheritance**: Users only see search results for content they have access to in the original data source.
 
 ## Security
 
-- **Read-only access** — Connectors only read data; they cannot modify content in your source systems
-- **Credential storage** — All credentials are encrypted at rest
-- **Permission sync** — Access controls from source systems are respected in Omni
+- **Read-only access**: Connectors only read data; they cannot modify content in your source systems
+- **Credential storage**: All credentials are encrypted at rest
+- **Permission sync**: Access controls from source systems are respected in Omni
 
 ## What's Next
 

@@ -36,6 +36,7 @@
           "connectors/github",
           "connectors/hubspot",
           "connectors/filesystem",
+          "connectors/fireflies",
           "connectors/web"
         ]
       },
