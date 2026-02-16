@@ -24,14 +24,6 @@ All environment variables can be set in your `.env` file for Docker Compose depl
 
     # Application
     APP_URL=http://localhost:3000
-
-    # LLM Provider
-    LLM_PROVIDER=anthropic
-    LLM_MODEL=claude-sonnet-4-5
-    LLM_API_KEY=sk-ant-your-key
-
-    # Embeddings (local by default, no API key needed)
-    EMBEDDING_PROVIDER=local
     ```
   </Accordion>
 
@@ -58,11 +50,7 @@ All environment variables can be set in your `.env` file for Docker Compose depl
     # Application
     APP_URL=https://omni.<your domain>.com
 
-    # LLM Provider
-    LLM_PROVIDER=anthropic
-    LLM_MODEL=claude-sonnet-4-5
-    LLM_API_KEY=sk-ant-your-key
-    LLM_SECONDARY_MODEL=claude-haiku-4-5
+    # LLM providers are configured via the Admin Panel (Settings > LLM Config)
 
     # Embeddings
     EMBEDDING_PROVIDER=jina
@@ -163,6 +151,7 @@ openssl rand -hex 8
 | `ATLASSIAN_CONNECTOR_PORT` | No | `4003` | Atlassian connector port |
 | `WEB_CONNECTOR_PORT` | No | `4004` | Web connector port |
 | `GITHUB_CONNECTOR_PORT` | No | `4005` | GitHub connector port |
+| `FIREFLIES_CONNECTOR_PORT` | No | `4009` | Fireflies connector port |
 
 ### Optional Services
 
@@ -197,74 +186,66 @@ These URLs are used for internal communication between services. In Docker Compo
 | `ATLASSIAN_CONNECTOR_URL` | Yes | `http://atlassian-connector:${ATLASSIAN_CONNECTOR_PORT}` | Atlassian connector URL |
 | `WEB_CONNECTOR_URL` | Yes | `http://web-connector:${WEB_CONNECTOR_PORT}` | Web connector URL |
 | `GITHUB_CONNECTOR_URL` | Yes | `http://github-connector:${GITHUB_CONNECTOR_PORT}` | GitHub connector URL |
+| `FIREFLIES_CONNECTOR_URL` | Yes | `http://fireflies-connector:${FIREFLIES_CONNECTOR_PORT}` | Fireflies connector URL |
 
 ### Optional Service URLs
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `VLLM_URL` | Conditional | `http://vllm:${VLLM_PORT}/v1` | vLLM service URL (required if `LLM_PROVIDER=vllm`) |
+| `VLLM_URL` | No | `http://vllm:${VLLM_PORT}/v1` | vLLM inference server URL (used by the vLLM Docker service) |
 | `LOCAL_EMBEDDINGS_URL` | Conditional | `http://embeddings:${LOCAL_EMBEDDINGS_PORT}/v1` | Local embeddings service URL (required if `EMBEDDING_PROVIDER=local`) |
 
 ## LLM Provider Configuration
 
-Omni uses a generic LLM configuration that works across all supported providers.
+LLM providers and models are configured through the **Admin Panel** (Settings > LLM Providers). Multiple providers can be active simultaneously. Users can select which model to use on a per-chat basis.
+
+### Supported Providers
+
+Omni supports four LLM provider types:
+
+| Provider | Required Config | Description |
+|----------|----------------|-------------|
+| **Anthropic** | API Key | Direct access to Claude models via Anthropic's API |
+| **OpenAI** | API Key | Access to GPT models via OpenAI's API |
+| **AWS Bedrock** | AWS Region (+ optional credentials) | Claude and other models via AWS Bedrock |
+| **vLLM** | API URL | Self-hosted models via a vLLM inference server |
+
+### Predefined Models
+
+When you add a provider, the following models are automatically available:
+
+**Anthropic:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5
+
+**OpenAI:** GPT-5.2, GPT-5 Mini, GPT-4.1
+
+**AWS Bedrock:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, Amazon Nova Pro
+
+**vLLM:** No predefined models — specify any HuggingFace model ID loaded in your vLLM server.
+
+### AWS Bedrock Environment Variables
+
+For Bedrock providers, the following environment variables are used as fallbacks when not configured in the admin panel:
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `LLM_PROVIDER` | Yes | `anthropic` | LLM provider: `vllm`, `anthropic`, or `bedrock` |
-| `LLM_MODEL` | Yes | `claude-sonnet-4-5` | Model identifier (provider-specific format) |
-| `LLM_API_KEY` | Conditional | - | API key for the LLM provider (required for `anthropic`) |
-| `LLM_API_URL` | Conditional | - | API endpoint URL (required for `vllm`, auto-set for `anthropic`) |
-| `LLM_SECONDARY_MODEL` | No | `claude-haiku-4-5` | Secondary model for lightweight tasks (e.g., title generation) |
-| `LLM_MAX_MODEL_LEN` | No | - | Maximum context length in tokens (provider default if unset) |
-
-### Anthropic
-
-```bash
-LLM_PROVIDER=anthropic
-LLM_MODEL=claude-sonnet-4-5
-LLM_API_KEY=sk-ant-your-key
-LLM_SECONDARY_MODEL=claude-haiku-4-5
-```
-
-**Available models**:
-- `claude-sonnet-4-5` (Recommended — balanced quality and speed)
-- `claude-opus-4-6` (Highest quality)
-- `claude-haiku-4-5` (Fastest, lowest cost)
-
-### vLLM (Self-Hosted)
-
-```bash
-LLM_PROVIDER=vllm
-LLM_MODEL=meta-llama/Llama-3.1-8B-Instruct
-LLM_API_URL=http://vllm:8000/v1
-```
-
-`LLM_API_URL` should point to your vLLM server's OpenAI-compatible API endpoint. `LLM_MODEL` should be the HuggingFace model identifier loaded in vLLM.
-
-**Popular model options**:
-- `microsoft/Phi-3-mini-4k-instruct` (~4 GB VRAM)
-- `mistralai/Mistral-7B-Instruct-v0.2` (~14 GB VRAM)
-- `meta-llama/Llama-3.1-8B-Instruct` (~16 GB VRAM)
-
-### AWS Bedrock
-
-```bash
-LLM_PROVIDER=bedrock
-LLM_MODEL=us.anthropic.claude-sonnet-4-5-20250514-v1:0
-LLM_SECONDARY_MODEL=us.anthropic.claude-haiku-4-5-20251001-v1:0
-AWS_REGION=us-east-1
-```
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `AWS_REGION` | Yes | - | AWS region for Bedrock (e.g., `us-east-1`) |
+| `AWS_REGION` | No | - | AWS region for Bedrock (e.g., `us-east-1`). Used as fallback if not set in provider config |
 | `AWS_ACCESS_KEY_ID` | Conditional | - | AWS access key (if not using IAM role) |
 | `AWS_SECRET_ACCESS_KEY` | Conditional | - | AWS secret key (if not using IAM role) |
 
 <Note>
-When running on EC2 or ECS with an appropriate IAM role, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are not needed, the SDK uses instance credentials automatically.
+When running on EC2 or ECS with an appropriate IAM role, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are not needed — the SDK uses instance credentials automatically.
 </Note>
+
+### vLLM Docker Service
+
+If you run vLLM as a Docker service alongside Omni, these environment variables configure the vLLM container itself:
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `VLLM_MODEL` | Yes | - | HuggingFace model ID to load (e.g., `meta-llama/Llama-3.1-8B-Instruct`) |
+| `VLLM_API_KEY` | No | - | API key for the vLLM server (if authentication is enabled) |
+| `VLLM_MAX_MODEL_LEN` | No | - | Maximum context length in tokens (model default if unset) |
+| `VLLM_PORT` | No | `8000` | vLLM inference server port |
 
 ## Embedding Configuration
 
@@ -352,6 +333,18 @@ For large-scale embedding generation using AWS Bedrock batch inference:
 |----------|----------|---------|-------------|
 | `AI_WORKERS` | No | `2` | Number of uvicorn worker processes |
 | `MODEL_PATH` | No | `/models` | Directory for model storage |
+
+## Conversation Compaction
+
+Controls automatic compaction of long conversations to stay within model context limits.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `ENABLE_CONVERSATION_COMPACTION` | No | `true` | Enable or disable conversation compaction |
+| `MAX_CONVERSATION_INPUT_TOKENS` | No | `150000` | Maximum input tokens before compaction triggers |
+| `COMPACTION_RECENT_MESSAGES_COUNT` | No | `20` | Number of recent messages to preserve during compaction |
+| `COMPACTION_SUMMARY_MAX_TOKENS` | No | `2000` | Maximum tokens for the compaction summary |
+| `COMPACTION_CACHE_TTL_SECONDS` | No | `86400` | Cache TTL for compaction results (default: 24 hours) |
 
 ## Searcher Configuration
 
