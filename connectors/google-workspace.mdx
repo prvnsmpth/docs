@@ -62,15 +62,14 @@ gcloud auth application-default login
 
 ### Step 2: Download the Terraform Configuration
 
-Download the Omni Google Workspace Terraform configuration:
+Download the Google Workspace Terraform configuration from the [Omni releases page](https://github.com/getomnico/omni/releases):
 
 ```bash
-# Clone Omni source, in case you haven't already
-git clone https://github.com/getomnico/omni
-cd omni/setup/google-workspace/terraform
+OMNI_VERSION="v0.5.0"
+curl -fsSL "https://github.com/getomnico/omni/releases/download/${OMNI_VERSION}/omni-terraform-gcp.tar.gz" \
+  | tar xz
+cd terraform-google-workspace
 ```
-
-Or download directly from the repository.
 
 ### Step 3: Configure Variables
 

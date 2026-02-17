@@ -17,8 +17,11 @@ For development or single-server deployments, see [Docker Compose Deployment](/d
 ## Quick Start
 
 ```bash
-git clone https://github.com/getomnico/omni.git
-cd omni/infra/aws/terraform
+# See https://github.com/getomnico/omni/releases for available versions
+OMNI_VERSION="v0.5.0"
+curl -fsSL "https://github.com/getomnico/omni/releases/download/${OMNI_VERSION}/omni-terraform-aws.tar.gz" \
+  | tar xz
+cd terraform-aws
 cp terraform.tfvars.example terraform.tfvars
 ```
 
@@ -111,6 +114,20 @@ Then apply:
 ```bash
 terraform apply
 # ECS performs rolling update with zero downtime
+```
+
+To update the Terraform configuration files for a new release, re-download the artifact:
+
+```bash
+# Back up your terraform.tfvars first
+cp terraform.tfvars terraform.tfvars.bak
+OMNI_VERSION="v0.6.0"
+curl -fsSL "https://github.com/getomnico/omni/releases/download/${OMNI_VERSION}/omni-terraform-aws.tar.gz" \
+  | tar xz
+cd terraform-aws
+cp ../terraform.tfvars.bak terraform.tfvars
+terraform plan -out=tfplan
+terraform apply tfplan
 ```
 
 ## Backups
