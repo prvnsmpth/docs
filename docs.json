@@ -35,6 +35,7 @@
           "connectors/slack",
           "connectors/github",
           "connectors/hubspot",
+          "connectors/notion",
           "connectors/filesystem",
           "connectors/fireflies",
           "connectors/web"
