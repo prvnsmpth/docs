@@ -49,11 +49,6 @@ ENCRYPTION_SALT=generate-16-char-salt
 
 # Application URL
 APP_URL=http://localhost:3000
-
-# LLM Provider (Anthropic for quickstart)
-LLM_PROVIDER=anthropic
-LLM_API_KEY=sk-ant-your-api-key-here
-LLM_MODEL=claude-sonnet-4-5
 ```
 
 <Tip>
@@ -202,9 +197,9 @@ Now that Omni is running, explore these features:
   </Accordion>
 
   <Accordion title="AI responses not working">
-    Check your LLM provider configuration:
-    - Verify `LLM_API_KEY` is set correctly
-    - Check API key has sufficient credits
+    Check your LLM provider configuration in the admin panel:
+    - Verify your API key is set correctly
+    - Check the API key has sufficient credits
     - Review AI service logs:
     ```bash
     docker compose -f docker/docker-compose.yml logs omni-ai

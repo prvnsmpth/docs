@@ -49,11 +49,6 @@ ENCRYPTION_SALT=CHANGE_ME  # 16 chars
 # Application
 APP_URL=http://localhost:3000  # or https://omni.<your domain>.com
 
-# LLM Provider (choose one)
-LLM_PROVIDER=anthropic
-LLM_API_KEY=sk-ant-...
-LLM_MODEL=claude-sonnet-4-5
-
 # Embeddings
 EMBEDDING_PROVIDER=jina
 EMBEDDING_API_KEY=jina_your-key
@@ -85,69 +80,20 @@ omni-compose ps  # all services should show "healthy"
 
 Access at `http://localhost:3000`. First user becomes admin.
 
-<Tip>
-**GPU Support:** For GPU-accelerated local LLM or embedding inference, also download the GPU override:
+## GPU Acceleration
+
+If you wish to use local inference (language or embedding models), you will almost definitely need GPU acceleration.
+
+To enable this, download the GPU override:
 ```bash
 curl -fsSL -o docker/docker-compose.gpu.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.gpu.yml
 ```
 Then start with GPU support:
 ```bash
-omni-compose -f docker/docker-compose.gpu.yml --profile local-embeddings up -d
-```
-</Tip>
-
-## Services
-
-| Service | Port | Purpose |
-|---------|------|---------|
-| caddy | 80/443 | Reverse proxy, TLS termination |
-| omni-web | 3000 | Frontend + API |
-| omni-searcher | 3001 | Search service |
-| omni-indexer | 3002 | Document indexing |
-| omni-ai | 3003 | LLM/embedding service |
-| connector-manager | 3004 | Connector orchestration, sync scheduling, SDK endpoints |
-| postgres | 5432 | Database (ParadeDB) |
-| redis | 6379 | Cache, sessions |
-
-## Data & Backups
-
-Critical volumes to back up:
-
-| Volume | Priority | Content |
-|--------|----------|---------|
-| `postgres_data` | Critical | All application data |
-| `caddy_data` | High | TLS certificates |
-
-```bash
-# Backup database
-omni-compose exec postgres pg_dump -U omni omni | gzip > backup_$(date +%Y%m%d).sql.gz
-
-# Restore
-gunzip < backup.sql.gz | omni-compose exec -T postgres psql -U omni omni
+omni-compose -f docker/docker-compose.gpu.yml --profile local-embeddings --profile vllm up -d
 ```
 
-## Upgrading
-
-```bash
-# Pull latest compose and config files
-curl -fsSL -o docker/docker-compose.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.yml
-curl -fsSL -o Caddyfile https://raw.githubusercontent.com/getomnico/omni/master/Caddyfile
-
-omni-compose pull
-omni-compose up -d
-# Migrations run automatically
-```
-
-## Common Issues
-
-| Problem | Solution |
-|---------|----------|
-| Services won't start | Check `omni-compose logs` for errors; verify `.env` values |
-| Database connection errors | Wait for postgres "ready to accept connections"; check DATABASE_* vars |
-| Out of memory | Increase Docker memory; set `INDEXER_CONCURRENCY=2` in `.env` |
-| Port conflicts | Check `netstat -tulpn \| grep -E ':(3000\|5432\|6379)'` |
-
-See [Troubleshooting Guide](/operations/troubleshooting) for detailed diagnostics.
+The compose stack has separate containers for local LLM and embedding inference, so you can choose each one independent of the other - e.g., you could use a cloud LLM with a local embedding model.
 
 ## Next Steps
 
