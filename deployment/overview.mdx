@@ -3,7 +3,7 @@ title: "Deployment Overview"
 description: "Choose the right deployment strategy for your needs"
 ---
 
-Omni supports two deployment strategies: Docker Compose for simplicity, and AWS Terraform for enterprise scale.
+Omni supports two deployment strategies: Docker Compose and AWS Terraform.
 
 ## Deployment Options
 
@@ -31,21 +31,4 @@ All deployments include the same core components:
 | **PostgreSQL** | Database with pg_search and pgvector |
 | **Redis** | Caching and sessions |
 
-Connectors (Google, Slack, Atlassian, Filesystem) run as separate services that sync data sources.
-
-## Next Steps
-
-<CardGroup cols={2}>
-  <Card title="Docker Compose" icon="docker" href="/deployment/docker-compose">
-    Quick start guide
-  </Card>
-  <Card title="AWS Terraform" icon="aws" href="/deployment/aws-terraform">
-    AWS deployment guide
-  </Card>
-  <Card title="Configuration" icon="gear" href="/deployment/configuration">
-    Environment variables and LLM setup
-  </Card>
-  <Card title="Requirements" icon="list-check" href="/deployment/requirements">
-    Detailed resource specifications
-  </Card>
-</CardGroup>
+Each connector runs in its own Docker container. Connectors are typically very lightweight services whose only job is to act as an interface between Omni and the third-party APIs. For reference, the built-in Google connector uses ~5MB memory at idle, and ~50MB during indexing.

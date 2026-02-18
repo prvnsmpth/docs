@@ -7,13 +7,13 @@ This guide will help you deploy Omni on your local machine using Docker Compose.
 
 ## Prerequisites
 
-Before you begin, ensure you have:
+You will need:
 
 - **Docker** 24.0+ with Docker Compose v2 installed
-- **Operating System**: Linux (Ubuntu 22.04+), macOS, or Windows with WSL2
-- **Hardware**: Minimum 8GB RAM, 20GB disk space
+- **Hardware** (Recommended): 8GB RAM, 20GB disk space. (GPU if intend to run LLMs/embedding models locally.)
 - **API Keys**:
-  - Anthropic API key (for AI features) OR self-hosted LLM setup
+  - Anthropic/OpenAI API key (for LLMs)
+  - Cohere/OpenAI/Jina AI API key (for embeddings)
 
 <Note>
 For production deployments, see our comprehensive [Deployment Guide](/deployment/overview).
@@ -39,28 +39,11 @@ cp .env.example .env
 Edit `.env` and configure the following minimum required variables:
 
 ```bash
-# Database Configuration
-DATABASE_PASSWORD=your-secure-password-here
-
-# Application Security
-SESSION_SECRET=generate-a-32-character-secret-key
-ENCRYPTION_KEY=generate-a-32-character-encryption-key
-ENCRYPTION_SALT=generate-16-char-salt
-
-# Application URL
-APP_URL=http://localhost:3000
+# Enabled Connectors
+# Specify connector names as a comma-separated string
+# Pick and choose connectors you wish to run: google, slack, atlassian, etc. (See the .env file for valid values)
+ENABLED_CONNECTORS=google,web
 ```
-
-<Tip>
-You can generate secure random strings using:
-```bash
-# For 32-character keys
-openssl rand -hex 16
-
-# For 16-character salt
-openssl rand -hex 8
-```
-</Tip>
 
 ## Step 3: Start Omni Services
 
@@ -92,7 +75,7 @@ You should see all containers in "running" state:
 - `omni-redis`
 - `omni-caddy`
 
-You will also see one container per connector: Google, Atlassian, Slack, GitHub, etc. You may choose to exclude containers that you don't intend to use by removing them from the compose config.
+You will also see one container per connector you enabled in the `ENABLED_CONNECTORS` var above.
 
 ## Step 5: Access Omni
 
@@ -105,7 +88,7 @@ http://localhost:3000
 You should see the Omni login page. Create your first admin account:
 
 1. Click "Create Account"
-2. Enter your email and password
+2. Enter an email and password
 3. The first user is automatically granted admin privileges
 
 <Check>
@@ -171,7 +154,6 @@ Now that Omni is running, explore these features:
 
     Common causes:
     - Port 3000 already in use
-    - Insufficient memory (needs 8GB+ RAM)
     - Missing environment variables
   </Accordion>
 
@@ -198,8 +180,7 @@ Now that Omni is running, explore these features:
 
   <Accordion title="AI responses not working">
     Check your LLM provider configuration in the admin panel:
-    - Verify your API key is set correctly
-    - Check the API key has sufficient credits
+    - Confirm whether you set the API keys
     - Review AI service logs:
     ```bash
     docker compose -f docker/docker-compose.yml logs omni-ai
@@ -227,11 +208,9 @@ The `-v` flag will permanently delete all indexed data and settings.
 
 ## Configuration Tips
 
-For better performance in development:
-
 1. **Increase Docker Resources**: Allocate at least 8GB RAM to Docker
 2. **Use SSD Storage**: Database performance improves significantly with SSDs
-3. **Configure Log Levels**: Set `LOG_LEVEL=info` in `.env` for less verbose logs
+3. **Configure Log Levels**: Ensure that `RUST_LOG=info` in `.env` for less verbose logs
 
 ## Next Steps
 

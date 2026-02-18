@@ -3,20 +3,21 @@ title: "Docker Compose Deployment"
 description: "Deploy Omni with Docker Compose for development or single-server production"
 ---
 
-Docker Compose is the simplest deployment option, suitable for development, small teams (up to ~100 users), and single-server production with up to 1-2M documents.
+Docker Compose is the simplest deployment option - single-server with up to 1-2M documents.
 
 For high availability, auto-scaling, or multi-region deployments, see [AWS Deployment with Terraform](/deployment/aws-terraform).
 
 ## Prerequisites
 
 - Docker 24.0+ with Compose v2
-- Linux (Ubuntu 22.04+), macOS, or Windows with WSL2
 
-| Resource | Minimum | Recommended |
-|----------|---------|-------------|
-| CPU | 4 cores | 8+ cores |
-| RAM | 8 GB | 16+ GB |
-| Storage | 50 GB SSD | 200+ GB SSD |
+| Resource | Recommended |
+|----------|---------|
+| CPU | 4 cores |
+| RAM | 8 GB |
+| Storage | 50 GB SSD |
+
+Memory and storage might need to be adjusted depending on the total data indexed.
 
 ## Quick Start
 
@@ -28,6 +29,7 @@ mkdir -p omni/docker && cd omni
 curl -fsSL -o docker/docker-compose.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.yml
 curl -fsSL -o Caddyfile https://raw.githubusercontent.com/getomnico/omni/master/Caddyfile
 curl -fsSL -o .env.example https://raw.githubusercontent.com/getomnico/omni/master/.env.example
+
 cp .env.example .env
 ```
 
@@ -35,26 +37,24 @@ Edit `.env` with required configuration:
 
 ```bash
 # Database (generate secure password: openssl rand -base64 32)
-DATABASE_HOST=postgres
-DATABASE_PORT=5432
-DATABASE_NAME=omni
-DATABASE_USERNAME=omni
-DATABASE_PASSWORD=CHANGE_ME
+DATABASE_PASSWORD=<your_db_password>
 
 # Security (generate: openssl rand -hex 16)
-SESSION_SECRET=CHANGE_ME
-ENCRYPTION_KEY=CHANGE_ME
-ENCRYPTION_SALT=CHANGE_ME  # 16 chars
+ENCRYPTION_KEY=<your_encryption_key>
+ENCRYPTION_SALT=<your_encryption_salt> # 16 chars
 
 # Application
-APP_URL=http://localhost:3000  # or https://omni.<your domain>.com
+OMNI_DOMAIN=<your_domain_name>
+APP_URL=https://<your_domain_name>
 
-# Embeddings
-EMBEDDING_PROVIDER=jina
-EMBEDDING_API_KEY=jina_your-key
+# Configure embedding provider
+EMBEDDING_PROVIDER=cohere
+EMBEDDING_API_KEY=<your_cohere_api_key>
 
-# Redis
-REDIS_URL=redis://redis:6379
+# Enabled Connectors
+# Specify connector names as a comma-separated string
+# Pick and choose connectors you wish to run: google, slack, atlassian, etc. (See the .env file for valid values)
+ENABLED_CONNECTORS=google,web
 ```
 
 See [Configuration Reference](/deployment/configuration) for all options.
@@ -75,10 +75,10 @@ omni-compose up -d
 Monitor startup (2-5 min for first run):
 ```bash
 omni-compose logs -f
-omni-compose ps  # all services should show "healthy"
+omni-compose ps # all services should show "healthy"
 ```
 
-Access at `http://localhost:3000`. First user becomes admin.
+Access at `https://<your_domain_name>`. First user becomes admin.
 
 ## GPU Acceleration
 
@@ -92,6 +92,8 @@ Then start with GPU support:
 ```bash
 omni-compose -f docker/docker-compose.gpu.yml --profile local-embeddings --profile vllm up -d
 ```
+
+Then configure vLLM as your LLM provider, and "local" as your embedding provider in the Web UI.
 
 The compose stack has separate containers for local LLM and embedding inference, so you can choose each one independent of the other - e.g., you could use a cloud LLM with a local embedding model.
 
