@@ -85,9 +85,11 @@ omni-compose ps # all services should show "healthy"
 
 Access at `https://<your_domain_name>`. First user becomes admin.
 
-## GPU Acceleration
+Once all services are healthy, follow the [Initial Setup](/deployment/initial-setup) guide to configure LLM providers, embeddings, and connectors.
 
-If you wish to use local inference (language or embedding models), you will almost definitely need GPU acceleration.
+### GPU Acceleration (for local models)
+
+If you wish to use local inference (for either language or embedding models), you will almost definitely need GPU acceleration.
 
 To enable this, download the GPU override:
 ```bash
@@ -167,6 +169,17 @@ The `-v` flag will permanently delete all indexed data and settings.
 
 ## Next Steps
 
-- [Connect Data Sources](/connectors/overview) - Google, Slack, Confluence, etc.
-- [Configuration Reference](/deployment/configuration) - All environment variables
-- [User Management](/admin/user-management) - Add users and permissions
+<CardGroup cols={2}>
+  <Card title="Initial Setup" icon="gear" href="/deployment/initial-setup">
+    Configure LLMs, embeddings, and connectors
+  </Card>
+  <Card title="Connect Data Sources" icon="plug" href="/connectors/overview">
+    Google, Slack, Confluence, etc.
+  </Card>
+  <Card title="Configuration Reference" icon="sliders" href="/deployment/configuration">
+    All environment variables
+  </Card>
+  <Card title="User Management" icon="users" href="/admin/user-management">
+    Add users and permissions
+  </Card>
+</CardGroup>

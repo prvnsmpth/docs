@@ -23,6 +23,7 @@
           "deployment/overview",
           "deployment/docker-compose",
           "deployment/aws-terraform",
+          "deployment/initial-setup",
           "deployment/configuration"
         ]
       },
