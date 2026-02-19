@@ -12,7 +12,8 @@ For development or single-server deployments, see [Docker Compose Deployment](/d
 - AWS account with administrative access
 - [Terraform](https://www.terraform.io/downloads) 1.0+
 - [AWS CLI](https://aws.amazon.com/cli/) configured (`aws configure`)
-- Domain name and ACM certificate (optional, for HTTPS)
+- GitHub container registry access (provided during onboarding)
+- Domain name for the application
 
 ## Quick Start
 
@@ -30,26 +31,38 @@ Edit `terraform.tfvars`:
 ```hcl
 # Required
 customer_name     = "acme-corp"           # Lowercase, hyphens only
-region            = "us-east-1"
-environment       = "production"
+github_org        = "omni-platform"
+embedding_api_key = "your-embedding-api-key-here"
+custom_domain     = "omni.<your domain>.com"
 
-# API Keys
-anthropic_api_key = "sk-ant-..."          # https://console.anthropic.com
-jina_api_key      = "jina_..."            # https://jina.ai
+# Optional: AWS Configuration
+region      = "us-east-1"
+environment = "production"
 
-# Database
-paradedb_instance_type = "r5.large"
-paradedb_volume_size   = 200              # GB
+# Optional: Database Configuration
+paradedb_instance_type = "t3.small"       # Default
+paradedb_volume_size   = 50               # GB, default
 
-# Optional: Custom domain
-custom_domain       = "omni.<your domain>.com"
-ssl_certificate_arn = "arn:aws:acm:us-east-1:xxx:certificate/xxx"
+# Optional: Cache Configuration
+redis_node_type      = "cache.t3.micro"
+redis_engine_version = "7.1"
 
-# Optional: Connectors (add as needed)
-google_client_id     = "xxx.apps.googleusercontent.com"
-google_client_secret = "GOCSPX-xxx"
-slack_client_id      = "xxx"
-slack_client_secret  = "xxx"
+# Optional: ECS Configuration
+ecs_task_cpu      = "512"
+ecs_task_memory   = "1024"
+ecs_desired_count = 1
+
+# Optional: SSL (leave empty for HTTP-only)
+# ssl_certificate_arn = "arn:aws:acm:us-east-1:xxx:certificate/xxx"
+
+# Optional: Monitoring
+log_retention_days = 30
+
+# Optional: AI Service Configuration
+# embedding_provider      = "jina"
+# embedding_model         = "jina-embeddings-v3"
+# embedding_dimensions    = "1024"
+# embedding_max_model_len = "8192"
 ```
 
 See [Configuration Reference](/deployment/configuration) for all options.
@@ -82,41 +95,24 @@ Create a CNAME record pointing your domain to the ALB DNS name, then access at `
 | Network | VPC | Private subnets, NAT gateway |
 | Secrets | Secrets Manager | Auto-generated credentials |
 | Logs | CloudWatch | Centralized logging |
-| Storage | S3 | Content and backups |
+| Storage | S3 | Content and batch inference |
 
 ## Scaling
 
 ```hcl
-# Vertical: increase task resources
+# Vertical: increase task resources (defaults: cpu="512", memory="1024")
 ecs_task_cpu    = "2048"    # 2 vCPU
 ecs_task_memory = "4096"    # 4 GB
 
-# Horizontal: more tasks per service
-ecs_desired_count = 5
-
-# Auto-scaling (optional)
-enable_autoscaling     = true
-min_capacity           = 2
-max_capacity           = 10
-target_cpu_percent     = 70
+# Horizontal: more tasks per service (default: 1)
+ecs_desired_count = 3
 ```
 
 Apply with `terraform apply`.
 
 ## Updating
 
-Update `image_tag` in `terraform.tfvars`:
-```hcl
-image_tag = "v1.2.0"
-```
-
-Then apply:
-```bash
-terraform apply
-# ECS performs rolling update with zero downtime
-```
-
-To update the Terraform configuration files for a new release, re-download the artifact:
+Re-download the Terraform artifact for the new release and re-apply:
 
 ```bash
 # Back up your terraform.tfvars first
@@ -158,7 +154,7 @@ aws logs filter-log-events \
   --filter-pattern "ERROR"
 ```
 
-Enable Container Insights for ECS metrics: `enable_container_insights = true`
+Container Insights is enabled by default for ECS metrics. Use `log_retention_days` (default: `30`) to control CloudWatch log retention.
 
 ## Destroying
 
