@@ -1,83 +1,37 @@
 ---
 title: "Quick Start"
-description: "Get Omni running locally in 5 minutes"
+description: "Get Omni running locally in 10 minutes"
 ---
 
 This guide will help you deploy Omni on your local machine using Docker Compose.
-
-## Prerequisites
-
-You will need:
-
-- **Docker** 24.0+ with Docker Compose v2 installed
-- **Hardware** (Recommended): 8GB RAM, 20GB disk space. (GPU if intend to run LLMs/embedding models locally.)
-- **API Keys**:
-  - Anthropic/OpenAI API key (for LLMs)
-  - Cohere/OpenAI/Jina AI API key (for embeddings)
 
 <Note>
 For production deployments, see our comprehensive [Deployment Guide](/deployment/overview).
 </Note>
 
-## Step 1: Download Omni
+## Step 1: Download Docker Compose Configuration
 
 ```bash
 mkdir -p omni/docker && cd omni
 curl -fsSL -o docker/docker-compose.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.yml
 curl -fsSL -o Caddyfile https://raw.githubusercontent.com/getomnico/omni/master/Caddyfile
 curl -fsSL -o .env.example https://raw.githubusercontent.com/getomnico/omni/master/.env.example
-```
-
-## Step 2: Create Environment Configuration
-
-Copy the example environment file:
-
-```bash
 cp .env.example .env
 ```
 
-Edit `.env` and configure the following minimum required variables:
+## Step 2: Start Omni Services
+
+Launch all services using Docker Compose. We specify `--profile web` to enable only the [Web Connector](/connectors/web):
 
 ```bash
-# Enabled Connectors
-# Specify connector names as a comma-separated string
-# Pick and choose connectors you wish to run: google, slack, atlassian, etc. (See the .env file for valid values)
-ENABLED_CONNECTORS=google,web
-```
-
-## Step 3: Start Omni Services
-
-Launch all services using Docker Compose:
-
-```bash
-docker compose -f docker/docker-compose.yml --env-file .env up -d
+docker compose -f docker/docker-compose.yml --env-file .env --profile web up -d
 ```
 
 <Note>
 The first startup will take a few minutes as Docker pulls images and initializes the database.
 </Note>
 
-## Step 4: Verify Installation
-
-Check that all services are running:
-
-```bash
-docker ps
-```
-
-You should see all containers in "running" state:
-- `omni-web`
-- `omni-searcher`
-- `omni-indexer`
-- `omni-ai`
-- `omni-connector-manager`
-- `omni-postgres`
-- `omni-redis`
-- `omni-caddy`
-
-You will also see one container per connector you enabled in the `ENABLED_CONNECTORS` var above.
-
-## Step 5: Access Omni
+## Step 3: Access the Web UI
 
 Open your browser and navigate to:
 
@@ -91,42 +45,32 @@ You should see the Omni login page. Create your first admin account:
 2. Enter an email and password
 3. The first user is automatically granted admin privileges
 
-<Check>
-Congratulations! Omni is now running on your local machine.
-</Check>
+## Step 4: Connect Your First Data Source
 
-## Step 6: Connect Your First Data Source
-
-Now let's connect a data source so you have something to search.
-
-<CardGroup cols={3}>
-  <Card title="Google Workspace" icon="google" href="/connectors/google-workspace">
-    Connect Drive, Docs, and Gmail
-  </Card>
-  <Card title="Atlassian" icon="atlassian" href="/connectors/atlassian">
-    Connect Confluence and JIRA
-  </Card>
-  <Card title="Web" icon="globe" href="/connectors/web">
-    Crawl and index websites
-  </Card>
-</CardGroup>
-
-### Quick Connector Setup Example
-
-Here's how to connect a website using the Web connector:
+In our deployment, we've only enabled the [Web Connector](/connectors/web), so we'll set it up to get some data into Omni. 
 
 1. Navigate to **Settings** → **Integrations**
 2. Under **Available Integrations**, find the **Web** connector and click **Connect**
 3. Enter the root URL of the website you want to index (e.g., `https://docs.example.com`)
-4. Click **Connect** and wait for initial sync
+4. Click **Connect** and wait for initial sync to complete
 
 <Tip>
 Start with a low **Max Pages** value (e.g., 100) to test the crawler before doing a full crawl.
 </Tip>
 
-## What's Next?
+## Step 5: Configure LLM and Embedding models 
 
-Now that Omni is running, explore these features:
+While Omni is busy indexing, let's configure LLM providers for AI chat.
+
+1. Navigate to **Settings** → **LLM Config**.
+2. Click **Connect** against the provider you want to connect. You can have more than one connected, users will be able to switch between all available models.
+3. Add your API key and hit **Connect**.
+
+<Check>
+Congratulations! You have a working deployment of Omni up and running on your local machine.
+</Check>
+
+## Next Steps
 
 <CardGroup cols={2}>
   <Card title="Search Your Data" icon="magnifying-glass" href="/user-guide/search">
@@ -143,77 +87,4 @@ Now that Omni is running, explore these features:
   </Card>
 </CardGroup>
 
-## Common Issues
-
-<AccordionGroup>
-  <Accordion title="Services won't start">
-    Check Docker logs for errors:
-    ```bash
-    docker compose -f docker/docker-compose.yml logs
-    ```
-
-    Common causes:
-    - Port 3000 already in use
-    - Missing environment variables
-  </Accordion>
-
-  <Accordion title="Cannot access http://localhost:3000">
-    Verify the web service is running:
-    ```bash
-    docker compose -f docker/docker-compose.yml ps omni-web
-    ```
-
-    Check if port 3000 is accessible:
-    ```bash
-    curl http://localhost:3000
-    ```
-  </Accordion>
-
-  <Accordion title="Database connection errors">
-    Ensure PostgreSQL is fully started:
-    ```bash
-    docker compose -f docker/docker-compose.yml logs postgres
-    ```
-
-    Wait for the message: "database system is ready to accept connections"
-  </Accordion>
-
-  <Accordion title="AI responses not working">
-    Check your LLM provider configuration in the admin panel:
-    - Confirm whether you set the API keys
-    - Review AI service logs:
-    ```bash
-    docker compose -f docker/docker-compose.yml logs omni-ai
-    ```
-  </Accordion>
-</AccordionGroup>
-
-## Stopping Omni
-
-To stop all services:
-
-```bash
-docker compose -f docker/docker-compose.yml down
-```
-
-To stop and remove all data (including the database):
-
-```bash
-docker compose -f docker/docker-compose.yml down -v
-```
-
-<Warning>
-The `-v` flag will permanently delete all indexed data and settings.
-</Warning>
-
-## Configuration Tips
-
-1. **Increase Docker Resources**: Allocate at least 8GB RAM to Docker
-2. **Use SSD Storage**: Database performance improves significantly with SSDs
-3. **Configure Log Levels**: Ensure that `RUST_LOG=info` in `.env` for less verbose logs
-
-## Next Steps
-
-<Card title="Architecture Overview" icon="diagram-project" href="/architecture">
-  Learn how Omni works under the hood
-</Card>
+Having trouble? See the [Troubleshooting section](/deployment/docker-compose#troubleshooting) in the Docker Compose deployment guide.
