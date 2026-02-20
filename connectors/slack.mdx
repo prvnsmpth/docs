@@ -64,8 +64,15 @@ oauth_config:
       - users:read
       - users:read.email
 settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention
+      - message.channels
+      - file_created
+      - file_deleted
+      - file_changed
   org_deploy_enabled: false
-  socket_mode_enabled: false
+  socket_mode_enabled: true
   token_rotation_enabled: false
 ```
 
