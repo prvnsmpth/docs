@@ -9,64 +9,6 @@ This page provides a comprehensive reference for all environment variables and c
 All environment variables can be set in your `.env` file for Docker Compose deployments or in `terraform.tfvars` for AWS deployments.
 </Note>
 
-## Quick Configuration Examples
-
-<AccordionGroup>
-  <Accordion title="Minimal Configuration (Development)">
-    ```bash
-    # Database
-    DATABASE_PASSWORD=your-secure-password
-
-    # Security
-    SESSION_SECRET=generate-32-char-secret
-    ENCRYPTION_KEY=generate-32-char-key
-    ENCRYPTION_SALT=generate-16-char-salt
-
-    # Application
-    APP_URL=http://localhost:3000
-    ```
-  </Accordion>
-
-  <Accordion title="Production Configuration">
-    ```bash
-    # Database
-    DATABASE_HOST=postgres
-    DATABASE_PORT=5432
-    DATABASE_NAME=omni
-    DATABASE_USERNAME=omni
-    DATABASE_PASSWORD=your-secure-password
-    DATABASE_SSL=true
-    DB_MAX_CONNECTIONS=20
-
-    # Redis
-    REDIS_URL=redis://redis:6379
-
-    # Security
-    SESSION_SECRET=your-32-char-secret
-    SESSION_DURATION_DAYS=30
-    ENCRYPTION_KEY=your-32-char-key
-    ENCRYPTION_SALT=your-16-char-salt
-
-    # Application
-    APP_URL=https://omni.<your domain>.com
-
-    # LLM providers are configured via the Admin Panel (Settings > LLM Config)
-
-    # Embeddings
-    EMBEDDING_PROVIDER=jina
-    EMBEDDING_API_KEY=your-jina-key
-
-    # Storage
-    STORAGE_BACKEND=s3
-    S3_BUCKET=omni-content
-    S3_REGION=us-east-1
-
-    # HTTPS
-    ACME_EMAIL=admin@<your domain>.com
-    ```
-  </Accordion>
-</AccordionGroup>
-
 ## Database Configuration
 
 | Variable | Required | Default | Description |
@@ -79,13 +21,6 @@ All environment variables can be set in your `.env` file for Docker Compose depl
 | `DATABASE_SSL` | No | `false` | Enable SSL for database connection |
 | `DB_MAX_CONNECTIONS` | No | `10` | Connection pool size per service |
 | `DB_ACQUIRE_TIMEOUT_SECONDS` | No | `3` | Connection acquisition timeout |
-
-<Tip>
-Generate a secure database password:
-```bash
-openssl rand -base64 32
-```
-</Tip>
 
 ## Redis Configuration
 
@@ -120,15 +55,6 @@ Never use the same `SESSION_SECRET` across different environments. Generate uniq
 |----------|----------|---------|-------------|
 | `ENCRYPTION_KEY` | Yes | - | Encryption key for sensitive credentials (32+ characters) |
 | `ENCRYPTION_SALT` | Yes | - | Salt for key derivation (16+ characters) |
-
-Generate secure encryption keys:
-```bash
-# For ENCRYPTION_KEY/SESSION_SECRET (32 characters)
-openssl rand -hex 16
-
-# For ENCRYPTION_SALT (16 characters)
-openssl rand -hex 8
-```
 
 ## Service Ports
 
@@ -193,7 +119,7 @@ These URLs are used for internal communication between services. In Docker Compo
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `VLLM_URL` | No | `http://vllm:${VLLM_PORT}/v1` | vLLM inference server URL (used by the vLLM Docker service) |
-| `LOCAL_EMBEDDINGS_URL` | Conditional | `http://embeddings:${LOCAL_EMBEDDINGS_PORT}/v1` | Local embeddings service URL (required if `EMBEDDING_PROVIDER=local`) |
+| `LOCAL_EMBEDDINGS_URL` | Conditional | `http://embeddings:${LOCAL_EMBEDDINGS_PORT}/v1` | Local embeddings service URL (required if using the local embedding provider |
 
 ## LLM Provider Configuration
 
@@ -247,66 +173,7 @@ If you run vLLM as a Docker service alongside Omni, these environment variables 
 | `VLLM_MAX_MODEL_LEN` | No | - | Maximum context length in tokens (model default if unset) |
 | `VLLM_PORT` | No | `8000` | vLLM inference server port |
 
-## Embedding Configuration
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `EMBEDDING_PROVIDER` | Yes | `local` | Embedding provider: `local`, `jina`, `openai`, `cohere`, or `bedrock` |
-| `EMBEDDING_MODEL` | No | `nomic-ai/nomic-embed-text-v1.5` | Embedding model identifier |
-| `EMBEDDING_DIMENSIONS` | No | `768` | Dimension of embedding vectors |
-| `EMBEDDING_API_KEY` | Conditional | - | API key for the embedding provider (required for `jina`, `openai`, `cohere`) |
-| `EMBEDDING_API_URL` | Conditional | `${LOCAL_EMBEDDINGS_URL}` | Embedding API endpoint URL |
-| `EMBEDDING_MAX_MODEL_LEN` | No | `8192` | Maximum input token length for the embedding model |
-
-### Local Embeddings (Default)
-
-Uses a self-hosted Text Embeddings Inference (TEI) server. No API key required.
-
-```bash
-EMBEDDING_PROVIDER=local
-EMBEDDING_MODEL=nomic-ai/nomic-embed-text-v1.5
-EMBEDDING_API_URL=http://embeddings:8001/v1
-```
-
-<Note>
-If you want to use a local embeddings model, it is highly recommended to run the omni-embeddings container (see docker compose configuration) on a host with a GPU.
-</Note>
-
-### Jina
-
-```bash
-EMBEDDING_PROVIDER=jina
-EMBEDDING_API_KEY=jina_your-key
-```
-
-<Tip>
-For Jina embeddings, get a free API key at https://jina.ai. The free tier includes 1M tokens/month.
-</Tip>
-
-### OpenAI
-
-```bash
-EMBEDDING_PROVIDER=openai
-EMBEDDING_API_KEY=sk-your-openai-key
-```
-
-### Cohere
-
-```bash
-EMBEDDING_PROVIDER=cohere
-EMBEDDING_API_KEY=your-cohere-key
-```
-
-### AWS Bedrock
-
-```bash
-EMBEDDING_PROVIDER=bedrock
-AWS_REGION=us-east-1
-```
-
-Uses the same AWS credentials as LLM Bedrock configuration.
-
-## Batch Embedding Inference (AWS Bedrock)
+## [Work In Progress] Batch Embedding Inference (AWS Bedrock)
 
 For large-scale embedding generation using AWS Bedrock batch inference:
 

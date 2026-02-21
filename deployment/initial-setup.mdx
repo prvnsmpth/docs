@@ -53,79 +53,16 @@ See [LLM Provider Configuration](/deployment/configuration#llm-provider-configur
 
 Embeddings power Omni's semantic search. Unlike LLM providers, embedding configuration is done via **environment variables** (not the admin panel).
 
-### Choose a Provider
+### Add a Provider
 
-| Provider | API Key Required | Notes |
-|----------|-----------------|-------|
-| **cohere** | Yes | Good default choice. Get a key at [cohere.com](https://cohere.com) |
-| **jina** | Yes | Free tier with 1M tokens/month at [jina.ai](https://jina.ai) |
-| **openai** | Yes | Uses your OpenAI API key |
-| **bedrock** | No (uses AWS creds) | Good fit if already on AWS |
-| **local** | No | Self-hosted via TEI. Requires GPU |
-
-### Set Environment Variables
-
-Add the following to your `.env` file (Docker Compose) or `terraform.tfvars` (AWS Terraform):
-
-<Tabs>
-  <Tab title="Cohere">
-    ```bash
-    EMBEDDING_PROVIDER=cohere
-    EMBEDDING_API_KEY=your-cohere-key
-    ```
-  </Tab>
-  <Tab title="Jina">
-    ```bash
-    EMBEDDING_PROVIDER=jina
-    EMBEDDING_API_KEY=jina_your-key
-    ```
-  </Tab>
-  <Tab title="OpenAI">
-    ```bash
-    EMBEDDING_PROVIDER=openai
-    EMBEDDING_API_KEY=sk-your-openai-key
-    ```
-  </Tab>
-  <Tab title="AWS Bedrock">
-    ```bash
-    EMBEDDING_PROVIDER=bedrock
-    AWS_REGION=us-east-1
-    ```
-  </Tab>
-  <Tab title="Local (GPU required)">
-    ```bash
-    EMBEDDING_PROVIDER=local
-    EMBEDDING_MODEL=nomic-ai/nomic-embed-text-v1.5
-    ```
-    For Docker Compose, also start with the GPU override and `local-embeddings` profile:
-    ```bash
-    omni-compose -f docker/docker-compose.gpu.yml --profile local-embeddings up -d
-    ```
-  </Tab>
-</Tabs>
-
-### Restart Services
-
-After changing embedding environment variables, restart services for the changes to take effect.
-
-<Tabs>
-  <Tab title="Docker Compose">
-    ```bash
-    omni-compose down && omni-compose up -d
-    ```
-  </Tab>
-  <Tab title="AWS Terraform">
-    ```bash
-    terraform apply
-    ```
-  </Tab>
-</Tabs>
+1. Go to **Settings > Embedding Providers**
+2. Click **Connect** against the provider you wish to use
+3. Enter the API key/credentials
+4. Click **Connect** to save
 
 <Warning>
 Changing the embedding provider after documents have been indexed will require a full re-index, since different providers produce incompatible vector representations.
 </Warning>
-
-See [Embedding Configuration](/deployment/configuration#embedding-configuration) for all options including model, dimensions, and batch inference.
 
 ## Step 4: Enable and Configure Connectors
 

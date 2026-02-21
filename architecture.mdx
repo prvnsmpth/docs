@@ -17,7 +17,7 @@ Omni takes a different approach by building on [ParadeDB](https://paradedb.com) 
 
 For message queuing, Omni uses a PostgreSQL table with row locking. This adds polling overhead compared to Kafka, but document indexing workloads measure in thousands of events per hour, not millions per second. The simplicity tradeoff is worth it.
 
-**Where this fits:** Omni is designed for organizations with up to ~5 million documents. Beyond that scale, you may want to introduce read replicas or evaluate a dedicated search tier, but most enterprises never get there.
+Omni is designed for organizations with up to ~5 million documents. Beyond that scale, you may want to introduce read replicas or evaluate a dedicated search tier, but most enterprises never get there.
 
 <Frame>
   <img src="/omni-arch.png" alt="Omni Architecture Diagram" />
