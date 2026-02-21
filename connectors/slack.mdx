@@ -106,7 +106,18 @@ settings:
 Keep your bot token secure. Anyone with access to this token can read messages from your Slack workspace.
 </Warning>
 
-### Step 3: Add Bot to Channels
+### Step 3: Enable Real-Time Updates (Optional)
+
+To receive near real-time indexing of new messages and files, enable Socket Mode:
+
+1. Go to **Socket Mode** in your Slack app settings
+2. Enable **Socket Mode**, and copy the **App Level Token** displayed
+
+<Tip>
+This step is optional. Without an app-level token, the connector still works using scheduled full and incremental syncs. Enabling Socket Mode adds near real-time indexing with up to ~10 minute delay.
+</Tip>
+
+### Step 4: Add Bot to Channels
 
 During sync, the bot automatically joins all public channels. For private channels, you must manually add the bot:
 
@@ -120,11 +131,11 @@ During sync, the bot automatically joins all public channels. For private channe
 Public channels are automatically indexed — the bot joins them during each sync. You only need to manually invite the bot to **private channels** you want indexed.
 </Tip>
 
-### Step 4: Connect in Omni
+### Step 5: Connect in Omni
 
 1. Navigate to **Settings** → **Integrations** in Omni
 2. Find **Slack** and click **Connect**
-3. Enter your Slack Client ID, Client Secret, and Bot User OAuth Token
+3. Enter your Slack Client ID, Client Secret, Bot User OAuth Token, and optionally the App-Level Token for real-time updates
 4. Click **Connect**
 5. Click **Sync Now** to start the initial sync
 
@@ -144,20 +155,21 @@ Navigate to **Settings** → **Integrations** → **Slack** to view:
 
 ### Sync Modes
 
-The Slack connector supports two sync modes:
+The Slack connector supports three sync modes:
 
 | Mode | Description |
 |------|-------------|
 | **Full** | Syncs all messages from all channels (used for initial sync) |
 | **Incremental** | Syncs only new messages since last sync (used for updates) |
+| **Real-Time** | Receives events via Socket Mode for near real-time indexing (up to ~10 min delay). Requires app-level token. |
 
-After the initial full sync, the connector automatically performs incremental syncs to capture new messages.
+After the initial full sync, the connector automatically performs incremental syncs to capture new messages. To enable real-time updates, provide the app-level token during setup (see Step 3).
 
 ### Adding More Channels
 
 To index additional channels:
 
-1. Add the Omni bot to the new channel (see Step 3)
+1. Add the Omni bot to the new channel (see Step 4)
 2. The next sync will automatically include the new channel
 
 ### Removing the Integration
