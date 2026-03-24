@@ -11,24 +11,27 @@ The Filesystem connector enables Omni to index and search content from local dir
 
 | Content Type | Description |
 |--------------|-------------|
-| **Text files** | Full content extraction for text-based files |
-| **Code files** | Source code files (`.py`, `.js`, `.rs`, `.go`, etc.) |
-| **Documents** | Markdown, JSON, XML, and other structured text |
+| **Text files** | Full content extraction for text-based files (`.txt`, `.md`, `.csv`, etc.) |
+| **Documents** | Office documents (`.docx`), PDFs, and other structured text |
 | **Metadata** | File name, path, size, timestamps for all files |
+
+<Note>
+Source code files (`.py`, `.js`, `.ts`, `.rs`, `.go`, `.java`, etc.) and config files (`.json`, `.yaml`, `.toml`, `.xml`, `.html`, `.css`, etc.) are **excluded by default**. The filesystem connector is designed for indexing documents and knowledge content, not code repositories.
+</Note>
 
 ### Supported File Formats
 
 **Full content indexing** (text extracted and searchable):
-- `text/*` (all text MIME types)
-- `application/json`
-- `application/xml`
-- `application/javascript`
-- `application/x-sh` (shell scripts)
-- `application/x-python`
-- `application/x-ruby`
+- Plain text files (`.txt`, `.md`, `.rst`, `.csv`)
+- Office documents (`.docx`)
+- Other text-based formats
+
+**Excluded by default:**
+- Source code files
+- Config and markup files
 
 **Metadata-only indexing** (searchable by name, path, date):
-- Binary files (images, PDFs, etc.)
+- Binary files (images, etc.)
 - Files larger than 10MB
 
 ### How It Works
@@ -73,7 +76,7 @@ Always use read-only mounts (`:ro`) for security. The connector only needs read 
 Add the following to your `.env` file:
 
 ```bash
-FILESYSTEM_CONNECTOR_PORT=4006
+FILESYSTEM_CONNECTOR_PORT=4013
 ```
 
 ### Step 3: Connect in Omni
@@ -115,28 +118,6 @@ Index a documentation folder with Markdown and text files:
 }
 ```
 
-### Code Repository
-
-Index source code with common development exclusions:
-
-```json
-{
-  "base_path": "/data/code",
-  "scan_interval_seconds": 300,
-  "file_extensions": ["py", "js", "ts", "rs", "go", "java"],
-  "exclude_patterns": [
-    ".git",
-    "node_modules",
-    "__pycache__",
-    "target",
-    "dist",
-    "build",
-    ".venv",
-    "venv"
-  ]
-}
-```
-
 ### Shared File Server
 
 Index a shared network drive with all text content:
@@ -154,11 +135,7 @@ Index a shared network drive with all text content:
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** → **Filesystem** to view:
-
-- Last sync time
-- Number of indexed files
-- Any scan errors
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
 
 ### Sync Behavior
 
@@ -180,9 +157,9 @@ To index additional directories:
 
 ### Removing the Integration
 
-1. Navigate to **Settings** → **Integrations** → **Filesystem**
-2. Click **Remove**
-3. Indexed documents will be deleted from search
+1. Navigate to **Settings** → **Integrations**
+2. Click **Configure** against the Filesystem source
+3. Click **Delete Permanently**
 
 ## Troubleshooting
 

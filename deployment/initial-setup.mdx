@@ -32,6 +32,14 @@ You can add multiple providers simultaneously. For example, use Anthropic for co
 
 When running on AWS (ECS/EC2) with an appropriate IAM role, no access keys are needed — the SDK uses instance credentials automatically. Otherwise, set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` as environment variables.
 
+### Vertex AI Notes
+
+Vertex AI uses Google Cloud Application Default Credentials (ADC). In the admin panel, configure the GCP `region` and `project_id`. When running on GCP (GKE, Cloud Run, Compute Engine) with an attached service account, authentication is automatic. For other environments, set the `GOOGLE_APPLICATION_CREDENTIALS` environment variable pointing to a service account key JSON file.
+
+### Azure AI Foundry Notes
+
+Azure AI Foundry uses `DefaultAzureCredential` (Managed Identity). In the admin panel, configure the `endpoint_url` of your Azure AI Foundry deployment. When running on Azure (AKS, Container Apps) with Managed Identity, authentication is automatic.
+
 ### vLLM Notes
 
 If you're running vLLM as part of the Docker Compose stack, enable GPU support first:
@@ -51,7 +59,7 @@ See [LLM Provider Configuration](/deployment/configuration#llm-provider-configur
 
 ## Step 3: Configure an Embedding Provider
 
-Embeddings power Omni's semantic search. Unlike LLM providers, embedding configuration is done via **environment variables** (not the admin panel).
+Embeddings power Omni's semantic search. Like LLM providers, embedding providers are configured through the admin panel.
 
 ### Add a Provider
 
@@ -77,9 +85,9 @@ Set the `ENABLED_CONNECTORS` environment variable to a comma-separated list of t
 ENABLED_CONNECTORS=google,slack,atlassian
 ```
 
-Available connector names: `google`, `slack`, `atlassian`, `github`, `hubspot`, `notion`, `filesystem`, `fireflies`, `web`
+Available connector names: `google`, `slack`, `atlassian`, `github`, `hubspot`, `notion`, `filesystem`, `fireflies`, `web`, `microsoft`, `imap`, `clickup`, `linear`
 
-Restart services after changing this variable (same process as [Step 3](#restart-services)).
+Restart services after changing this variable (`omni-compose up -d`).
 
 ### Configure Each Connector
 
@@ -91,13 +99,16 @@ Once enabled, connectors are configured in the admin panel:
 4. Start the initial sync
 
 <CardGroup cols={2}>
-  <Card title="Google Workspace" icon="google" href="/connectors/google-workspace">
+  <Card title="Google Workspace" icon="/images/icons/google.svg" href="/connectors/google-workspace">
     Drive, Docs, Sheets, Gmail
   </Card>
-  <Card title="Slack" icon="slack" href="/connectors/slack">
+  <Card title="Microsoft 365" icon="/images/icons/microsoft.svg" href="/connectors/microsoft365">
+    OneDrive, SharePoint, Outlook, Calendar
+  </Card>
+  <Card title="Slack" icon="/images/icons/slack.svg" href="/connectors/slack">
     Messages, threads, files
   </Card>
-  <Card title="Atlassian" icon="jira" href="/connectors/atlassian">
+  <Card title="Atlassian" icon="/images/icons/atlassian.svg" href="/connectors/atlassian">
     Jira issues, Confluence pages
   </Card>
   <Card title="All Connectors" icon="plug" href="/connectors/overview">

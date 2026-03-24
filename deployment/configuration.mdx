@@ -77,7 +77,14 @@ Never use the same `SESSION_SECRET` across different environments. Generate uniq
 | `ATLASSIAN_CONNECTOR_PORT` | No | `4003` | Atlassian connector port |
 | `WEB_CONNECTOR_PORT` | No | `4004` | Web connector port |
 | `GITHUB_CONNECTOR_PORT` | No | `4005` | GitHub connector port |
+| `HUBSPOT_CONNECTOR_PORT` | No | `4006` | HubSpot connector port |
+| `MICROSOFT_CONNECTOR_PORT` | No | `4007` | Microsoft 365 connector port |
+| `NOTION_CONNECTOR_PORT` | No | `4008` | Notion connector port |
 | `FIREFLIES_CONNECTOR_PORT` | No | `4009` | Fireflies connector port |
+| `IMAP_CONNECTOR_PORT` | No | `4010` | IMAP email connector port |
+| `CLICKUP_CONNECTOR_PORT` | No | `4011` | ClickUp connector port |
+| `LINEAR_CONNECTOR_PORT` | No | `4012` | Linear connector port |
+| `FILESYSTEM_CONNECTOR_PORT` | No | `4013` | Filesystem connector port |
 
 ### Optional Services
 
@@ -103,17 +110,6 @@ These URLs are used for internal communication between services. In Docker Compo
 | `AI_SERVICE_URL` | Yes | `http://ai:${AI_SERVICE_PORT}` | AI service URL |
 | `CONNECTOR_MANAGER_URL` | Yes | `http://connector-manager:${CONNECTOR_MANAGER_PORT}` | Connector manager URL |
 
-### Connector URLs
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `GOOGLE_CONNECTOR_URL` | Yes | `http://google-connector:${GOOGLE_CONNECTOR_PORT}` | Google connector URL |
-| `SLACK_CONNECTOR_URL` | Yes | `http://slack-connector:${SLACK_CONNECTOR_PORT}` | Slack connector URL |
-| `ATLASSIAN_CONNECTOR_URL` | Yes | `http://atlassian-connector:${ATLASSIAN_CONNECTOR_PORT}` | Atlassian connector URL |
-| `WEB_CONNECTOR_URL` | Yes | `http://web-connector:${WEB_CONNECTOR_PORT}` | Web connector URL |
-| `GITHUB_CONNECTOR_URL` | Yes | `http://github-connector:${GITHUB_CONNECTOR_PORT}` | GitHub connector URL |
-| `FIREFLIES_CONNECTOR_URL` | Yes | `http://fireflies-connector:${FIREFLIES_CONNECTOR_PORT}` | Fireflies connector URL |
-
 ### Optional Service URLs
 
 | Variable | Required | Default | Description |
@@ -127,13 +123,15 @@ LLM providers and models are configured through the **Admin Panel** (Settings > 
 
 ### Supported Providers
 
-Omni supports four LLM provider types:
+Omni supports six LLM provider types:
 
 | Provider | Required Config | Description |
 |----------|----------------|-------------|
 | **Anthropic** | API Key | Direct access to Claude models via Anthropic's API |
 | **OpenAI** | API Key | Access to GPT models via OpenAI's API |
 | **AWS Bedrock** | AWS Region (+ optional credentials) | Claude and other models via AWS Bedrock |
+| **Vertex AI** | GCP Region + Project ID | Claude and Gemini models via Google Cloud Vertex AI |
+| **Azure AI Foundry** | Endpoint URL | Claude and GPT models via Azure AI Foundry |
 | **vLLM** | API URL | Self-hosted models via a vLLM inference server |
 
 ### Predefined Models
@@ -145,6 +143,10 @@ When you add a provider, the following models are automatically available:
 **OpenAI:** GPT-5.2, GPT-5 Mini, GPT-4.1
 
 **AWS Bedrock:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, Amazon Nova Pro
+
+**Vertex AI:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, Gemini 2.5 Pro, Gemini 2.5 Flash
+
+**Azure AI Foundry:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, GPT-5.2, GPT-5 Mini, GPT-4.1
 
 **vLLM:** No predefined models — specify any HuggingFace model ID loaded in your vLLM server.
 
@@ -160,6 +162,26 @@ For Bedrock providers, the following environment variables are used as fallbacks
 
 <Note>
 When running on EC2 or ECS with an appropriate IAM role, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are not needed — the SDK uses instance credentials automatically.
+</Note>
+
+### Vertex AI Environment Variables
+
+Vertex AI uses Google Cloud Application Default Credentials (ADC). Configure `region` and `project_id` in the admin panel.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `GOOGLE_APPLICATION_CREDENTIALS` | Conditional | - | Path to service account key JSON file (not needed when running on GCP with a service account attached) |
+
+<Note>
+When running on GKE, Cloud Run, or Compute Engine with an attached service account, ADC is automatic — no environment variables are needed.
+</Note>
+
+### Azure AI Foundry Environment Variables
+
+Azure AI Foundry uses `DefaultAzureCredential` (Managed Identity). Configure the `endpoint_url` in the admin panel.
+
+<Note>
+When running on Azure (AKS, Container Apps, VMs) with Managed Identity configured, authentication is automatic. No additional environment variables are needed.
 </Note>
 
 ### vLLM Docker Service
@@ -193,6 +215,17 @@ For large-scale embedding generation using AWS Bedrock batch inference:
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `AI_ANSWER_ENABLED` | No | `true` | Enable or disable AI-generated answers in search results |
+| `AGENTS_ENABLED` | No | `false` | Enable background AI agents (scheduled tasks) |
+
+## Background Agents Configuration
+
+Controls the background agent scheduler and execution limits. Requires `AGENTS_ENABLED=true`.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `AGENT_SCHEDULER_POLL_INTERVAL` | No | `30` | Seconds between scheduler poll checks |
+| `AGENT_MAX_CONCURRENT_RUNS` | No | `3` | Maximum concurrent agent executions |
+| `AGENT_MAX_ITERATIONS` | No | `15` | Maximum tool calls per agent run |
 
 ## AI Service Configuration
 
@@ -219,6 +252,8 @@ Controls automatic compaction of long conversations to stay within model context
 |----------|----------|---------|-------------|
 | `RAG_CONTEXT_WINDOW` | No | `2` | Number of surrounding chunks to fetch in RAG search |
 | `SEMANTIC_SEARCH_TIMEOUT_MS` | No | `1000` | Timeout for semantic (vector) search in milliseconds |
+| `RECENCY_BOOST_WEIGHT` | No | `0.2` | Weight for recency in search ranking (0.0–1.0) |
+| `RECENCY_HALF_LIFE_DAYS` | No | `30.0` | Days for document relevance to decay to 50% |
 
 ## Connector Manager
 

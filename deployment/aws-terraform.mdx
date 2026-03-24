@@ -19,7 +19,7 @@ For development or single-server deployments, see [Docker Compose Deployment](/d
 
 ```bash
 # See https://github.com/getomnico/omni/releases for available versions
-OMNI_VERSION="v0.5.0"
+OMNI_VERSION="v0.1.1"
 curl -fsSL "https://github.com/getomnico/omni/releases/download/${OMNI_VERSION}/omni-terraform-aws.tar.gz" \
   | tar xz
 cd terraform-aws
@@ -117,7 +117,7 @@ Re-download the Terraform artifact for the new release and re-apply:
 ```bash
 # Back up your terraform.tfvars first
 cp terraform.tfvars terraform.tfvars.bak
-OMNI_VERSION="v0.6.0"
+OMNI_VERSION="v0.1.2"
 curl -fsSL "https://github.com/getomnico/omni/releases/download/${OMNI_VERSION}/omni-terraform-aws.tar.gz" \
   | tar xz
 cd terraform-aws

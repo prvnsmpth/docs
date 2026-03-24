@@ -243,11 +243,7 @@ Follow the same steps as [5b in the automated setup](#5b-configure-omni).
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** → **Google Workspace** to view:
-
-- Last sync time
-- Number of indexed documents
-- Any sync errors
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
 
 ### Rotating Service Account Keys
 
@@ -266,15 +262,10 @@ terraform apply
 
 ### Removing the Integration
 
-**Using Terraform:**
-```bash
-terraform destroy
-```
-
-**Manually:**
-1. Remove the connector in Omni settings
-2. Delete the service account in Google Cloud
-3. Remove the domain-wide delegation entry in Admin Console
+1. Navigate to **Settings** → **Integrations**
+2. Click **Configure** against the Google Workspace source
+3. Click **Delete Permanently**
+4. Optionally, delete the service account in Google Cloud and remove the domain-wide delegation entry in Admin Console
 
 ---
 

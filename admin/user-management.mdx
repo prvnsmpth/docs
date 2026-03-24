@@ -7,9 +7,9 @@ description: "Managing users in your Omni instance"
 
 Omni provides basic user management through the Admin panel. Users are stored in the database and can be managed via the UI or API.
 
-<Note>
-SSO and external identity provider integration are not yet available. Users are currently managed directly within Omni.
-</Note>
+<Tip>
+Omni supports [Single Sign-On (SSO)](/admin/sso) via Okta for enterprise deployments. With SSO enabled, you can optionally disable password-based authentication.
+</Tip>
 
 ## Managing Users
 
@@ -58,13 +58,13 @@ Deleting a user is permanent and cannot be undone. Consider disabling the accoun
 | **User** | Search, chat, view connected sources |
 | **Admin** | All user permissions plus: manage users, configure connectors, access admin panel |
 
-## Limitations
+## Disabling Password Authentication
 
-Current user management is intentionally simple:
+If [SSO is configured](/admin/sso), admins can disable password-based login:
 
-- No SSO or SAML integration
-- No external identity provider support
-- No automated user provisioning
-- Password policies are not configurable
+1. Navigate to **Settings** → **Authentication**
+2. Toggle off **Password Authentication**
 
-These features are planned for future releases.
+<Warning>
+At least one other authentication method (e.g., Okta SSO) must be active before password auth can be disabled. Additionally, the admin performing this action must have signed in via SSO at least once to prevent lockout.
+</Warning>

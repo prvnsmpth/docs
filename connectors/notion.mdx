@@ -83,11 +83,7 @@ Your Notion connector is now configured. Initial indexing may take a while depen
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** → **Notion** to view:
-
-- Last sync time
-- Number of indexed pages and databases
-- Any sync errors
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
 
 ### Sync Modes
 
@@ -109,10 +105,9 @@ To index additional pages or databases:
 
 ### Removing the Integration
 
-1. Navigate to **Settings** → **Integrations** → **Notion**
-2. Toggle the **Enabled** switch off
-
-This will preserve connector data and credentials, but no new data will be synced.
+1. Navigate to **Settings** → **Integrations**
+2. Click **Configure** against the Notion source
+3. Click **Delete Permanently**
 
 ## Troubleshooting
 
@@ -155,6 +150,12 @@ This will preserve connector data and credentials, but no new data will be synce
 - **Token security**: Integration secrets should be treated like passwords
 - **Encrypted storage**: Credentials are encrypted at rest in Omni
 - **Explicit sharing**: Only content explicitly shared with the integration is accessible — the connector cannot access your entire workspace by default
+
+## Permissions
+
+The Notion connector uses workspace-level permissions. All members of the Notion workspace can access synced content in Omni.
+
+Content visibility in Omni is determined by what has been shared with the integration — only pages and databases explicitly shared with your Notion integration (see [Step 2](#step-2-share-content-with-the-integration)) are indexed and searchable.
 
 ## What's Next
 

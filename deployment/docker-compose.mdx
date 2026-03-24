@@ -24,13 +24,12 @@ Memory and storage might need to be adjusted depending on the total data indexed
 
 ```bash
 # Create project directory
-mkdir -p omni/docker && cd omni
+mkdir omni && cd omni
 
-# Download required files
-curl -fsSL -o docker/docker-compose.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.yml
-curl -fsSL -o Caddyfile https://raw.githubusercontent.com/getomnico/omni/master/Caddyfile
-curl -fsSL -o .env.example https://raw.githubusercontent.com/getomnico/omni/master/.env.example
-
+# See https://github.com/getomnico/omni/releases for available versions
+OMNI_VERSION="v0.1.1"
+curl -fsSL "https://github.com/getomnico/omni/releases/download/${OMNI_VERSION}/omni-docker-compose.tar.gz" \
+  | tar xz
 ```
 
 ## Step 2: Setup Environment
@@ -54,7 +53,7 @@ APP_URL=https://<your_domain_name>
 # Enabled Connectors
 # Specify connector names as a comma-separated string
 # Pick and choose connectors you wish to run: google, slack, atlassian, etc. (See the .env file for valid values)
-ENABLED_CONNECTORS=google,web
+ENABLED_CONNECTORS=google,slack,web
 ```
 
 See [Configuration Reference](/deployment/configuration) for all options.
@@ -86,11 +85,7 @@ Once all services are healthy, follow the [Initial Setup](/deployment/initial-se
 
 If you wish to use local inference (for either language or embedding models), you will almost definitely need GPU acceleration.
 
-To enable this, download the GPU override:
-```bash
-curl -fsSL -o docker/docker-compose.gpu.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.gpu.yml
-```
-Then start with GPU support:
+The GPU compose override (`docker/docker-compose.gpu.yml`) is included in the release artifact. Start with GPU support:
 ```bash
 omni-compose -f docker/docker-compose.gpu.yml --profile local-embeddings --profile vllm up -d
 ```

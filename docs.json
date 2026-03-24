@@ -32,13 +32,17 @@
         "pages": [
           "connectors/overview",
           "connectors/google-workspace",
+          "connectors/microsoft365",
           "connectors/atlassian",
           "connectors/slack",
           "connectors/github",
           "connectors/hubspot",
           "connectors/notion",
-          "connectors/filesystem",
           "connectors/fireflies",
+          "connectors/linear",
+          "connectors/clickup",
+          "connectors/imap",
+          "connectors/filesystem",
           "connectors/web"
         ]
       },
@@ -64,6 +68,9 @@
         "pages": [
           "admin/user-management",
           "admin/connector-management",
+          "admin/sso",
+          "admin/email-provider",
+          "admin/background-agents",
           "admin/backup-restore",
           "admin/upgrades"
         ]
