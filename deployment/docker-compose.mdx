@@ -34,7 +34,9 @@ curl -fsSL "https://github.com/getomnico/omni/releases/download/${OMNI_VERSION}/
 
 ## Step 2: Setup Environment
 
+```bash
 cp .env.example .env
+```
 
 Edit `.env` and update the following variables:
 
@@ -47,8 +49,10 @@ ENCRYPTION_KEY=<your_encryption_key>
 ENCRYPTION_SALT=<your_encryption_salt>
 
 # Application
+OMNI_VERSION=0.1.2
 OMNI_DOMAIN=<your_domain_name>
 APP_URL=https://<your_domain_name>
+ACME_EMAIL=<your_email>
 
 # Enabled Connectors
 # Specify connector names as a comma-separated string
