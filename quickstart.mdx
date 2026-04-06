@@ -9,22 +9,26 @@ This guide will help you deploy Omni on your local machine using Docker Compose.
 For production deployments, see our comprehensive [Deployment Guide](/deployment/overview).
 </Note>
 
-## Step 1: Download Docker Compose Configuration
+## Step 1: Download and Start Omni
 
 ```bash
-mkdir -p omni/docker && cd omni
-curl -fsSL -o docker/docker-compose.yml https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.yml
-curl -fsSL -o Caddyfile https://raw.githubusercontent.com/getomnico/omni/master/Caddyfile
-curl -fsSL -o .env.example https://raw.githubusercontent.com/getomnico/omni/master/.env.example
+# Download the latest release
+mkdir omni && cd omni
+curl -fsSL "https://github.com/getomnico/omni/releases/latest/download/omni-docker-compose.tar.gz" \
+  -o omni-docker-compose.tar.gz
+tar xzf omni-docker-compose.tar.gz
+rm omni-docker-compose.tar.gz
+
+# Setup environment
 cp .env.example .env
 ```
 
 ## Step 2: Start Omni Services
 
-Launch all services using Docker Compose. We specify `--profile web` to enable only the [Web Connector](/connectors/web):
+Launch all services using Docker Compose. The default configuration enables only the [Web Connector](/connectors/web):
 
 ```bash
-docker compose -f docker/docker-compose.yml --env-file .env --profile web up -d
+docker compose -f docker/docker-compose.yml --env-file .env up -d
 ```
 
 <Note>
