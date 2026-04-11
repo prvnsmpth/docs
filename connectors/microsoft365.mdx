@@ -1,9 +1,10 @@
 ---
 title: "Microsoft 365"
-description: "Connect Microsoft 365 to Omni for unified search across OneDrive, SharePoint, Outlook, and Calendar"
+description: "Connect Microsoft 365 to Omni for unified search across OneDrive, SharePoint, Outlook, Calendar, and Teams"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
-The Microsoft 365 connector enables Omni to index and search content from your Microsoft 365 tenant, including OneDrive files, SharePoint documents, Outlook emails, and Calendar events.
+The Microsoft 365 connector enables Omni to index and search content from your Microsoft 365 tenant, including OneDrive files, SharePoint documents, Outlook emails, Calendar events, and Teams chats.
 
 ## Overview
 
@@ -15,13 +16,14 @@ The Microsoft 365 connector enables Omni to index and search content from your M
 | SharePoint | Documents from site libraries |
 | Outlook Mail | Email subjects, bodies, senders, and recipients |
 | Outlook Calendar | Calendar events with titles, descriptions, and attendees |
+| Teams Chats | 1:1 and group chat messages, with attachment metadata |
 
 ### How It Works
 
 1. You register an Entra ID application with the required Microsoft Graph API permissions
-2. The connector syncs content from all four services in a single setup
+2. The connector syncs content from all five services in a single setup
 3. Group membership-based permissions ensure users only see content they have access to
-4. Supports both full and incremental sync modes
+4. Supports both full and incremental sync modes, with state checkpointing so large syncs can resume
 
 <Note>
 The connector uses read-only access. Omni cannot modify, delete, or create any content in your Microsoft 365 tenant.
@@ -60,6 +62,7 @@ Before setting up the Microsoft 365 connector, ensure you have:
 | `Mail.Read` | Read mail in all mailboxes |
 | `Calendars.Read` | Read calendars in all mailboxes |
 | `Sites.Read.All` | Read SharePoint site content |
+| `Chat.Read.All` | Read Teams 1:1 and group chat messages |
 | `User.Read.All` | Read user profiles (for permission mapping) |
 | `Group.Read.All` | Read groups (for permission resolution) |
 | `GroupMember.Read.All` | Read group memberships (for permission inheritance) |
@@ -90,7 +93,7 @@ Store the client secret securely. Rotate it before expiry to avoid service disru
 5. Click **Sync Now** to start the initial sync
 
 <Note>
-All four source types (OneDrive, SharePoint, Outlook Mail, Calendar) are created automatically in a single setup flow.
+All five source types (OneDrive, SharePoint, Outlook Mail, Calendar, Teams Chats) are created automatically in a single setup flow.
 </Note>
 
 <Check>
@@ -113,7 +116,7 @@ The Microsoft 365 connector supports two sync modes:
 
 | Mode | Description |
 |------|-------------|
-| **Full** | Syncs all content across OneDrive, SharePoint, Mail, and Calendar (used for initial sync) |
+| **Full** | Syncs all content across OneDrive, SharePoint, Mail, Calendar, and Teams Chats (used for initial sync) |
 | **Incremental** | Syncs only items modified since last sync (used for updates) |
 
 After the initial full sync, the connector automatically performs incremental syncs to capture new and updated content.

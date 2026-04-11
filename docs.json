@@ -42,6 +42,8 @@
           "connectors/linear",
           "connectors/clickup",
           "connectors/imap",
+          "connectors/nextcloud",
+          "connectors/paperless",
           "connectors/filesystem",
           "connectors/web"
         ]

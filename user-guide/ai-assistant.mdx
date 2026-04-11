@@ -1,6 +1,7 @@
 ---
 title: "AI Assistant"
 description: "Get answers synthesized from your organization's knowledge"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 <img src="/images/omni-ai-1.png" alt="Omni AI Assistant" />
@@ -31,6 +32,21 @@ You can edit a previous message to explore a different direction. This creates a
 ## Retry Responses
 
 If you're not satisfied with an AI response, click the **retry button** to regenerate it. The assistant will produce a new answer using the same context.
+
+## Agent Tools
+
+When you ask a question, the assistant may invoke one or more tools to gather information or take action. The current toolset is:
+
+| Tool | Purpose |
+|------|---------|
+| **search_documents** | Search across all connected sources using filters like source, content type, author, and date |
+| **read_document** | Fetch the full text of a document by ID |
+| **read_file** / **write_file** | Read and write files inside a per-chat workspace |
+| **run_bash** | Execute a bash command inside the `omni-sandbox` container |
+| **run_python** | Execute a Python snippet inside the `omni-sandbox` container |
+| **send_email** | Draft and send email (via the configured email provider) |
+
+Any tool call that touches the outside world (running code, sending email) is gated by an **approval prompt** in the chat UI. You can approve or reject each request before it runs.
 
 ## People Search
 

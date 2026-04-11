@@ -1,6 +1,7 @@
 ---
 title: "Connector SDK Overview"
 description: "Build custom connectors to integrate any data source with Omni"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 The Omni Connector SDKs enable you to build custom connectors that integrate any data source with Omni's search and AI capabilities. Whether you're connecting an internal database, a SaaS application, or a proprietary system, the SDKs provide everything you need.
@@ -131,6 +132,22 @@ class MyConnector(Connector):
 if __name__ == "__main__":
     MyConnector().serve(port=8000)
 ```
+
+## Wrapping an MCP Server
+
+Both SDKs can expose tools from a [Model Context Protocol](https://modelcontextprotocol.io) server to Omni's AI assistant. Override the `mcp_command` method on your connector to return the command that launches an MCP server (over stdio), and the SDK will spawn it, discover the tools, and register them with the connector-manager:
+
+```python
+class MyConnector(Connector):
+    def mcp_command(self, credentials: dict) -> list[str] | None:
+        return [
+            "docker", "run", "--rm", "-i",
+            "-e", f"API_TOKEN={credentials['api_key']}",
+            "ghcr.io/example/mcp-server:latest",
+        ]
+```
+
+The `github` connector is a reference implementation that wraps the official GitHub MCP server. Return `None` (the default) to disable MCP support entirely for your connector.
 
 ## Example Connectors
 

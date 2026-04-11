@@ -1,6 +1,7 @@
 ---
 title: "IMAP Email"
 description: "Connect email accounts via IMAP for unified search across messages and attachments"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 The IMAP connector enables Omni to index and search content from any IMAP-compatible email account, including messages, attachments, and threaded conversations.
@@ -69,6 +70,7 @@ For Gmail, you'll need to create an App Password at [https://myaccount.google.co
    - **Folder allowlist**: Only sync specific folders (comma-separated)
    - **Folder denylist**: Skip specific folders (comma-separated)
    - **Max message size**: Limit for individual messages (0 = unlimited)
+   - **Webmail URL template**: Template for linking back to the source in webmail, with `{folder}`, `{uid}`, and `{message_id}` placeholders (e.g. `https://mail.example.com/?folder={folder}&msg={uid}`)
 5. Click **Connect**
 6. Click **Sync Now** to start the initial sync
 

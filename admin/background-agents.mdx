@@ -1,6 +1,7 @@
 ---
 title: "Background Agents"
 description: "Configure scheduled AI agents that run tasks automatically"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 ## Overview
@@ -38,14 +39,20 @@ Org agents have broader access across all connected data sources. They use an ac
 
 ## Available Tools
 
-Agents can use the following tools during execution:
+Agents can use the following tools during execution. Each tool call that touches the outside world (sending email, executing code) is gated by an **approval prompt** that must be resolved within `APPROVAL_TIMEOUT_SECONDS` (default: 600 seconds) or the run will abort.
 
-| Tool | Description | Availability |
-|------|-------------|-------------|
-| **Search** | Search across connected sources | All agents |
-| **People Search** | Look up people in your organization | All agents |
-| **Document Reader** | Read and process documents, emails, Slack threads, Jira tickets, etc. | All agents |
-| **Email** | Send emails (with configured email provider) | Org agents only |
+| Tool | Description | Approval? |
+|------|-------------|-----------|
+| **search_documents** | Search across connected sources using the same index as the UI | No |
+| **read_document** | Fetch full text of a document (emails, Slack threads, Jira tickets, etc.) by ID | No |
+| **read_file** / **write_file** | Read and write files inside the sandbox workspace | No |
+| **run_bash** | Execute a bash command inside the sandbox | Yes |
+| **run_python** | Execute a Python snippet inside the sandbox | Yes |
+| **send_email** | Send an email via the configured provider | Yes (org agents) |
+
+<Note>
+`run_bash` and `run_python` are executed inside the `omni-sandbox` container, which is isolated from the rest of your infrastructure. The sandbox has a preloaded set of CLI tools (including an Excel-to-text converter) and disposable file storage per run.
+</Note>
 
 ## Configuration
 
@@ -56,6 +63,7 @@ These environment variables control agent behavior. See [Configuration Reference
 | `AGENT_SCHEDULER_POLL_INTERVAL` | `30` | Seconds between scheduler checks for due agents |
 | `AGENT_MAX_CONCURRENT_RUNS` | `3` | Maximum agents running simultaneously |
 | `AGENT_MAX_ITERATIONS` | `15` | Maximum tool calls per agent run |
+| `APPROVAL_TIMEOUT_SECONDS` | `600` | How long a tool approval prompt waits before the run aborts |
 
 ## Creating an Agent
 
