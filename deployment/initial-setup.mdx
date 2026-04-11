@@ -1,6 +1,7 @@
 ---
 title: "Initial Setup"
 description: "Configure LLM providers, embeddings, and connectors after deploying Omni"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 After deploying Omni via [Docker Compose](/deployment/docker-compose) or [AWS Terraform](/deployment/aws-terraform), follow these steps to get your instance fully operational.
@@ -25,7 +26,7 @@ LLM providers are configured through the admin panel at **Settings > LLM Provide
 4. Click **Connect** to save, the provider's predefined models become available automatically
 
 <Tip>
-You can add multiple providers simultaneously. For example, use Anthropic for complex reasoning and a local vLLM model for sensitive queries.
+You can add multiple providers simultaneously. For example, use Anthropic for complex reasoning and a local `llama.cpp` model (via the OpenAI-compatible provider) for sensitive queries.
 </Tip>
 
 ### AWS Bedrock Notes
@@ -40,20 +41,20 @@ Vertex AI uses Google Cloud Application Default Credentials (ADC). In the admin 
 
 Azure AI Foundry uses `DefaultAzureCredential` (Managed Identity). In the admin panel, configure the `endpoint_url` of your Azure AI Foundry deployment. When running on Azure (AKS, Container Apps) with Managed Identity, authentication is automatic.
 
-### vLLM Notes
+### Self-hosted Models (OpenAI-compatible)
 
-If you're running vLLM as part of the Docker Compose stack, enable GPU support first:
+Omni ships an `docker-compose.local-inference.yml` overlay that starts a local `llama.cpp` server for LLMs and, optionally, a HuggingFace TEI server for embeddings. Start them with:
 
 ```bash
-# Download GPU override
-curl -fsSL -o docker/docker-compose.gpu.yml \
-  https://raw.githubusercontent.com/getomnico/omni/master/docker/docker-compose.gpu.yml
-
-# Start with vLLM profile
-omni-compose -f docker/docker-compose.gpu.yml --profile vllm up -d
+omni-compose -f docker/docker-compose.local-inference.yml up -d
 ```
 
-Then add vLLM as a provider in the admin panel, pointing to `http://vllm:8000/v1`.
+Then in the admin panel:
+
+- Add an **OpenAI-compatible** LLM provider pointing to `http://llama-cpp:${LOCAL_INFERENCE_MODEL_PORT}`
+- (Optional) Add the **Local** embedding provider pointing to `http://embeddings:${LOCAL_EMBEDDINGS_PORT}/v1`
+
+The local LLM and embedding containers can be enabled independently — you can mix cloud LLMs with a local embedding model, or vice versa.
 
 See [LLM Provider Configuration](/deployment/configuration#llm-provider-configuration) for all environment variable details.
 
@@ -85,7 +86,7 @@ Set the `ENABLED_CONNECTORS` environment variable to a comma-separated list of t
 ENABLED_CONNECTORS=google,slack,atlassian
 ```
 
-Available connector names: `google`, `slack`, `atlassian`, `github`, `hubspot`, `notion`, `filesystem`, `fireflies`, `web`, `microsoft`, `imap`, `clickup`, `linear`
+Available connector names: `google`, `slack`, `atlassian`, `github`, `hubspot`, `notion`, `filesystem`, `fireflies`, `web`, `microsoft`, `imap`, `clickup`, `linear`, `nextcloud`, `paperless`
 
 Restart services after changing this variable (`omni-compose up -d`).
 

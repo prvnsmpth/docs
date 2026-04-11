@@ -1,6 +1,7 @@
 ---
 title: "Connector Management"
 description: "Monitor and manage your connected data sources"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 ## Overview
@@ -31,8 +32,8 @@ Key connector-manager settings (via environment variables):
 |----------|---------|-------------|
 | `MAX_CONCURRENT_SYNCS` | `10` | Maximum concurrent syncs across all sources |
 | `MAX_CONCURRENT_SYNCS_PER_TYPE` | `3` | Maximum concurrent syncs per connector type |
-| `SCHEDULER_INTERVAL_SECONDS` | `30` | How often scheduler checks for due syncs |
-| `STALE_SYNC_TIMEOUT_MINUTES` | `10` | Timeout to mark a sync as stale/failed |
+| `SCHEDULER_POLL_INTERVAL_SECONDS` | `60` | How often the scheduler checks for due syncs |
+| `STALE_SYNC_TIMEOUT_MINUTES` | `60` | Timeout to mark a sync as stale/failed |
 
 See [Configuration Reference](/deployment/configuration) for all options.
 
@@ -121,7 +122,7 @@ If a sync has been running for an unusually long time:
    docker logs omni-connector-manager | grep -i "stale\|timeout"
    ```
 2. Check the connector logs for errors
-3. Syncs are marked as failed after 10 minutes of inactivity (configurable via `STALE_SYNC_TIMEOUT_MINUTES`)
+3. Syncs are marked as failed after `STALE_SYNC_TIMEOUT_MINUTES` of inactivity (default: 60 minutes)
 4. Restart the connector service if needed
 
 ### Connector not receiving sync requests

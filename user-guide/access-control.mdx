@@ -1,6 +1,7 @@
 ---
 title: "Access Control"
 description: "Understanding what you can see in Omni"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 ## Permission Inheritance
@@ -9,11 +10,19 @@ Omni respects the permissions from your source systems. You only see content you
 
 ## How It Works
 
+Every document indexed by Omni carries a permissions record alongside its content. The record has three fields: `public`, a list of authorized user emails, and a list of authorized group identifiers. Group memberships are synced from each connector and stored against your user profile.
+
 When you search, Omni:
 
 1. Finds matching content across all sources
-2. Filters results based on your permissions
+2. Filters results to documents where **any** of the following holds:
+   - The document is marked public
+   - Your email is in the document's user list
+   - Your email domain matches a group in the document's group list
+   - You belong to one of the document's listed groups
 3. Returns only content you're authorized to view
+
+The same permission filter applies to the AI assistant's search tool — it cannot retrieve or cite any document you wouldn't see in Search.
 
 ## FAQ
 

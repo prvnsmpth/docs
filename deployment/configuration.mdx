@@ -1,6 +1,7 @@
 ---
 title: "Configuration Reference"
 description: "Complete environment variables and configuration options for Omni"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 This page provides a comprehensive reference for all environment variables and configuration options available in Omni.
@@ -85,13 +86,17 @@ Never use the same `SESSION_SECRET` across different environments. Generate uniq
 | `CLICKUP_CONNECTOR_PORT` | No | `4011` | ClickUp connector port |
 | `LINEAR_CONNECTOR_PORT` | No | `4012` | Linear connector port |
 | `FILESYSTEM_CONNECTOR_PORT` | No | `4013` | Filesystem connector port |
+| `NEXTCLOUD_CONNECTOR_PORT` | No | `4014` | Nextcloud connector port |
+| `PAPERLESS_CONNECTOR_PORT` | No | `4015` | Paperless-ngx connector port |
 
 ### Optional Services
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `VLLM_PORT` | No | `8000` | vLLM inference server port (for local LLMs) |
-| `LOCAL_EMBEDDINGS_PORT` | No | `8001` | Local embedding model port (for local embeddings via TEI) |
+| `LOCAL_INFERENCE_MODEL_PORT` | No | `8000` | Local LLM inference port (used by the `llama.cpp` container in `docker-compose.local-inference.yml`) |
+| `LOCAL_EMBEDDINGS_PORT` | No | `8001` | Local embedding model port (used by the HuggingFace TEI container) |
+| `DOCLING_PORT` | No | `8003` | Docling document conversion service port |
+| `SANDBOX_PORT` | No | `8090` | Code execution sandbox port (used by the AI service for agent tools) |
 
 <Note>
 In Docker Compose, services communicate via service names (e.g., `http://searcher:3001`). Ports only need to be exposed to the host for debugging.
@@ -114,25 +119,27 @@ These URLs are used for internal communication between services. In Docker Compo
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `VLLM_URL` | No | `http://vllm:${VLLM_PORT}/v1` | vLLM inference server URL (used by the vLLM Docker service) |
-| `LOCAL_EMBEDDINGS_URL` | Conditional | `http://embeddings:${LOCAL_EMBEDDINGS_PORT}/v1` | Local embeddings service URL (required if using the local embedding provider |
+| `LOCAL_EMBEDDINGS_URL` | Conditional | `http://embeddings:${LOCAL_EMBEDDINGS_PORT}/v1` | Local embeddings service URL (required if using the local embedding provider) |
+| `DOCLING_URL` | No | `http://docling:${DOCLING_PORT}` | Docling document conversion service URL |
+| `SANDBOX_URL` | No | `http://sandbox:${SANDBOX_PORT}` | Sandbox service URL (used by the AI service for agent code execution) |
 
 ## LLM Provider Configuration
 
-LLM providers and models are configured through the **Admin Panel** (Settings > LLM Providers). Multiple providers can be active simultaneously. Users can select which model to use on a per-chat basis.
+LLM providers and models are configured through the **Admin Panel** (Settings > LLM Providers). API keys and other secrets are **encrypted at rest** in the database using `ENCRYPTION_KEY` and `ENCRYPTION_SALT` — they are never read from environment variables. Multiple providers can be active simultaneously, and users can select which model to use on a per-chat basis.
 
 ### Supported Providers
 
-Omni supports six LLM provider types:
+Omni supports seven LLM provider types:
 
 | Provider | Required Config | Description |
 |----------|----------------|-------------|
 | **Anthropic** | API Key | Direct access to Claude models via Anthropic's API |
 | **OpenAI** | API Key | Access to GPT models via OpenAI's API |
+| **Google Gemini** | API Key | Direct access to Gemini models via the Google AI Studio API |
 | **AWS Bedrock** | AWS Region (+ optional credentials) | Claude and other models via AWS Bedrock |
 | **Vertex AI** | GCP Region + Project ID | Claude and Gemini models via Google Cloud Vertex AI |
 | **Azure AI Foundry** | Endpoint URL | Claude and GPT models via Azure AI Foundry |
-| **vLLM** | API URL | Self-hosted models via a vLLM inference server |
+| **OpenAI-compatible** | API URL (+ optional API key) | Any OpenAI-compatible endpoint — use this for self-hosted models via llama.cpp, vLLM, Ollama, LM Studio, etc. |
 
 ### Predefined Models
 
@@ -142,13 +149,15 @@ When you add a provider, the following models are automatically available:
 
 **OpenAI:** GPT-5.2, GPT-5 Mini, GPT-4.1
 
+**Google Gemini:** Gemini 2.5 Pro, Gemini 2.5 Flash, Gemini 2.5 Flash Lite
+
 **AWS Bedrock:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, Amazon Nova Pro
 
-**Vertex AI:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, Gemini 2.5 Pro, Gemini 2.5 Flash
+**Vertex AI:** Claude Sonnet 4.5, Gemini 2.5 Pro, Gemini 2.5 Flash
 
 **Azure AI Foundry:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, GPT-5.2, GPT-5 Mini, GPT-4.1
 
-**vLLM:** No predefined models — specify any HuggingFace model ID loaded in your vLLM server.
+**OpenAI-compatible:** No predefined models — specify the model ID exposed by your endpoint.
 
 ### AWS Bedrock Environment Variables
 
@@ -184,16 +193,20 @@ Azure AI Foundry uses `DefaultAzureCredential` (Managed Identity). Configure the
 When running on Azure (AKS, Container Apps, VMs) with Managed Identity configured, authentication is automatic. No additional environment variables are needed.
 </Note>
 
-### vLLM Docker Service
+### Self-hosted Local Inference
 
-If you run vLLM as a Docker service alongside Omni, these environment variables configure the vLLM container itself:
+Omni ships a `docker-compose.local-inference.yml` overlay that starts a local `llama.cpp` container for LLM inference and (optionally) a HuggingFace TEI container for embeddings. Once running, register them as providers in the admin UI: `OpenAI-compatible` for the LLM pointed at `http://llama-cpp:${LOCAL_INFERENCE_MODEL_PORT}` and `Local` for the embedding provider.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `VLLM_MODEL` | Yes | - | HuggingFace model ID to load (e.g., `meta-llama/Llama-3.1-8B-Instruct`) |
-| `VLLM_API_KEY` | No | - | API key for the vLLM server (if authentication is enabled) |
-| `VLLM_MAX_MODEL_LEN` | No | - | Maximum context length in tokens (model default if unset) |
-| `VLLM_PORT` | No | `8000` | vLLM inference server port |
+| `LOCAL_INFERENCE_MODEL_PORT` | No | `8000` | Port exposed by the `llama.cpp` container |
+| `LOCAL_EMBEDDINGS_PORT` | No | `8001` | Port exposed by the HuggingFace TEI container |
+| `LOCAL_EMBEDDINGS_MODEL` | No | - | HuggingFace model ID loaded by TEI |
+| `EMBEDDING_MAX_MODEL_LEN` | No | `8192` | Maximum context length for the embedding model |
+
+<Note>
+The local LLM and embedding containers can be enabled independently — for example, cloud LLM with a local embedding model, or vice versa.
+</Note>
 
 ## [Work In Progress] Batch Embedding Inference (AWS Bedrock)
 
@@ -233,6 +246,11 @@ Controls the background agent scheduler and execution limits. Requires `AGENTS_E
 |----------|----------|---------|-------------|
 | `AI_WORKERS` | No | `2` | Number of uvicorn worker processes |
 | `MODEL_PATH` | No | `/models` | Directory for model storage |
+| `APPROVAL_TIMEOUT_SECONDS` | No | `600` | How long interactive-chat tool approval prompts wait for a user decision before expiring (background agents don't use approval prompts) |
+
+<Note>
+Token usage for every LLM call (chat, agent run, compaction, title generation) is recorded in the `model_usage` table in Postgres, broken down by user, provider, and model. No additional configuration is required.
+</Note>
 
 ## Conversation Compaction
 
@@ -263,8 +281,20 @@ The connector-manager service orchestrates all connector operations including sc
 |----------|----------|---------|-------------|
 | `MAX_CONCURRENT_SYNCS` | No | `10` | Maximum concurrent syncs across all sources |
 | `MAX_CONCURRENT_SYNCS_PER_TYPE` | No | `3` | Maximum concurrent syncs per connector type |
-| `SCHEDULER_POLL_INTERVAL_SECONDS` | No | `60` | How often scheduler checks for due syncs |
-| `STALE_SYNC_TIMEOUT_MINUTES` | No | `10` | Timeout to mark a sync as stale/failed |
+| `SCHEDULER_POLL_INTERVAL_SECONDS` | No | `60` | How often the scheduler checks for due syncs |
+| `STALE_SYNC_TIMEOUT_MINUTES` | No | `60` | Timeout to mark a sync as stale/failed |
+
+## Document Conversion (Docling)
+
+Docling is an optional service for extracting structured text from PDFs, Word documents, Excel files, PowerPoint, and common image formats. It can be toggled per-instance from **Settings** → **Document Conversion** in the admin UI. When disabled, Omni falls back to lightweight built-in extractors.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `DOCLING_URL` | No | `http://docling:${DOCLING_PORT}` | Docling service URL used by the indexer |
+| `DOCLING_DEVICE` | No | - | Leave empty for the CPU-only image; set to `cuda` to pull the CUDA-enabled image |
+| `DOCLING_CPUSET` | No | `2,3` | CPU cores pinned to the Docling container |
+| `DOCLING_MEMORY` | No | - | Memory limit for the Docling container (e.g. `2g`) |
+| `DOCLING_MAX_CONCURRENT_CONVERSIONS` | No | `1` | Maximum concurrent Docling conversions per indexer |
 
 ## Storage Configuration
 

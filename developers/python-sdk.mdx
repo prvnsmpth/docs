@@ -1,24 +1,55 @@
 ---
 title: "Python SDK"
 description: "Build custom connectors with Python and FastAPI"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 The Python SDK (`omni-connector`) provides everything you need to build custom connectors that integrate with Omni's search and AI platform.
 
 ## Installation
 
+The SDK is **not published to PyPI**. Connectors live in the Omni monorepo and depend on the SDK as a local path dependency. To start a new Python connector, fork or clone [omni](https://github.com/getomnico/omni) and create a directory under `connectors/`:
+
 ```bash
-pip install omni-connector
+git clone https://github.com/getomnico/omni.git
+cd omni/connectors
+mkdir my-connector && cd my-connector
+```
+
+Add a `pyproject.toml` that pulls the SDK from the local checkout — copy from any existing Python connector (e.g. `connectors/notion/pyproject.toml`):
+
+```toml
+[project]
+name = "my-connector"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "omni-connector",
+]
+
+[tool.uv.sources]
+omni-connector = { path = "../../sdk/python" }
+```
+
+Then install with `uv`:
+
+```bash
+uv sync
 ```
 
 **Requirements:**
 - Python >= 3.11
+- [uv](https://docs.astral.sh/uv/) (used throughout the monorepo for Python dependency management)
 
-**Dependencies installed:**
+**Transitive dependencies pulled in by the SDK:**
 - `fastapi` - Web framework
 - `uvicorn` - ASGI server
 - `httpx` - Async HTTP client
 - `pydantic` - Data validation
+
+<Tip>
+Run `/build-connector <service name>` from Claude Code inside the omni repo to scaffold the entire connector structure (sync logic, manifest, Dockerfile, frontend wiring, Terraform, integration tests) following the conventions used by built-in connectors. See the [SDK overview](/developers/sdk-overview#scaffolding-with-the-build-connector-skill) for details.
+</Tip>
 
 ## Quick Start
 
@@ -446,30 +477,26 @@ async def sync(self, source_config, credentials, state, ctx):
 ### Project Setup
 
 ```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate
-
-# Install with development dependencies
-pip install -e ".[dev]"
+# From your connector directory inside the omni monorepo
+uv sync
 ```
 
 ### Running Tests
 
 ```bash
-pytest tests/ -v
+uv run pytest tests/ -v
 ```
 
 ### Type Checking
 
 ```bash
-mypy omni_connector/
+uv run mypy my_connector/
 ```
 
 ### Linting
 
 ```bash
-ruff check omni_connector/
+uv run ruff check my_connector/
 ```
 
 ## Testing

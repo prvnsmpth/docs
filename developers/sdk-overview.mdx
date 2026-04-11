@@ -1,6 +1,7 @@
 ---
 title: "Connector SDK Overview"
 description: "Build custom connectors to integrate any data source with Omni"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 The Omni Connector SDKs enable you to build custom connectors that integrate any data source with Omni's search and AI capabilities. Whether you're connecting an internal database, a SaaS application, or a proprietary system, the SDKs provide everything you need.
@@ -38,7 +39,34 @@ Both SDKs provide the same core capabilities:
   </Card>
 </CardGroup>
 
-Both SDKs are functionally equivalent. Choose the language your team is most comfortable with.
+Both SDKs are functionally equivalent. Choose the language your team is most comfortable with. Rust is also a first-class option — built-in connectors like `google`, `slack`, and `atlassian` are written in Rust against the `shared` crate. There is no separate Rust SDK doc page; read those connectors as the canonical reference.
+
+<Note>
+**The SDKs are not published to PyPI or npm.** All connector development happens **inside the Omni monorepo**, with the SDK consumed as a local path dependency (`{ path = "../../sdk/python" }` for Python, `"file:../../sdk/typescript"` for TypeScript). To build a connector, clone [omni](https://github.com/getomnico/omni) and add a new directory under `connectors/`. This keeps connectors and the SDK versioned together, so you never have to chase a mismatched release.
+</Note>
+
+## Scaffolding with the `/build-connector` skill
+
+The omni repository ships with a [Claude Code](https://claude.com/claude-code) skill called `build-connector` that scaffolds an entire new connector — sync logic, manifest, Dockerfile, package config, frontend wiring (icon, setup dialog, source type enum), Docker Compose service, AWS and GCP Terraform, and integration tests — following the conventions of the built-in connectors.
+
+To use it, install Claude Code, open the `omni` repo, and run:
+
+```
+/build-connector Asana
+```
+
+(or any other service name). The skill walks through the full checklist:
+
+1. Choose a language (Python, TypeScript, or Rust) and read the matching reference connector
+2. Implement sync, manifest, and any custom actions
+3. Add a database migration for the new source type
+4. Add the variant to the Rust `SourceType` enum in `shared/src/models.rs`
+5. Wire up the frontend (icon, setup dialog, integrations page entry)
+6. Add the service to `docker/docker-compose.yml` and `.env.example`
+7. Add AWS ECS and GCP Cloud Run definitions
+8. Write integration tests against a real ParadeDB + Redis + connector-manager via testcontainers
+
+The skill is not required — you can build a connector by hand by reading the existing ones — but it eliminates a lot of boilerplate and ensures nothing is missed.
 
 ## Architecture
 
@@ -132,6 +160,22 @@ if __name__ == "__main__":
     MyConnector().serve(port=8000)
 ```
 
+## Wrapping an MCP Server
+
+Both SDKs can expose tools from a [Model Context Protocol](https://modelcontextprotocol.io) server to Omni's AI assistant. Override the `mcp_command` method on your connector to return the command that launches an MCP server (over stdio), and the SDK will spawn it, discover the tools, and register them with the connector-manager:
+
+```python
+class MyConnector(Connector):
+    def mcp_command(self, credentials: dict) -> list[str] | None:
+        return [
+            "docker", "run", "--rm", "-i",
+            "-e", f"API_TOKEN={credentials['api_key']}",
+            "ghcr.io/example/mcp-server:latest",
+        ]
+```
+
+The `github` connector is a reference implementation that wraps the official GitHub MCP server. Return `None` (the default) to disable MCP support entirely for your connector.
+
 ## Example Connectors
 
 Both SDKs include an RSS connector example that demonstrates:
@@ -149,43 +193,28 @@ See the SDK-specific documentation for the complete example walkthrough.
 
 ### Docker Deployment
 
-Create a Dockerfile for your connector:
+Each connector ships its own `Dockerfile`. Copy from a reference connector in your chosen language (e.g. `connectors/notion/Dockerfile` for Python, `connectors/linear/Dockerfile` for TypeScript, `connectors/google/Dockerfile` for Rust).
 
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY . .
-
-EXPOSE 8000
-
-CMD ["python", "main.py"]
-```
-
-Add to your `docker-compose.override.yml`:
+Add the connector as a service in `docker/docker-compose.yml`, gated by a Compose profile so it only starts when the user opts in via `ENABLED_CONNECTORS`:
 
 ```yaml
 services:
   my-connector:
-    build: ./connectors/my-connector
+    build:
+      context: ../connectors/my-connector
+    profiles: ["my-connector"]
     environment:
-      CONNECTOR_MANAGER_URL: http://connector-manager:3004
-      PORT: 8000
+      CONNECTOR_MANAGER_URL: ${CONNECTOR_MANAGER_URL}
+      PORT: ${MY_CONNECTOR_PORT}
     networks:
       - omni-network
 ```
 
-### Registering with Connector Manager
+Then add the port to `.env.example` and document the new profile name in the `ENABLED_CONNECTORS` comment.
 
-After deploying, add the connector URL to connector-manager's environment:
+### Registration with Connector Manager
 
-```bash
-CONNECTOR_MY_CONNECTOR_URL=http://my-connector:8000
-```
+You don't need to set per-connector URLs in connector-manager's environment. **Connectors auto-register their manifest with connector-manager on a 30-second heartbeat** (90s TTL) — as long as the container is reachable on the Docker network and `CONNECTOR_MANAGER_URL` is set, it will appear automatically.
 
 ## What's Next
 

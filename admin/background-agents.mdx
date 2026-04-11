@@ -1,6 +1,7 @@
 ---
 title: "Background Agents"
 description: "Configure scheduled AI agents that run tasks automatically"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 ## Overview
@@ -40,12 +41,22 @@ Org agents have broader access across all connected data sources. They use an ac
 
 Agents can use the following tools during execution:
 
-| Tool | Description | Availability |
-|------|-------------|-------------|
-| **Search** | Search across connected sources | All agents |
-| **People Search** | Look up people in your organization | All agents |
-| **Document Reader** | Read and process documents, emails, Slack threads, Jira tickets, etc. | All agents |
-| **Email** | Send emails (with configured email provider) | Org agents only |
+| Tool | Description |
+|------|-------------|
+| **search_documents** | Search across connected sources using the same index as the UI |
+| **read_document** | Fetch full text of a document (emails, Slack threads, Jira tickets, etc.) by ID |
+| **read_file** / **write_file** | Read and write files inside the sandbox workspace |
+| **run_bash** | Execute a bash command inside the sandbox |
+| **run_python** | Execute a Python snippet inside the sandbox |
+| **send_email** | Send an email via the configured email provider (org agents only) |
+
+<Note>
+Unlike interactive chat, background agents run without a human in the loop, so **there is no per-tool approval prompt**. Instead, what an agent is allowed to do is decided at creation time: org agents have an `allowed_actions` whitelist that controls which tools are even registered (for example, `send_email` is only available if it was added to the whitelist), and user agents have an `allowed_sources` list that scopes the search and document tools to specific connected sources.
+</Note>
+
+<Note>
+`run_bash` and `run_python` execute inside the `omni-sandbox` container, which is isolated from the rest of your infrastructure. The sandbox has a preloaded set of CLI tools (including an Excel-to-text converter) and disposable file storage per run.
+</Note>
 
 ## Configuration
 

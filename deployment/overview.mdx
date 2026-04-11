@@ -1,6 +1,7 @@
 ---
 title: "Deployment Overview"
 description: "Choose the right deployment strategy for your needs"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 Omni supports two deployment strategies: Docker Compose and AWS Terraform.
@@ -32,6 +33,8 @@ All deployments include the same core components:
 | **omni-indexer** | Document processing |
 | **omni-ai** | LLM and embedding orchestration |
 | **omni-connector-manager** | Orchestrate connector services |
+| **omni-sandbox** | Isolated execution environment for agent tools (bash, Python, files) |
+| **omni-docling** | Optional structured text extraction for PDFs, Office docs, and images |
 | **PostgreSQL** | Database with pg_search and pgvector |
 | **Redis** | Caching and sessions |
 

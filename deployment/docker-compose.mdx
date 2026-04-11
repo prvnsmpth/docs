@@ -1,6 +1,7 @@
 ---
 title: "Docker Compose Deployment"
 description: "Deploy Omni with Docker Compose for development or single-server production"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 Docker Compose is the simplest deployment option, all services are deployed on a single node.
@@ -61,7 +62,8 @@ ACME_EMAIL=<your_email>
 
 # Enabled Connectors
 # Specify connector names as a comma-separated string
-# Available: google, slack, atlassian, web, github, notion, hubspot, fireflies, microsoft, filesystem, imap, linear, clickup
+# Available: google, slack, atlassian, web, github, notion, hubspot, fireflies,
+#            microsoft, filesystem, imap, linear, clickup, nextcloud, paperless
 ENABLED_CONNECTORS=google,slack,web
 ```
 
@@ -90,18 +92,22 @@ Access at `https://<your_domain_name>`. First user becomes admin.
 
 Once all services are healthy, follow the [Initial Setup](/deployment/initial-setup) guide to configure LLM providers, embeddings, and connectors.
 
-### GPU Acceleration (for local models)
+### Self-hosted Local Inference
 
-If you wish to use local inference (for either language or embedding models), you will almost definitely need GPU acceleration.
+To run LLMs and/or embedding models locally alongside Omni, use the `docker-compose.local-inference.yml` overlay. It starts:
 
-The GPU compose override (`docker/docker-compose.gpu.yml`) is included in the release artifact. Start with GPU support:
+- A `llama.cpp` container serving an OpenAI-compatible LLM endpoint
+- A HuggingFace TEI container serving an embedding endpoint
+
+Start with local inference enabled:
+
 ```bash
-omni-compose -f docker/docker-compose.gpu.yml --profile local-embeddings --profile vllm up -d
+omni-compose -f docker/docker-compose.local-inference.yml up -d
 ```
 
-Then configure vLLM as your LLM provider, and "local" as your embedding provider in the Web UI.
+Then in the admin panel, add an **OpenAI-compatible** LLM provider pointing at `http://llama-cpp:${LOCAL_INFERENCE_MODEL_PORT}`, and (optionally) the **Local** embedding provider at `http://embeddings:${LOCAL_EMBEDDINGS_PORT}/v1`.
 
-The compose stack has separate containers for local LLM and embedding inference, so you can choose each one independent of the other - e.g., you could use a cloud LLM with a local embedding model.
+The two containers are independent, so you can mix a cloud LLM with a local embedding model, or vice versa. GPU acceleration can be enabled by editing the overlay to pass through the appropriate device.
 
 ## Stopping Services
 

@@ -1,6 +1,7 @@
 ---
 title: "Architecture"
 description: "Understanding how Omni works under the hood"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 ## Overview
@@ -30,9 +31,11 @@ Omni is designed for organizations with up to ~5 million documents. Beyond that 
 | **omni-web** | SvelteKit frontend and API gateway. Handles auth, serves the UI, and routes requests to backend services. |
 | **omni-searcher** | Rust service that executes hybrid search (full-text + vector) against PostgreSQL and applies permission filtering. |
 | **omni-indexer** | Rust service that consumes events from the message queue, extracts document content, generates embeddings, and writes to PostgreSQL. |
-| **omni-ai** | Python/FastAPI service for embedding generation and LLM orchestration (supports Claude, Bedrock, OpenAI, or self-hosted via vLLM). Includes conversation compaction for handling long conversations. |
+| **omni-ai** | Python/FastAPI service for embedding generation and LLM orchestration. Supports Anthropic, OpenAI, Google Gemini, AWS Bedrock, Vertex AI, Azure AI Foundry, and any OpenAI-compatible endpoint (e.g. self-hosted `llama.cpp`). Includes conversation compaction and token usage tracking. |
 | **omni-connector-manager** | Rust service that orchestrates connector sync operations, manages scheduling, tracks progress, and provides SDK endpoints for custom connectors. |
-| **Connector Services** | Microservices that sync data from external sources (Google Drive, Gmail, Slack, HubSpot, Confluence, JIRA, filesystem) and publish events to the queue. Built using the Python or TypeScript SDK, or as native Rust services. |
+| **omni-sandbox** | Rust service providing an isolated execution environment for agent tools — bash, Python, and file manipulation — invoked by the AI service during chats. |
+| **omni-docling** | Optional Python service (Docling) used by the indexer to extract structured text from PDFs, Office documents, and common image formats. Toggled on or off per-instance from the admin UI. |
+| **Connector Services** | Microservices that sync data from external sources (Google Drive, Gmail, Microsoft 365, Slack, HubSpot, Confluence, JIRA, Nextcloud, Paperless-ngx, filesystem, and more) and publish events to the queue. Built using the Python or TypeScript SDK, or as native Rust services. |
 
 ## Permissions
 

@@ -1,6 +1,7 @@
 ---
 title: "User Management"
 description: "Managing users in your Omni instance"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 ## Overview
@@ -8,7 +9,7 @@ description: "Managing users in your Omni instance"
 Omni provides basic user management through the Admin panel. Users are stored in the database and can be managed via the UI or API.
 
 <Tip>
-Omni supports [Single Sign-On (SSO)](/admin/sso) via Okta for enterprise deployments. With SSO enabled, you can optionally disable password-based authentication.
+Omni supports **Google OAuth** out of the box, and optional enterprise [Single Sign-On (SSO)](/admin/sso) via Okta or Microsoft Entra ID. With SSO enabled, you can optionally disable password-based authentication.
 </Tip>
 
 ## Managing Users
@@ -55,8 +56,25 @@ Deleting a user is permanent and cannot be undone. Consider disabling the accoun
 
 | Role | Permissions |
 |------|-------------|
-| **User** | Search, chat, view connected sources |
+| **Viewer** | Search and chat only — read-only access |
+| **User** | Search, chat, and manage their own sources |
 | **Admin** | All user permissions plus: manage users, configure connectors, access admin panel |
+
+At least one admin must exist at all times.
+
+## API Keys
+
+Each user can create API keys for programmatic access to Omni's HTTP API. Keys are managed from the user's profile in **Settings** → **API Keys** (or via the `/api/v1/api-keys` endpoint).
+
+| Scope | Access |
+|-------|--------|
+| **Public** | Search and document read endpoints only (default) |
+| **User** | User-level operations — chats, agents, own sources |
+| **Admin** | Org-level administrative endpoints; requires the admin role |
+
+When creating a key, you can optionally restrict it to an **allowed sources** list, which is intersected with the user's own access at request time.
+
+Keys are shown in full exactly once at creation time. Omni stores a SHA-256 hash and a short prefix for later identification. Each user is capped at 25 active keys.
 
 ## Disabling Password Authentication
 
@@ -66,5 +84,5 @@ If [SSO is configured](/admin/sso), admins can disable password-based login:
 2. Toggle off **Password Authentication**
 
 <Warning>
-At least one other authentication method (e.g., Okta SSO) must be active before password auth can be disabled. Additionally, the admin performing this action must have signed in via SSO at least once to prevent lockout.
+At least one other authentication method (Google OAuth, Okta, or Entra ID) must be active before password auth can be disabled. Additionally, the admin performing this action must have signed in via the other method at least once to prevent lockout.
 </Warning>

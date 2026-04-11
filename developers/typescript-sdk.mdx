@@ -1,23 +1,51 @@
 ---
 title: "TypeScript SDK"
 description: "Build custom connectors with TypeScript and Express"
+omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 The TypeScript SDK (`@getomnico/connector`) provides everything you need to build custom connectors that integrate with Omni's search and AI platform.
 
 ## Installation
 
+The SDK is **not published to npm**. Connectors live in the Omni monorepo and depend on the SDK as a local file path. To start a new TypeScript connector, fork or clone [omni](https://github.com/getomnico/omni) and create a directory under `connectors/`:
+
 ```bash
-npm install @getomnico/connector
+git clone https://github.com/getomnico/omni.git
+cd omni/connectors
+mkdir my-connector && cd my-connector
+```
+
+In your `package.json`, reference the SDK with a `file:` link — copy from `connectors/linear/package.json`:
+
+```json
+{
+  "name": "@getomnico/my-connector",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@getomnico/connector": "file:../../sdk/typescript"
+  }
+}
+```
+
+Then install:
+
+```bash
+npm install
 ```
 
 **Requirements:**
 - Node.js >= 20.0.0
 
-**Dependencies installed:**
+**Transitive dependencies pulled in by the SDK:**
 - `express` - Web framework
-- `pg` - PostgreSQL client
+- `pino` - Structured logging
 - `zod` - Schema validation
+
+<Tip>
+Run `/build-connector <service name>` from Claude Code inside the omni repo to scaffold the entire connector structure (sync logic, manifest, Dockerfile, frontend wiring, Terraform, integration tests) following the conventions used by built-in connectors. See the [SDK overview](/developers/sdk-overview#scaffolding-with-the-build-connector-skill) for details.
+</Tip>
 
 ## Quick Start
 
