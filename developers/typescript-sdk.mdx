@@ -1,7 +1,7 @@
 ---
 title: "TypeScript SDK"
 description: "Build custom connectors with TypeScript and Express"
-omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
+omni_sha: b8b60e091f9e4ae8f437109e780f62257d5f3a51
 ---
 
 The TypeScript SDK (`@getomnico/connector`) provides everything you need to build custom connectors that integrate with Omni's search and AI platform.
@@ -193,9 +193,30 @@ const contentId = await ctx.contentStorage.saveBinary(
   content: Buffer,
   contentType: string
 ): Promise<string>
+
+// Extract text from a binary file (PDF, DOCX, PPTX, XLSX, images, ...)
+// via connector-manager's /sdk/extract-text endpoint, without persisting.
+// Returns the extracted text.
+const text = await ctx.contentStorage.extractText(
+  data: Buffer,
+  mimeType: string,
+  filename: string,
+): Promise<string>
+
+// Same as extractText, but also stores the extracted text and returns
+// the resulting contentId.
+const contentId = await ctx.contentStorage.extractAndStoreContent(
+  data: Buffer,
+  mimeType: string,
+  filename: string,
+): Promise<string>
 ```
 
 The returned `contentId` is a ULID that references the stored content.
+
+<Tip>
+Always prefer `extractText` / `extractAndStoreContent` over shelling out to your own PDF/Office parser. The connector-manager routes these calls through the centralized Docling service when the admin has enabled it (with the configured quality preset), and falls back to a lightweight built-in extractor otherwise — so your connector automatically honors the instance-wide document-conversion setting.
+</Tip>
 
 ### Document Model
 

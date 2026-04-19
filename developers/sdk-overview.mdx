@@ -1,7 +1,7 @@
 ---
 title: "Connector SDK Overview"
 description: "Build custom connectors to integrate any data source with Omni"
-omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
+omni_sha: b8b60e091f9e4ae8f437109e780f62257d5f3a51
 ---
 
 The Omni Connector SDKs enable you to build custom connectors that integrate any data source with Omni's search and AI capabilities. Whether you're connecting an internal database, a SaaS application, or a proprietary system, the SDKs provide everything you need.
@@ -104,8 +104,13 @@ The SDK automatically exposes these endpoints:
 | `/health` | GET | Health check for container orchestration |
 | `/manifest` | GET | Returns connector metadata and capabilities |
 | `/sync` | POST | Triggers a sync operation |
+| `/sync/{sync_run_id}` | GET | Reports whether a given sync run is still active in this process. connector-manager polls this to detect connector restarts and auto-resume interrupted syncs from the last checkpoint. |
 | `/cancel` | POST | Cancels a running sync |
 | `/action` | POST | Executes connector-specific actions |
+
+### Document Conversion (Docling)
+
+Binary documents (PDFs, Word, Excel, PowerPoint, images) are converted to text via the centralized Docling service rather than per-connector logic. The SDK exposes this through `ctx.content_storage.extract_text(data, mime_type, filename)` (and `extract_and_store_content(...)` when you want to extract and persist in one call). Under the hood the SDK calls `POST /sdk/extract-text` on connector-manager, which routes to Docling when the admin has enabled it and falls back to lightweight built-in extractors otherwise. All built-in connectors (IMAP, Gmail, Filesystem, Nextcloud, etc.) use this pathway — custom connectors should too.
 
 ## Quick Start Example
 

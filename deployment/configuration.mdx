@@ -1,7 +1,7 @@
 ---
 title: "Configuration Reference"
 description: "Complete environment variables and configuration options for Omni"
-omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
+omni_sha: b8b60e091f9e4ae8f437109e780f62257d5f3a51
 ---
 
 This page provides a comprehensive reference for all environment variables and configuration options available in Omni.
@@ -159,6 +159,10 @@ When you add a provider, the following models are automatically available:
 
 **OpenAI-compatible:** No predefined models — specify the model ID exposed by your endpoint.
 
+<Note>
+Unlike the other provider types, **OpenAI-compatible** can be registered multiple times in a single instance — each configured endpoint (e.g. a local llama.cpp + a separate vLLM instance + an OpenRouter account) shows up as its own provider card in the admin panel, and its models become independently selectable per chat.
+</Note>
+
 ### AWS Bedrock Environment Variables
 
 For Bedrock providers, the following environment variables are used as fallbacks when not configured in the admin panel:
@@ -287,6 +291,16 @@ The connector-manager service orchestrates all connector operations including sc
 ## Document Conversion (Docling)
 
 Docling is an optional service for extracting structured text from PDFs, Word documents, Excel files, PowerPoint, and common image formats. It can be toggled per-instance from **Settings** → **Document Conversion** in the admin UI. When disabled, Omni falls back to lightweight built-in extractors.
+
+The same admin page also exposes a **quality preset** that controls how aggressively Docling parses each file:
+
+| Preset | Behavior |
+|--------|----------|
+| **Fast** | OCR off, fast table-former mode, no code/formula enrichment. Use for text-heavy docs where basic tables are fine. |
+| **Balanced** *(default)* | OCR off, accurate table-former mode. Best tradeoff for most deployments. |
+| **Quality** | OCR on, accurate table-former mode, 1.5× image scale, code and formula enrichment enabled. Slowest, but highest fidelity. |
+
+The preset is stored in Redis and picked up by indexers and connector-manager on every extraction — no restart needed.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|

@@ -1,7 +1,7 @@
 ---
 title: "Chat vs Search"
 description: "Two ways to find information in Omni"
-omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
+omni_sha: b8b60e091f9e4ae8f437109e780f62257d5f3a51
 ---
 
 Omni offers two modes for finding information. Toggle between them using the icons below the search bar.
@@ -43,3 +43,7 @@ Use Search mode when you want direct links to documents. Results are ranked by r
 ## Filters and Operators
 
 Both modes accept the same [search operators](/user-guide/search#search-operators) — `in:`, `type:`, `from:`, `before:`, `after:` — and filter panel (source, content type, author, date range). In chat mode, you can also ask the assistant to apply filters in natural language (e.g. "find recent engineering docs in Confluence"), and it will translate them into tool-level filters on your behalf.
+
+## File Attachments (Chat Only)
+
+Chat mode lets you attach a file to a message (up to 50 MB). The assistant reads it alongside any indexed documents it retrieves. See [AI Assistant → File Attachments](/user-guide/ai-assistant#file-attachments) for details. Search mode doesn't accept attachments — it only queries the index.

@@ -1,7 +1,7 @@
 ---
 title: "Connector Management"
 description: "Monitor and manage your connected data sources"
-omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
+omni_sha: b8b60e091f9e4ae8f437109e780f62257d5f3a51
 ---
 
 ## Overview
@@ -21,7 +21,8 @@ The connector-manager service is the central orchestrator for all connector oper
 | **Sync Orchestration** | Triggers syncs on-demand or on schedule |
 | **Progress Tracking** | Real-time sync progress via Server-Sent Events |
 | **Concurrency Control** | Limits concurrent syncs (default: 10 global, 3 per type) |
-| **Stale Sync Detection** | Marks hung syncs as failed after 10 minutes |
+| **Stale Sync Detection** | Marks hung syncs as failed after `STALE_SYNC_TIMEOUT_MINUTES` of inactivity |
+| **Interrupted Sync Recovery** | Polls each connector's `/sync/{id}` endpoint on every scheduler tick; if a connector has lost the run (typically due to a restart), re-triggers it so it resumes from the last persisted checkpoint (up to 3 attempts before failing the run) |
 | **SDK Endpoints** | API for custom connectors built with Python/TypeScript SDK |
 
 ### Configuration
@@ -36,6 +37,16 @@ Key connector-manager settings (via environment variables):
 | `STALE_SYNC_TIMEOUT_MINUTES` | `60` | Timeout to mark a sync as stale/failed |
 
 See [Configuration Reference](/deployment/configuration) for all options.
+
+## Document Conversion
+
+Connectors that ingest binary files (PDFs, Office docs, images) all route their text extraction through the shared Docling service. Toggle it on or off, and pick a quality preset, from **Settings** → **Document Conversion**:
+
+- **Fast** — text-heavy docs, basic tables, no OCR
+- **Balanced** *(default)* — accurate tables, no OCR; good tradeoff for most deployments
+- **Quality** — OCR on, higher image scale, code/formula enrichment
+
+Changes take effect immediately — no restart needed. See [Configuration Reference → Document Conversion](/deployment/configuration#document-conversion-docling) for environment-level tuning (CPU pinning, memory limits, concurrency).
 
 ## Viewing Connector Status
 
@@ -117,13 +128,14 @@ Common issues:
 
 If a sync has been running for an unusually long time:
 
-1. Check the connector-manager logs for heartbeat failures:
+1. Check the connector-manager logs for heartbeat failures and auto-resume attempts:
    ```bash
-   docker logs omni-connector-manager | grep -i "stale\|timeout"
+   docker logs omni-connector-manager | grep -iE "stale|timeout|lost|resume"
    ```
 2. Check the connector logs for errors
-3. Syncs are marked as failed after `STALE_SYNC_TIMEOUT_MINUTES` of inactivity (default: 60 minutes)
-4. Restart the connector service if needed
+3. If the connector restarted, connector-manager will detect the lost run on its next scheduler tick and re-trigger it from the last checkpoint (up to 3 resume attempts).
+4. Syncs that continue to make no progress are marked failed after `STALE_SYNC_TIMEOUT_MINUTES` of inactivity (default: 60 minutes).
+5. Restart the connector service if it appears hung rather than progressing.
 
 ### Connector not receiving sync requests
 
