@@ -1,7 +1,6 @@
 ---
 title: "Configuration Reference"
 description: "Complete environment variables and configuration options for Omni"
-omni_sha: 62255cb862170dcda21a08a310adcb261aa73ecb
 ---
 
 This page provides a comprehensive reference for all environment variables and configuration options available in Omni.
@@ -40,7 +39,7 @@ REDIS_URL=redis://:password@redis:6379
 |----------|----------|---------|-------------|
 | `APP_URL` | Yes | `http://localhost:3000` | Public-facing application URL (include protocol) |
 | `OMNI_DOMAIN` | No | `localhost` | Domain name for the application |
-| `OMNI_VERSION` | No | `latest` | Docker image version tag for all Omni services (e.g., `0.2.1`) |
+| `OMNI_VERSION` | No | `latest` | Docker image version tag for all Omni services (e.g., `0.1.3`) |
 | `SESSION_SECRET` | Yes | - | Secret key for session encryption (32+ characters) |
 | `SESSION_COOKIE_NAME` | No | `auth-session` | Name of the session cookie |
 | `SESSION_DURATION_DAYS` | No | `7` | Session expiry in days |
@@ -158,6 +157,10 @@ When you add a provider, the following models are automatically available:
 **Azure AI Foundry:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, GPT-5.2, GPT-5 Mini, GPT-4.1
 
 **OpenAI-compatible:** No predefined models — specify the model ID exposed by your endpoint.
+
+<Note>
+Unlike the other provider types, **OpenAI-compatible** can be registered multiple times in a single instance — each configured endpoint (e.g. a local llama.cpp + a separate vLLM instance + an OpenRouter account) shows up as its own provider card in the admin panel, and its models become independently selectable per chat.
+</Note>
 
 ### AWS Bedrock Environment Variables
 
@@ -287,6 +290,16 @@ The connector-manager service orchestrates all connector operations including sc
 ## Document Conversion (Docling)
 
 Docling is an optional service for extracting structured text from PDFs, Word documents, Excel files, PowerPoint, and common image formats. It can be toggled per-instance from **Settings** → **Document Conversion** in the admin UI. When disabled, Omni falls back to lightweight built-in extractors.
+
+The same admin page also exposes a **quality preset** that controls how aggressively Docling parses each file:
+
+| Preset | Behavior |
+|--------|----------|
+| **Fast** | OCR off, fast table-former mode, no code/formula enrichment. Use for text-heavy docs where basic tables are fine. |
+| **Balanced** *(default)* | OCR off, accurate table-former mode. Best tradeoff for most deployments. |
+| **Quality** | OCR on, accurate table-former mode, 1.5× image scale, code and formula enrichment enabled. Slowest, but highest fidelity. |
+
+The preset is stored in Redis and picked up by indexers and connector-manager on every extraction — no restart needed.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
