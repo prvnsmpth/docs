@@ -29,16 +29,19 @@ Both SDKs provide the same core capabilities:
 
 ## Available SDKs
 
-<CardGroup cols={2}>
+<CardGroup cols={3}>
   <Card title="Python SDK" icon="python" href="/developers/python-sdk">
     Build connectors in Python with FastAPI
   </Card>
   <Card title="TypeScript SDK" icon="js" href="/developers/typescript-sdk">
     Build connectors in TypeScript with Express
   </Card>
+  <Card title="Rust SDK" icon="rust">
+    Build connectors in Rust with Axum (`omni-connector-sdk` crate at `sdk/rust/`)
+  </Card>
 </CardGroup>
 
-Both SDKs are functionally equivalent. Choose the language your team is most comfortable with. Rust is also a first-class option — built-in connectors like `google`, `slack`, and `atlassian` are written in Rust against the `shared` crate. There is no separate Rust SDK doc page; read those connectors as the canonical reference.
+All three SDKs are functionally equivalent. Choose the language your team is most comfortable with. The Rust SDK doesn't yet have a dedicated doc page — the built-in `google`, `slack`, `atlassian`, `imap`, `nextcloud`, `fireflies`, `filesystem`, and `web` connectors are all built against it and serve as the canonical reference.
 
 <Note>
 **The SDKs are not published to PyPI or npm.** All connector development happens **inside the Omni monorepo**, with the SDK consumed as a local path dependency (`{ path = "../../sdk/python" }` for Python, `"file:../../sdk/typescript"` for TypeScript). To build a connector, clone [omni](https://github.com/getomnico/omni) and add a new directory under `connectors/`. This keeps connectors and the SDK versioned together, so you never have to chase a mismatched release.
@@ -166,19 +169,40 @@ if __name__ == "__main__":
 
 ## Wrapping an MCP Server
 
-Both SDKs can expose tools from a [Model Context Protocol](https://modelcontextprotocol.io) server to Omni's AI assistant. Override the `mcp_command` method on your connector to return the command that launches an MCP server (over stdio), and the SDK will spawn it, discover the tools, and register them with the connector-manager:
+All three SDKs can expose tools from a [Model Context Protocol](https://modelcontextprotocol.io) server to Omni's AI assistant. Override the `mcp_server` property on your connector to return either a `StdioMcpServer` (subprocess transport) or an `HttpMcpServer` (Streamable HTTP transport for remote MCP servers). The SDK opens a session per call, discovers the tools, and registers them with the connector-manager.
+
+**Stdio (local subprocess):**
 
 ```python
+from omni_connector import Connector, StdioMcpServer
+
 class MyConnector(Connector):
-    def mcp_command(self, credentials: dict) -> list[str] | None:
-        return [
-            "docker", "run", "--rm", "-i",
-            "-e", f"API_TOKEN={credentials['api_key']}",
-            "ghcr.io/example/mcp-server:latest",
-        ]
+    @property
+    def mcp_server(self) -> StdioMcpServer:
+        return StdioMcpServer(
+            command="my-mcp-server",
+            args=["stdio"],
+        )
+
+    def prepare_mcp_env(self, credentials: dict) -> dict[str, str]:
+        return {"API_TOKEN": credentials["api_key"]}
 ```
 
-The `github` connector is a reference implementation that wraps the official GitHub MCP server. Return `None` (the default) to disable MCP support entirely for your connector.
+**Remote (Streamable HTTP):**
+
+```python
+from omni_connector import Connector, HttpMcpServer
+
+class MyConnector(Connector):
+    @property
+    def mcp_server(self) -> HttpMcpServer:
+        return HttpMcpServer(url="https://api.example.com/mcp")
+
+    def prepare_mcp_headers(self, credentials: dict) -> dict[str, str]:
+        return {"Authorization": f"Bearer {credentials['api_key']}"}
+```
+
+The `github` connector is a reference implementation that wraps the official GitHub MCP server over stdio. Return `None` (the default) to disable MCP support entirely for your connector.
 
 ## Example Connectors
 
