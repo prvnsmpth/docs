@@ -13,14 +13,20 @@ The Slack connector enables Omni to index and search content from your Slack wor
 |--------|---------|
 | Channel Messages | Messages from public and private channels (where bot is a member) |
 | Threads | Full thread conversations with all replies |
-| Text Files | Text-based file attachments (`.txt`, `.md`, `.json`, etc.) |
+| Direct Messages | 1:1 DMs and group DMs the bot is a participant in |
+| Files | File attachments — text, PDFs, DOCX/PPTX/XLSX, images (via OCR), etc. |
 
 ### How It Works
 
 1. A Slack bot is installed in your workspace with read-only permissions
-2. The connector syncs messages from channels where the bot is a member
+2. The connector syncs messages from channels and DMs where the bot is a member
 3. Messages are grouped by date and thread for efficient indexing
-4. Permission inheritance ensures users only see content from channels they can access
+4. Permission inheritance ensures users only see content from channels and DMs they can access
+5. On first sync, the connector indexes the last 2 years of history per conversation by default — see [Advanced configuration](#advanced-configuration) to tune
+
+<Note>
+For direct messages, the bot can only see DMs and group DMs it has been explicitly invited to or messaged. Bot tokens cannot read DMs between two users — that's a Slack platform restriction, not an Omni one.
+</Note>
 
 <Note>
 The connector uses read-only access. Omni cannot post messages or modify any content in your Slack workspace.
@@ -60,6 +66,9 @@ oauth_config:
       - groups:history
       - groups:read
       - im:history
+      - im:read
+      - mpim:history
+      - mpim:read
       - usergroups:read
       - users:read
       - users:read.email
@@ -85,10 +94,13 @@ settings:
 | `channels:history` | Read message history from public channels |
 | `channels:join` | Allow bot to join public channels for indexing |
 | `channels:read` | View basic channel information |
-| `files:read` | Download text files attached to messages |
+| `files:read` | Download files attached to messages |
 | `groups:history` | Read message history from private channels the bot has been added to |
 | `groups:read` | View basic info for private channels the bot has been added to |
-| `im:history` | Read direct messages sent to the bot |
+| `im:read` | List 1:1 DMs the bot is a participant in |
+| `im:history` | Read messages from those 1:1 DMs |
+| `mpim:read` | List group DMs the bot is a participant in |
+| `mpim:history` | Read messages from those group DMs |
 | `usergroups:read` | View user groups in the workspace |
 | `users:read` | View user profiles for author information |
 | `users:read.email` | View user email addresses for identity matching |
@@ -175,6 +187,14 @@ To index additional channels:
 3. Click **Delete Permanently**
 4. Optionally, uninstall the Omni app from your Slack workspace
 
+## Advanced configuration
+
+The Slack connector reads a few optional environment variables at startup. These apply to the connector container globally — set them in your deployment's env file or task definition.
+
+| Variable | Default | Description |
+|---|---|---|
+| `SLACK_MAX_AGE_DAYS` | `730` (2 years) | First-sync history horizon, in days. Channels and DMs are backfilled at most this far back. Subsequent incremental syncs only fetch messages newer than the last seen one and ignore this bound. Increase if you have a paid Slack plan and want full historical coverage; decrease to keep the initial sync fast on busy workspaces. |
+
 ## Troubleshooting
 
 <AccordionGroup>
@@ -210,9 +230,12 @@ To index additional channels:
   </Accordion>
 
   <Accordion title="Files not being indexed">
-    Only text-based files are indexed. Binary files (images, PDFs, etc.) are skipped.
+    Most file types — text, PDFs, Office docs (DOCX/PPTX/XLSX), and images (via OCR) — are extracted automatically. Audio/video and other unsupported binary formats are skipped silently.
 
-    **Supported file types**: `text/*`, `application/json`, `application/xml`
+    If a specific file is missing, common causes:
+    - The bot lost access to the channel where the file was shared
+    - The file is on a Slack plan with retention limits and is older than the workspace's retention window
+    - Extraction failed for that specific file (check connector logs)
   </Accordion>
 </AccordionGroup>
 
