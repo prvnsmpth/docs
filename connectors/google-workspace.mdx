@@ -33,147 +33,9 @@ Before setting up the Google Workspace connector, ensure you have:
 
 - **Google Cloud Platform account** with billing enabled
 - **Google Workspace admin access** (Super Admin or delegated admin)
-- **Terraform** (version >= 1.0) for automated setup, OR willingness to configure manually
-- **Google Cloud CLI** (`gcloud`) installed and authenticated
+- **Google Cloud CLI** (`gcloud`) installed and authenticated (optional, for enabling APIs via CLI)
 
-## Setup Options
-
-<CardGroup cols={2}>
-  <Card title="Automated Setup (Recommended)" icon="bolt" href="#automated-setup-with-terraform">
-    Use Terraform to automate 80% of the setup process
-  </Card>
-  <Card title="Manual Setup" icon="wrench" href="#manual-setup">
-    Step-by-step manual configuration
-  </Card>
-</CardGroup>
-
----
-
-## Automated Setup with Terraform
-
-This Terraform configuration automates the Google Cloud setup, reducing setup time drastically.
-
-### Step 1: Authenticate with Google Cloud
-
-```bash
-gcloud auth login
-gcloud auth application-default login
-```
-
-### Step 2: Download the Terraform Configuration
-
-Download the Google Workspace Terraform configuration from the [Omni releases page](https://github.com/getomnico/omni/releases/latest):
-
-```bash
-curl -fsSL "https://github.com/getomnico/omni/releases/latest/download/omni-terraform-gcp.tar.gz" \
-  | tar xz
-cd terraform-google-workspace
-```
-
-### Step 3: Configure Variables
-
-Copy and edit the configuration file:
-
-```bash
-cp terraform.tfvars.example terraform.tfvars
-```
-
-Edit `terraform.tfvars` with your organization's details:
-
-```hcl
-workspace_domain = "your-company.com"
-admin_email      = "admin@your-company.com"
-```
-
-#### Optional Configuration
-
-```hcl
-# Custom project name
-project_name = "omni-workspace-integration"
-
-# Exclude Gmail access
-include_gmail_scope = false
-
-# Don't create local key file (use secret manager instead)
-output_key_file = false
-
-# Specify billing account
-billing_account_name = "My Billing Account"
-```
-
-### Step 4: Run Terraform
-
-```bash
-terraform init
-terraform plan    # Review what will be created
-terraform apply   # Create resources
-```
-
-<Tip>
-Review the `terraform plan` output carefully before applying. This will create resources in your Google Cloud organization.
-</Tip>
-
-### What Terraform Creates
-
-| Resource | Description |
-|----------|-------------|
-| Google Cloud Project | New project with billing enabled |
-| Service Account | With domain-wide delegation capability |
-| APIs | Admin SDK, Drive, Gmail, Docs, Sheets, Slides enabled |
-| Service Account Key | Saved locally for Omni configuration |
-| Organization Tags | For project identification |
-| Organization Policy | Restricts key creation to tagged projects |
-
-### Step 5: Complete Manual Steps
-
-After Terraform completes, you'll need to complete two manual steps that cannot be automated due to Google's security model.
-
-#### 5a. Configure Domain-Wide Delegation
-
-1. Open the [Google Workspace Admin Console](https://admin.google.com)
-2. Navigate to **Security** → **Access and data control** → **API controls**
-3. Click **Manage Domain Wide Delegation**
-4. Click **Add new**
-5. Enter the **Client ID** from Terraform output
-6. Add the OAuth scopes from Terraform output:
-
-```
-https://www.googleapis.com/auth/admin.directory.user.readonly,
-https://www.googleapis.com/auth/admin.directory.group.readonly,
-https://www.googleapis.com/auth/drive.readonly,
-https://www.googleapis.com/auth/gmail.readonly,
-https://www.googleapis.com/auth/documents.readonly,
-https://www.googleapis.com/auth/spreadsheets.readonly,
-https://www.googleapis.com/auth/presentations.readonly
-```
-
-7. Click **Authorize**
-
-<Warning>
-If Gmail scope is not needed, exclude `https://www.googleapis.com/auth/gmail.readonly` from the scopes and set `include_gmail_scope = false` in your Terraform configuration.
-</Warning>
-
-#### 5b. Configure Omni
-
-1. Navigate to **Settings** → **Integrations** in Omni
-2. Find **Google Workspace** and click **Connect**
-3. Paste the contents of the service account key file (`omni-service-account-key.json`)
-4. Enter your Google Workspace domain
-5. Enter the admin email address
-6. Click **Connect**, and click **Configure** against either the Drive or Gmail source
-7. Choose which sources you want enabled, select any specific users to include/exclude, and click **Save Configuration**
-8. Wait for the initial sync to complete
-
-
-<Check>
-Your Google Workspace connector is now configured. Initial indexing may take a while, depending on the amount of content in your Google account.
-</Check>
-
----
-
-## Manual Setup
-
-If you prefer not to use Terraform, follow these steps to configure the Google Workspace connector manually.
+## Setup
 
 ### Step 1: Create a Google Cloud Project
 
@@ -207,14 +69,11 @@ Or enable via Console: **APIs & Services** → **Library** → Search and enable
 5. Click **Create and Continue**
 6. Skip the optional steps and click **Done**
 
-### Step 4: Enable Domain-Wide Delegation
+### Step 4: Get the Client ID
 
 1. Click on the newly created service account
-2. Go to **Details** tab
-3. Under **Advanced settings**, click **Domain-wide Delegation**
-4. Check **Enable G Suite Domain-wide Delegation**
-5. Click **Save**
-6. Note the **Client ID** displayed
+2. Go to the **Details** tab
+3. Under **Advanced settings**, copy the **Client ID** (also shown as the service account's Unique ID) — you'll need this in Step 6 to authorize domain-wide delegation
 
 ### Step 5: Create Service Account Key
 
@@ -230,11 +89,44 @@ This key file provides access to your entire Google Workspace domain. Store it s
 
 ### Step 6: Configure Domain-Wide Delegation in Admin Console
 
-Follow the same steps as [5a in the automated setup](#5a-configure-domain-wide-delegation).
+1. Open the [Google Workspace Admin Console](https://admin.google.com)
+2. Navigate to **Security** → **Access and data control** → **API controls**
+3. Click **Manage Domain Wide Delegation**
+4. Click **Add new**
+5. Enter the **Client ID** from Step 4
+6. Add the following OAuth scopes:
+
+```
+https://www.googleapis.com/auth/admin.directory.user.readonly,
+https://www.googleapis.com/auth/admin.directory.group.readonly,
+https://www.googleapis.com/auth/drive.readonly,
+https://www.googleapis.com/auth/gmail.readonly,
+https://www.googleapis.com/auth/documents.readonly,
+https://www.googleapis.com/auth/spreadsheets.readonly,
+https://www.googleapis.com/auth/presentations.readonly
+```
+
+7. Click **Authorize**
+
+<Warning>
+If Gmail access is not needed, exclude `https://www.googleapis.com/auth/gmail.readonly` from the scopes.
+</Warning>
 
 ### Step 7: Configure Omni
 
-Follow the same steps as [5b in the automated setup](#5b-configure-omni).
+1. Navigate to **Settings** → **Integrations** in Omni
+2. Find **Google Workspace** and click **Connect**
+3. Paste the contents of the service account key file from Step 5
+4. Enter your Google Workspace domain
+5. Enter the admin email address
+6. Click **Connect**, and click **Configure** against either the Drive or Gmail source
+7. Choose which sources you want enabled, select any specific users to include/exclude, and click **Save Configuration**
+8. Wait for the initial sync to complete
+
+
+<Check>
+Your Google Workspace connector is now configured. Initial indexing may take a while, depending on the amount of content in your Google account.
+</Check>
 
 ---
 
@@ -248,13 +140,6 @@ Navigate to **Settings** → **Integrations** to view the sync status for each s
 
 It's recommended to rotate service account keys every 90 days.
 
-**Using Terraform:**
-```bash
-terraform taint google_service_account_key.omni_sa_key
-terraform apply
-```
-
-**Manually:**
 1. Create a new key in Google Cloud Console
 2. Update the key in Omni settings
 3. Delete the old key
@@ -271,37 +156,16 @@ terraform apply
 ## Troubleshooting
 
 <AccordionGroup>
-  <Accordion title="Billing account not found">
-    List available billing accounts and update your configuration:
-    ```bash
-    gcloud billing accounts list
-    ```
-
-    Ensure you have the Billing Account Administrator role on the billing account.
-  </Accordion>
-
-  <Accordion title="Organization not found">
-    Verify your authentication:
-    ```bash
-    gcloud auth list
-    gcloud organizations list
-    ```
-
-    You need Organization Administrator role for Terraform setup.
-  </Accordion>
-
   <Accordion title="Insufficient permissions">
-    The setup requires these roles:
-    - **Organization Administrator** - for org policies and tags
+    The setup requires:
     - **Project Creator** - to create the GCP project
-    - **Billing Account User** - to link billing
     - **Google Workspace Super Admin** - for domain-wide delegation
 
     Some permissions may take 10-15 minutes to propagate.
   </Accordion>
 
   <Accordion title="API not enabled error">
-    APIs are enabled automatically but may take a few minutes to propagate. Check status:
+    APIs may take a few minutes to propagate after enabling. Check status:
     ```bash
     gcloud services list --enabled --project=YOUR_PROJECT_ID
     ```
