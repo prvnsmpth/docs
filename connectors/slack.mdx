@@ -50,36 +50,38 @@ Before setting up the Slack connector, ensure you have:
 
 ```yaml
 display_information:
-  name: Omni Search
-  description: Read-only bot for Omni search indexing
+  name: Omni
+  description: Read-only bot for Omni
 features:
   bot_user:
-    display_name: Omni Search
+    display_name: Omni
     always_online: false
 oauth_config:
   scopes:
     bot:
-      - channels:history
-      - channels:join
-      - channels:read
-      - files:read
-      - groups:history
-      - groups:read
-      - im:history
-      - im:read
-      - mpim:history
-      - mpim:read
-      - usergroups:read
-      - users:read
-      - users:read.email
+      - "channels:history"
+      - "channels:join"
+      - "channels:read"
+      - "files:read"
+      - "groups:history"
+      - "groups:read"
+      - "im:history"
+      - "im:read"
+      - "mpim:history"
+      - "mpim:read"
+      - "usergroups:read"
+      - "users:read"
+      - "users:read.email"
 settings:
   event_subscriptions:
     bot_events:
-      - app_mention
-      - message.channels
-      - file_created
-      - file_deleted
-      - file_changed
+      - "message.channels"
+      - "message.groups"
+      - "message.im"
+      - "message.mpim"
+      - "file_created"
+      - "file_deleted"
+      - "file_change"
   org_deploy_enabled: false
   socket_mode_enabled: true
   token_rotation_enabled: false
@@ -120,13 +122,16 @@ Keep your bot token secure. Anyone with access to this token can read messages f
 
 ### Step 3: Enable Real-Time Updates (Optional)
 
-To receive near real-time indexing of new messages and files, enable Socket Mode:
+To receive near real-time indexing of new and changed messages, enable Socket Mode and create an app-level token:
 
-1. Go to **Socket Mode** in your Slack app settings
-2. Enable **Socket Mode**, and copy the **App Level Token** displayed
+1. Go to **Socket Mode** in your Slack app settings and ensure **Socket Mode** is enabled
+2. Go to **Basic Information** → **App-Level Tokens**
+3. Click **Generate Token and Scopes**
+4. Add the `connections:write` scope
+5. Generate the token and copy the **App-Level Token** (starts with `xapp-`)
 
 <Tip>
-This step is optional. Without an app-level token, the connector still works using scheduled full and incremental syncs. Enabling Socket Mode adds near real-time indexing with up to ~10 minute delay.
+This step is optional. Without an app-level token, the connector still works using scheduled full and incremental syncs. Enabling Socket Mode adds near real-time message indexing with up to ~10 minute delay. Files attached to indexed messages are processed with those message updates.
 </Tip>
 
 ### Step 4: Add Bot to Channels
@@ -137,7 +142,7 @@ During sync, the bot automatically joins all public channels. For private channe
 2. Click the channel name to open details
 3. Go to **Integrations** tab
 4. Click **Add apps**
-5. Find and add **Omni Search**
+5. Find and add **Omni**
 
 <Tip>
 Public channels are automatically indexed — the bot joins them during each sync. You only need to manually invite the bot to **private channels** you want indexed.
@@ -147,7 +152,7 @@ Public channels are automatically indexed — the bot joins them during each syn
 
 1. Navigate to **Settings** → **Integrations** in Omni
 2. Find **Slack** and click **Connect**
-3. Enter your Slack Client ID, Client Secret, Bot User OAuth Token, and optionally the App-Level Token for real-time updates
+3. Enter your Slack **Bot User OAuth Token** and, optionally, the **App-Level Token** for real-time updates
 4. Click **Connect**
 5. Click **Sync Now** to start the initial sync
 
@@ -169,7 +174,7 @@ The Slack connector supports three sync modes:
 |------|-------------|
 | **Full** | Syncs all messages from all channels (used for initial sync) |
 | **Incremental** | Syncs only new messages since last sync (used for updates) |
-| **Real-Time** | Receives events via Socket Mode for near real-time indexing (up to ~10 min delay). Requires app-level token. |
+| **Real-Time** | Receives message events via Socket Mode for near real-time message indexing (up to ~10 min delay). Requires app-level token. |
 
 After the initial full sync, the connector automatically performs incremental syncs to capture new messages. To enable real-time updates, provide the app-level token during setup (see Step 3).
 
