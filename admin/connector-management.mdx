@@ -39,13 +39,13 @@ See [Configuration Reference](/deployment/configuration) for all options.
 
 ## Document Conversion
 
-Connectors that ingest binary files (PDFs, Office docs, images) all route their text extraction through the shared Docling service. Toggle it on or off, and pick a quality preset, from **Settings** → **Document Conversion**:
+Connectors that ingest binary files (PDFs, Office docs, images) can route their text extraction through the shared Docling service. Deploy the optional Docling container first, then toggle extraction on or off and pick a quality preset from **Settings** → **Document Conversion**:
 
 - **Fast** — text-heavy docs, basic tables, no OCR
 - **Balanced** *(default)* — accurate tables, no OCR; good tradeoff for most deployments
 - **Quality** — OCR on, higher image scale, code/formula enrichment
 
-Changes take effect immediately — no restart needed. See [Configuration Reference → Document Conversion](/deployment/configuration#document-conversion-docling) for environment-level tuning (CPU pinning, memory limits, concurrency).
+The settings page is shown when `DOCLING_ENABLED=true`; Docker Compose deployments also need the `docling` profile running. Preset changes take effect immediately — no restart needed. See [Configuration Reference → Document Conversion](/deployment/configuration#document-conversion-docling) for environment-level tuning (CPU pinning, memory limits, concurrency).
 
 ## Viewing Connector Status
 

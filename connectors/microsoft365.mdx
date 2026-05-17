@@ -23,6 +23,7 @@ The Microsoft 365 connector enables Omni to index and search content from your M
 2. The connector syncs content from all five services in a single setup
 3. Group membership-based permissions ensure users only see content they have access to
 4. Supports both full and incremental sync modes, with state checkpointing so large syncs can resume
+5. The same app registration can also support per-user OAuth for AI tool calls that require delegated Microsoft access
 
 <Note>
 The connector uses read-only access. Omni cannot modify, delete, or create any content in your Microsoft 365 tenant.
@@ -52,8 +53,8 @@ Before setting up the Microsoft 365 connector, ensure you have:
 ### Step 2: Configure API Permissions
 
 1. Go to **API permissions** in your app registration
-2. Click **Add a permission** → **Microsoft Graph** → **Application permissions**
-3. Add the following permissions:
+2. Click **Add a permission** → **Microsoft Graph**
+3. Add the following **Application permissions** for org-wide sync:
 
 | Permission | Type | Purpose |
 |------------|------|---------|
@@ -70,12 +71,11 @@ Before setting up the Microsoft 365 connector, ensure you have:
 | `User.Read.All` | Application | Read user profiles (for permission mapping) |
 | `Group.Read.All` | Application | Read groups (for permission resolution) |
 | `GroupMember.Read.All` | Application | Read group memberships (for permission inheritance) |
-| `User.Read` | Delegated | Sign in and read user profile (used during initial app consent) |
-
-4. Click **Grant admin consent** and confirm
+4. Add delegated permissions for user-authorized tool calls. At minimum, include `User.Read`; add any additional delegated scopes your enabled Microsoft tools require.
+5. Click **Grant admin consent** and confirm
 
 <Warning>
-Admin consent is required. These are application-level permissions that apply across the entire tenant.
+Admin consent is required. Application permissions apply across the entire tenant; delegated permissions are used only when an individual user connects their Microsoft account for tools.
 </Warning>
 
 ### Step 3: Create a Client Secret
@@ -98,7 +98,7 @@ Store the client secret securely. Rotate it before expiry to avoid service disru
 5. Click **Sync Now** to start the initial sync
 
 <Note>
-All five source types (OneDrive, SharePoint, Outlook Mail, Calendar, Teams Chats) are created automatically in a single setup flow.
+All five source types (OneDrive, SharePoint, Outlook Mail, Calendar, Teams Chats) are created automatically in a single setup flow. Omni also saves tenant-specific OAuth endpoints from this app registration so users can authorize delegated Microsoft tool access when needed.
 </Note>
 
 <Check>
@@ -125,6 +125,10 @@ The Microsoft 365 connector supports two sync modes:
 | **Incremental** | Syncs only items modified since last sync (used for updates) |
 
 After the initial full sync, the connector automatically performs incremental syncs to capture new and updated content.
+
+### Per-User Tool Authorization
+
+Org-wide sync uses application credentials. Interactive AI tool calls run as the current user when delegated Microsoft access is required. If a user has not connected their Microsoft account, Omni returns a user-auth prompt instead of falling back to org credentials.
 
 ### Removing the Integration
 

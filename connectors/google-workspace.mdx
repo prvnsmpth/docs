@@ -15,7 +15,7 @@ The Google Workspace connector enables Omni to index and search content from you
 | Google Docs | Full document text and comments |
 | Google Sheets | Sheet names, cell content, and formulas |
 | Google Slides | Slide text and speaker notes |
-| Gmail (optional) | Email subjects, bodies, and attachments |
+| Gmail (optional) | Email subjects, bodies, and supported attachments |
 
 ### How It Works
 
@@ -131,6 +131,14 @@ Your Google Workspace connector is now configured. Initial indexing may take a w
 ---
 
 ## Managing the Integration
+
+### Gmail Attachments
+
+When Gmail is enabled, Omni indexes supported message attachments in addition to message bodies. Supported attachment formats include PDFs, DOCX, XLSX, PPTX, XLS, text, HTML, CSV, and Markdown. Unsupported binary formats are skipped.
+
+### User OAuth for Tools
+
+The service account handles org-wide indexing. Some AI assistant tools require a user's own Google authorization instead of the service account. Configure Google OAuth from the **OAuth** tab in the Google Workspace connector setup, then users can connect their Google account from their settings when a tool needs user authorization.
 
 ### Viewing Sync Status
 

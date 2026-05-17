@@ -16,9 +16,10 @@ The Atlassian connector enables Omni to index and search content from your organ
 
 ### How It Works
 
-1. An API token with admin permissions accesses the Atlassian REST APIs
+1. An Atlassian service-account token accesses the Atlassian REST APIs through the Atlassian API gateway
 2. The connector syncs content based on project and space permissions
 3. Permission inheritance ensures users only see content they have access to in Atlassian
+4. Optional Atlassian organization-admin credentials improve account and group resolution when Atlassian Guard is available
 
 <Note>
 The connector uses read-only access. Omni cannot modify any content in your Atlassian instance.
@@ -30,22 +31,25 @@ Before setting up the Atlassian connector, ensure you have:
 
 - **Atlassian Cloud account** (Confluence and/or JIRA)
 - **Admin access** to your Atlassian organization
-- **API token** created from your Atlassian account
+- **Atlassian service account** with access to the Confluence spaces and JIRA projects you want to index
+- **Service account token** created from Atlassian Administration
+- Optional: **Atlassian Guard** and an organization admin API key for richer directory sync
 
 ## Setup
 
-### Step 1: Create an API Token
+### Step 1: Create a Service Account Token
 
-1. Log in to your Atlassian account
-2. Go to [Atlassian Account Settings](https://id.atlassian.com/manage-profile/security/api-tokens)
-3. Click **Create API token**
-4. Enter a label (e.g., `Omni Integration`)
-5. Click **Create**
-6. Copy the generated token immediately — you won't be able to see it again
+1. Open [Atlassian Administration](https://admin.atlassian.com)
+2. Go to **Security** → **Service accounts**
+3. Create a service account for Omni
+4. Generate a service account API token
+5. Copy the generated token immediately — you won't be able to see it again
 
 <Warning>
-Store this API token securely. It provides access to your Atlassian data and should be treated like a password.
+Use a service account token, not a personal Atlassian API token. Service account tokens usually start with `ATSTT`; personal account tokens usually start with `ATATT` and are not the supported auth model for this connector.
 </Warning>
+
+Grant the service account read access to the Confluence spaces and JIRA projects you want Omni to index. Omni filters the service account itself out of indexed permission lists so it does not become an end-user access grant.
 
 ### Step 2: Gather Your Atlassian Details
 
@@ -53,22 +57,27 @@ You'll need the following information:
 
 | Field | Description | Example |
 |-------|-------------|---------|
-| Admin Email | The email address of the Atlassian admin who created the API token | `admin@your-company.com` |
-| API Token | The token you created in Step 1 | `ATATT3xFf...` |
 | Atlassian Domain | Your Atlassian Cloud domain | `your-company.atlassian.net` |
+| Service Account Token | The token you created in Step 1 | `ATSTT...` |
+| Organization ID | Optional. Atlassian organization UUID for org-admin directory sync | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` |
+| Organization Admin API Key | Optional. Admin API key for Atlassian Guard directory APIs | `...` |
 
 <Tip>
 Your Atlassian domain is the URL you use to access Confluence or JIRA, without the `https://` prefix.
 </Tip>
+
+<Note>
+The optional organization-admin fields require Atlassian Guard. When they are absent, Omni falls back to per-site Atlassian APIs for account-to-email and group resolution.
+</Note>
 
 ### Step 3: Connect to Omni
 
 1. Navigate to **Settings** → **Integrations** in Omni
 2. Find **Atlassian** and click **Connect**
 3. Enter your details:
-   - **Admin Email**: The email of the admin who created the API token
-   - **API Token**: The token you created in Step 1
    - **Atlassian Domain**: Your Atlassian Cloud domain (e.g., `your-company.atlassian.net`)
+   - **Service Account Token**: The token you created in Step 1
+   - Optional **Organization ID** and **Organization Admin API Key**
 4. Click **Connect**
 
 ### Step 4: Configure Sources
@@ -97,7 +106,7 @@ Navigate to **Settings** → **Integrations** to view the sync status for each s
 
 It's recommended to rotate API tokens periodically for security.
 
-1. Create a new API token in [Atlassian Account Settings](https://id.atlassian.com/manage-profile/security/api-tokens)
+1. Create a new service account token in Atlassian Administration
 2. Update the token in Omni settings
 3. Revoke the old token in Atlassian
 
@@ -115,14 +124,14 @@ It's recommended to rotate API tokens periodically for security.
 <AccordionGroup>
   <Accordion title="Authentication failed">
     Common causes:
-    - API token was copied incorrectly — create a new one and try again
-    - Admin email doesn't match the account that created the token
+    - Service account token was copied incorrectly — create a new one and try again
+    - A personal API token was used instead of a service account token
     - Token has been revoked or expired
 
     Verify your credentials by testing the API directly:
     ```bash
-    curl -u "your-email@company.com:YOUR_API_TOKEN" \
-      "https://your-company.atlassian.net/wiki/rest/api/space"
+    curl -H "Authorization: Bearer YOUR_SERVICE_ACCOUNT_TOKEN" \
+      "https://api.atlassian.com/ex/jira/YOUR_CLOUD_ID/rest/api/3/myself"
     ```
   </Accordion>
 
@@ -141,8 +150,8 @@ It's recommended to rotate API tokens periodically for security.
   </Accordion>
 
   <Accordion title="Permission errors">
-    The API token inherits the permissions of the user who created it:
-    - Ensure the admin has access to all spaces and projects you want to index
+    The service account must be granted access to the Atlassian content you want indexed:
+    - Ensure the service account has access to all spaces and projects you want to index
     - Consider using a dedicated service account with broad read access
   </Accordion>
 
@@ -158,9 +167,9 @@ It's recommended to rotate API tokens periodically for security.
 
 ## Security Considerations
 
-- **Read-only access**: The API token only provides read access when used by Omni
+- **Read-only access**: Use a dedicated service account with read access to the Atlassian content you want indexed
 - **Permission inheritance**: Users only see content they can access in Atlassian
-- **Token security**: API tokens should be treated like passwords
+- **Token security**: Service account tokens and org-admin API keys should be treated like passwords
 - **Token rotation**: Rotate tokens periodically (recommended every 90 days)
 - **Audit logging**: Monitor API token usage in Atlassian's admin panel
 

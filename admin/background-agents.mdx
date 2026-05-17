@@ -71,6 +71,12 @@ These environment variables control agent behavior. See [Configuration Reference
 | `AGENT_MAX_CONCURRENT_RUNS` | `3` | Maximum agents running simultaneously |
 | `AGENT_MAX_ITERATIONS` | `15` | Maximum tool calls per agent run |
 
+## Memory
+
+When Memory is enabled and the organization default is **Full memory**, background agents can use memory from prior runs as context for future runs. Agent memory is stored under the agent's own namespace, separate from user chat memory.
+
+Admins configure the organization default and memory model from **Settings** → **Memory**. Users can lower their own memory mode for interactive chats, but the admin default is the maximum available mode.
+
 ## Creating an Agent
 
 1. Navigate to the **Agents** section in the Omni sidebar

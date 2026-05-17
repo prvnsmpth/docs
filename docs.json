@@ -72,6 +72,7 @@
           "admin/connector-management",
           "admin/sso",
           "admin/email-provider",
+          "admin/memory",
           "admin/background-agents",
           "admin/backup-restore",
           "admin/upgrades"

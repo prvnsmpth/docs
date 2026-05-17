@@ -232,6 +232,20 @@ For large-scale embedding generation using AWS Bedrock batch inference:
 |----------|----------|---------|-------------|
 | `AI_ANSWER_ENABLED` | No | `true` | Enable or disable AI-generated answers in search results |
 | `AGENTS_ENABLED` | No | `false` | Enable background AI agents (scheduled tasks) |
+| `MEMORY_ENABLED` | No | `false` | Enable the Memory settings pages and AI-service memory provider |
+| `MEMORY_PROVIDER` | No | `mem0` | Memory backend provider. `mem0` is the currently supported provider |
+
+## Memory Configuration
+
+Memory lets Omni recall selected context across future chats and agent runs. Set `MEMORY_ENABLED=true`, configure an embedding provider in the admin UI, then use **Settings** → **Memory** to choose the organization-wide default mode and memory LLM.
+
+| Mode | Behavior |
+|------|----------|
+| **Off** | Memory is disabled for users and agents |
+| **Chat memory** | Completed chat turns can be summarized into memories and recalled in later chats |
+| **Full memory** | Chat memory plus agent run context for background agents |
+
+The organization default is a ceiling: users can lower their personal memory level from **Settings** → **Memory**, but cannot choose a mode above the admin default.
 
 ## Background Agents Configuration
 
@@ -303,9 +317,10 @@ The preset is stored in Redis and picked up by indexers and connector-manager on
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
+| `DOCLING_ENABLED` | No | `false` | Expose the Document Conversion admin page. Also set the Compose `docling` profile to deploy the service |
 | `DOCLING_URL` | No | `http://docling:${DOCLING_PORT}` | Docling service URL used by the indexer |
 | `DOCLING_DEVICE` | No | - | Leave empty for the CPU-only image; set to `cuda` to pull the CUDA-enabled image |
-| `DOCLING_CPUSET` | No | `2,3` | CPU cores pinned to the Docling container |
+| `DOCLING_CPUSET` | No | `0` | CPU cores pinned to the Docling container |
 | `DOCLING_MEMORY` | No | - | Memory limit for the Docling container (e.g. `2g`) |
 | `DOCLING_MAX_CONCURRENT_CONVERSIONS` | No | `1` | Maximum concurrent Docling conversions per indexer |
 

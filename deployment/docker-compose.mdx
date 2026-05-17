@@ -108,6 +108,24 @@ Then in the admin panel, add an **OpenAI-compatible** LLM provider pointing at `
 
 The two containers are independent, so you can mix a cloud LLM with a local embedding model, or vice versa. GPU acceleration can be enabled by editing the overlay to pass through the appropriate device.
 
+### Document Conversion (Docling)
+
+Docling is optional. It provides higher-fidelity extraction for PDFs, Office documents, HTML/Markdown, CSV, LaTeX/AsciiDoc, and common image formats. To deploy the service with Docker Compose:
+
+```bash
+# In .env
+DOCLING_ENABLED=true
+
+# Start the optional service profile
+omni-compose --profile docling up -d
+```
+
+You can also add `docling` to `COMPOSE_PROFILES` in `.env` if you want the service to start with normal `omni-compose up -d` runs. Once the service is running, use **Settings** → **Document Conversion** to turn Docling extraction on or off and choose a quality preset.
+
+<Note>
+`DOCLING_ENABLED=true` exposes the Document Conversion settings page in the admin UI. The Compose `docling` profile deploys the actual `omni-docling` container.
+</Note>
+
 ## Stopping Services
 
 To stop all services:
