@@ -3,7 +3,7 @@ title: "Notion"
 description: "Connect Notion workspaces to Omni for unified search across pages, databases, and content blocks"
 ---
 
-The Notion connector enables Omni to index and search content from your Notion workspace, including databases, pages, and all nested content blocks.
+The Notion connector enables Omni to index and search content from your Notion workspace, including data sources, pages, database entries, properties, and nested content blocks.
 
 ## Overview
 
@@ -11,17 +11,18 @@ The Notion connector enables Omni to index and search content from your Notion w
 
 | Source | Content |
 |--------|---------|
-| Databases | Database title, description, and property schema definitions |
-| Database Entries | Page content, properties (title, select, date, etc.), and nested blocks |
+| Data sources | Data source title, description, and property schema definitions |
+| Data source entries | Page content, properties (title, select, date, people, relation, rollup, etc.), and nested blocks |
 | Standalone Pages | Full page content including all nested blocks |
 | Block Types | Paragraphs, headings, lists, code blocks, tables, toggles, bookmarks, equations, callouts, and more |
 
 ### How It Works
 
 1. You create a Notion internal integration and share content with it
-2. The connector syncs all shared databases and pages via the Notion API
+2. The connector syncs all shared data sources and pages via the Notion API
 3. Page content is rendered from blocks — nested children are fully traversed and included
-4. Incremental sync fetches only pages modified since the last sync
+4. Data source entries include rendered property values in the indexed content
+5. Incremental sync fetches pages and data sources modified since the last sync
 
 <Note>
 The connector uses read-only access. Omni cannot modify any content in your Notion workspace.
@@ -44,7 +45,7 @@ Before setting up the Notion connector, ensure you have:
 4. Give the integration a name (e.g., "Omni Search")
 5. Under **Capabilities**, ensure these are selected:
    - **Read content**
-   - **Read user information (without email addresses)**
+   - **Read user information with email addresses**
 6. Click **Save**
 7. Copy the **Internal Integration Secret** (starts with `ntn_`)
 
@@ -54,9 +55,9 @@ Keep your integration secret secure. Anyone with access to this token can read c
 
 ### Step 2: Share Content with the Integration
 
-Notion integrations can only access pages and databases that have been explicitly shared with them. This is a critical step.
+Notion integrations can only access pages, databases, and data sources that have been explicitly shared with them. This is a critical step.
 
-**To share a page or database:**
+**To share a page, database, or data source:**
 
 1. Open the page or database in Notion
 2. Click the **...** menu in the top-right corner
@@ -64,7 +65,7 @@ Notion integrations can only access pages and databases that have been explicitl
 4. Find and select your integration (e.g., "Omni Search")
 
 <Tip>
-Share top-level pages to grant access to all their child pages automatically. For example, sharing a team wiki's root page will make all nested pages accessible to the connector.
+Share top-level pages to grant access to all their child pages automatically. For example, sharing a team wiki's root page will make all nested pages accessible to the connector. Share databases/data sources directly when you want entries and property schema to be indexed.
 </Tip>
 
 ### Step 3: Connect in Omni
@@ -73,7 +74,7 @@ Share top-level pages to grant access to all their child pages automatically. Fo
 2. Find **Notion** and click **Connect**
 3. Enter your Internal Integration Secret
 4. Click **Connect**
-5. Click **Sync Now** to start the initial sync
+5. Click **Sync** to start the initial sync
 
 <Check>
 Your Notion connector is now configured. Initial indexing may take a while depending on the amount of content in your workspace.
@@ -83,7 +84,7 @@ Your Notion connector is now configured. Initial indexing may take a while depen
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Sync Modes
 
@@ -91,8 +92,8 @@ The Notion connector supports two sync modes:
 
 | Mode | Description |
 |------|-------------|
-| **Full** | Syncs all shared databases and pages (used for initial sync) |
-| **Incremental** | Syncs only pages modified since the last sync (used for updates) |
+| **Full** | Syncs all shared data sources, data source entries, and standalone pages (used for initial sync) |
+| **Incremental** | Syncs pages and data sources modified since the last sync (used for updates) |
 
 After the initial full sync, the connector automatically performs incremental syncs to capture new and updated content.
 
@@ -106,7 +107,7 @@ To index additional pages or databases:
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Integrations**
-2. Click **Configure** against the Notion source
+2. Click **Settings** against the Notion source
 3. Click **Delete Permanently**
 
 ## Troubleshooting
@@ -128,7 +129,7 @@ To index additional pages or databases:
     **Solution**:
     1. Go to [My Integrations](https://www.notion.so/my-integrations)
     2. Select your integration and regenerate the secret
-    3. Update the token in Omni via **Settings** → **Integrations** → **Notion**
+    3. Delete the existing Notion source in Omni and reconnect it with the new secret
   </Accordion>
 
   <Accordion title="Rate limiting errors">
@@ -137,10 +138,10 @@ To index additional pages or databases:
     **Solution**: Wait for the connector to retry. For large workspaces, initial sync may take longer due to rate limits.
   </Accordion>
 
-  <Accordion title="Database entries missing">
-    Database entries are only indexed if the parent database is shared with the integration.
+  <Accordion title="Data source entries missing">
+    Data source entries are only indexed if the parent database/data source is shared with the integration.
 
-    **Solution**: Ensure the database itself (not just individual entries) is shared with the integration via **Connections**.
+    **Solution**: Ensure the database or data source itself (not just individual entries) is shared with the integration via **Connections**.
   </Accordion>
 </AccordionGroup>
 
@@ -155,7 +156,7 @@ To index additional pages or databases:
 
 The Notion connector uses workspace-level permissions. All members of the Notion workspace can access synced content in Omni.
 
-Content visibility in Omni is determined by what has been shared with the integration — only pages and databases explicitly shared with your Notion integration (see [Step 2](#step-2-share-content-with-the-integration)) are indexed and searchable.
+Content visibility in Omni is determined by what has been shared with the integration — only pages, databases, and data sources explicitly shared with your Notion integration (see [Step 2](#step-2-share-content-with-the-integration)) are indexed and searchable.
 
 ## What's Next
 

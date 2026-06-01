@@ -49,16 +49,25 @@ The settings page is shown when `DOCLING_ENABLED=true`; Docker Compose deploymen
 
 ## Viewing Connector Status
 
-Navigate to **Settings** → **Integrations** to see all configured connectors.
+Navigate to **Settings** → **Integrations** to manage data sources and OAuth app clients. The page has two tabs:
+
+| Tab | Purpose |
+|-----|---------|
+| **Sources** | View connected sources, connect new integrations, trigger manual syncs, and open source settings |
+| **OAuth Apps** | Configure OAuth clients for connector actions that need per-user authorization |
+
+The OAuth Apps tab also shows the shared redirect URI to register with providers that use Omni's generic OAuth flow.
 
 <Frame caption="The Integrations page shows connected sources and available connectors">
   <img src="/images/omni-connectors-1.png" alt="Omni Integrations" />
 </Frame>
 
-For each connector, you can see:
+For each source, you can see:
 - **Enabled/Disabled** status
 - **Last sync** timestamp
-- **Sync progress** when a sync is running (including document count)
+- **Sync progress** when a sync is running, including scanned and updated counts
+- **Indexed document count**
+- **Unhealthy** status and latest error when scheduled syncs have been paused after repeated failures
 
 ## Enabling and Disabling Connectors
 
@@ -67,7 +76,7 @@ Each connector can be enabled or disabled independently. A disabled connector:
 - Retains previously indexed documents
 - Can be re-enabled at any time
 
-To toggle a connector's status, click **Configure** and change the enabled setting.
+To toggle a connector's status, click **Settings** for that source and change the enabled setting.
 
 ## Sync Operations
 
@@ -80,8 +89,8 @@ Connectors automatically sync on a schedule. After the initial full sync, increm
 To trigger a manual sync:
 
 1. Navigate to **Settings** → **Integrations**
-2. Select the connector
-3. Click **Sync Now**
+2. Find the source
+3. Click **Sync**
 
 <Warning>
 You can only trigger a manual sync if no sync is currently running. If a sync is in progress, the button will be disabled.
@@ -92,13 +101,13 @@ You can only trigger a manual sync if no sync is currently running. If a sync is
 To disconnect a data source:
 
 1. Navigate to **Settings** → **Integrations**
-2. Select the connector
-3. Click **Remove**
+2. Click **Settings** for the source
+3. Click **Delete Permanently**
 4. Confirm the removal
 
-When you remove a connector:
-- The connector service is stopped
-- All indexed documents from that source are deleted
+When you remove a source:
+- The source is marked for deletion
+- All indexed documents, credentials, and sync history for that source are deleted
 - Users will no longer see results from that source
 
 ## Troubleshooting
@@ -123,7 +132,11 @@ Common issues:
 - Network connectivity problems
 - Connector-manager unable to reach connector service
 
-### Sync seems stuck
+### Source shows unhealthy or sync seems stuck
+
+If a source is marked **Unhealthy**, scheduled syncs have been paused after repeated scheduled failures. Manual sync failures are treated as user-initiated probes and do not trip the scheduled-sync circuit breaker.
+
+The source settings page includes a **Sync history** panel with the latest 10 scheduled runs, their type, duration, scanned/processed/updated counts, and errors.
 
 If a sync has been running for an unusually long time:
 

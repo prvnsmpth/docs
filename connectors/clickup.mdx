@@ -51,7 +51,7 @@ Keep your API token secure. Anyone with access to this token can read tasks and 
 3. Enter your API token
 4. Optionally enable **Include Docs** to sync ClickUp documents alongside tasks
 5. Click **Connect**
-6. Click **Sync Now** to start the initial sync
+6. Click **Sync** to start the initial sync
 
 <Check>
 Your ClickUp connector is now configured. Initial indexing may take a while depending on the number of tasks and documents in your workspaces.
@@ -61,7 +61,7 @@ Your ClickUp connector is now configured. Initial indexing may take a while depe
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Sync Modes
 
@@ -91,8 +91,7 @@ After the initial full sync, the connector automatically performs incremental sy
     **Solution**:
     1. Go to [ClickUp Settings > Apps](https://app.clickup.com/settings/apps)
     2. Regenerate your API token
-    3. Update the token in Omni via **Settings** → **Integrations** → **ClickUp**
-    4. Restart the ClickUp connector service
+    3. Delete the existing ClickUp source in Omni and reconnect it with the new token
   </Accordion>
 
   <Accordion title="Rate limiting errors">

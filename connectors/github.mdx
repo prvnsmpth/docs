@@ -23,7 +23,7 @@ The GitHub connector enables Omni to index and search content from your GitHub o
 3. Permission inheritance ensures users only see content from repositories they can access in GitHub
 
 <Note>
-The connector uses read-only access. Omni cannot modify any content in your GitHub repositories.
+Indexing uses read-only access. If you later enable GitHub OAuth actions for the AI assistant, write-capable actions require a user's own authorization and are gated by the connector's action mode.
 </Note>
 
 ## Prerequisites
@@ -38,16 +38,11 @@ Before setting up the GitHub connector, ensure you have:
 
 ### Step 1: Create a Personal Access Token
 
-1. Go to **GitHub Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens**
-2. Click **Generate new token**
-3. Fill in the token details:
-   - **Token name**: `Omni Search`
-   - **Expiration**: Choose an appropriate expiration (or set a custom date)
-   - **Repository access**: Select the repositories you want Omni to index (or **All repositories** for org-wide indexing)
-4. Under **Permissions**, grant **read-only** access to:
-   - **Repository permissions**: `Contents` (read), `Issues` (read), `Pull requests` (read), `Discussions` (read), `Metadata` (read)
-5. Click **Generate token**
-6. Copy the token immediately — you won't be able to see it again
+1. Go to **GitHub Settings** → **Developer settings** → **Personal access tokens**
+2. Create either a classic token or a fine-grained token for the repositories you want Omni to index
+3. For the simplest setup, grant the classic token the `repo` and `read:org` scopes. If you use a fine-grained token, grant read access for repository contents, issues, pull requests, discussions, metadata, and organization membership as needed.
+4. Click **Generate token**
+5. Copy the token immediately — you won't be able to see it again
 
 <Warning>
 Store your Personal Access Token securely. Anyone with access to this token can read data from your GitHub repositories.
@@ -58,8 +53,13 @@ Store your Personal Access Token securely. Anyone with access to this token can 
 1. Navigate to **Settings** → **Integrations** in Omni
 2. Find **GitHub** and click **Connect**
 3. Paste your Personal Access Token into the token field
-4. Click **Connect**
-5. Click **Sync Now** to start the initial sync
+4. Optionally set:
+   - **API URL** for GitHub Enterprise (leave blank for github.com)
+   - **Include Discussions** to index repository discussions
+   - **Include Forks** to include forked repositories
+   - **Read-only mode** to expose only read operations to AI tools
+5. Click **Connect**
+6. Click **Sync** to start the initial sync
 
 <Check>
 Your GitHub connector is now configured. Initial indexing may take a while depending on the number of repositories and issues in your organization.
@@ -69,7 +69,7 @@ Your GitHub connector is now configured. Initial indexing may take a while depen
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Sync Modes
 
@@ -82,10 +82,14 @@ The GitHub connector supports two sync modes:
 
 After the initial full sync, the connector automatically performs incremental syncs to capture new activity.
 
+### OAuth for AI Tools
+
+The Personal Access Token handles org-wide indexing. GitHub also declares an OAuth app manifest for connector actions that need a user's own authorization. Configure the GitHub client from **Settings** → **Integrations** → **OAuth Apps** using the shared redirect URI shown on that tab. When a tool needs user authorization, the chat UI prompts the user to connect GitHub before continuing.
+
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Integrations**
-2. Click **Configure** against the GitHub source
+2. Click **Settings** against the GitHub source
 3. Click **Delete Permanently**
 4. Optionally, delete the Personal Access Token in your [GitHub settings](https://github.com/settings/tokens)
 
@@ -105,8 +109,8 @@ After the initial full sync, the connector automatically performs incremental sy
     The Personal Access Token may be expired or revoked.
 
     **Solution**:
-    1. Navigate to **Settings** → **Integrations** → **GitHub**
-    2. Click **Update Token** to enter a new Personal Access Token
+    1. Delete the existing GitHub source from **Settings** → **Integrations** → **GitHub** → **Delete Permanently**
+    2. Create a new Personal Access Token and reconnect GitHub from the Integrations page
   </Accordion>
 
   <Accordion title="Rate limiting errors">

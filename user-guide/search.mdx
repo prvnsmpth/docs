@@ -37,6 +37,8 @@ You can narrow a query inline using the following operators:
 
 Operators can be combined — for example, `onboarding in:google type:docx after:2025-09-01`.
 
+Connectors can also add source-specific operators when they register with Omni. Examples include `channel:` for Slack, `folder:` or `subject:` for IMAP, `project:` / `status:` / `assignee:` for Jira and GitHub-style sources, and `tag:` / `correspondent:` for document-management connectors. These operators are available in both Search and Chat once the relevant connector is running.
+
 ## Filters
 
 Filters in the search UI (source, type, author, date range) apply the same operators as above and are available from both Search and Chat modes.

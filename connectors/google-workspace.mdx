@@ -116,12 +116,12 @@ If Gmail access is not needed, exclude `https://www.googleapis.com/auth/gmail.re
 
 1. Navigate to **Settings** → **Integrations** in Omni
 2. Find **Google Workspace** and click **Connect**
-3. Paste the contents of the service account key file from Step 5
-4. Enter your Google Workspace domain
-5. Enter the admin email address
-6. Click **Connect**, and click **Configure** against either the Drive or Gmail source
-7. Choose which sources you want enabled, select any specific users to include/exclude, and click **Save Configuration**
-8. Wait for the initial sync to complete
+3. Choose whether to create **Google Drive**, **Gmail**, or both sources
+4. Paste the contents of the service account key file from Step 5
+5. Enter your Google Workspace domain
+6. Enter the admin email address
+7. Click **Connect**
+8. Use **Settings** on the Drive or Gmail source to adjust source settings, then click **Sync** to start the initial sync
 
 
 <Check>
@@ -138,11 +138,11 @@ When Gmail is enabled, Omni indexes supported message attachments in addition to
 
 ### User OAuth for Tools
 
-The service account handles org-wide indexing. Some AI assistant tools require a user's own Google authorization instead of the service account. Configure Google OAuth from the **OAuth** tab in the Google Workspace connector setup, then users can connect their Google account from their settings when a tool needs user authorization.
+The service account handles org-wide indexing. Some AI assistant tools require a user's own Google authorization instead of the service account. Configure the Google client from **Settings** → **Integrations** → **OAuth Apps**, then use the shared redirect URI shown there when creating the OAuth client in Google Cloud. When a tool needs user authorization, the chat UI prompts the user to connect their Google account.
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Rotating Service Account Keys
 
@@ -155,7 +155,7 @@ It's recommended to rotate service account keys every 90 days.
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Integrations**
-2. Click **Configure** against the Google Workspace source
+2. Click **Settings** against the Google Workspace source
 3. Click **Delete Permanently**
 4. Optionally, delete the service account in Google Cloud and remove the domain-wide delegation entry in Admin Console
 

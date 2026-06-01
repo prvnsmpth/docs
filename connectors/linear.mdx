@@ -53,7 +53,7 @@ Keep your API key secure. Anyone with access to this key can read content from y
 3. Enter your API key
 4. Optionally enter team keys to limit syncing to specific teams (comma-separated)
 5. Click **Connect**
-6. Click **Sync Now** to start the initial sync
+6. Click **Sync** to start the initial sync
 
 <Check>
 Your Linear connector is now configured. Initial indexing may take a while depending on the amount of content in your workspace.
@@ -63,7 +63,7 @@ Your Linear connector is now configured. Initial indexing may take a while depen
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Sync Modes
 
@@ -83,7 +83,7 @@ To limit syncing to specific teams, provide team keys during setup. Team keys ar
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Integrations**
-2. Click **Configure** against the Linear source
+2. Click **Settings** against the Linear source
 3. Click **Delete Permanently**
 4. Optionally, revoke the API key from your Linear settings
 
@@ -105,8 +105,7 @@ To limit syncing to specific teams, provide team keys during setup. Team keys ar
     **Solution**:
     1. Go to [Linear Settings](https://linear.app/settings/api)
     2. Regenerate your API key
-    3. Update the key in Omni via **Settings** → **Integrations** → **Linear**
-    4. Restart the Linear connector service
+    3. Delete the existing Linear source in Omni and reconnect it with the new key
   </Accordion>
 
   <Accordion title="Rate limiting errors">

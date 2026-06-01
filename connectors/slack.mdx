@@ -154,7 +154,7 @@ Public channels are automatically indexed — the bot joins them during each syn
 2. Find **Slack** and click **Connect**
 3. Enter your Slack **Bot User OAuth Token** and, optionally, the **App-Level Token** for real-time updates
 4. Click **Connect**
-5. Click **Configure** against the Slack connector, enable it and click **Save Configuration**.
+5. Click **Settings** against the Slack source to adjust source settings, then click **Sync** to start the initial sync.
 
 <Check>
 Your Slack connector is now configured. Initial indexing may take a while depending on the amount of content in your channels.
@@ -164,7 +164,7 @@ Your Slack connector is now configured. Initial indexing may take a while depend
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Sync Modes
 
@@ -188,7 +188,7 @@ To index additional channels:
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Integrations**
-2. Click **Configure** against the Slack source
+2. Click **Settings** against the Slack source
 3. Click **Delete Permanently**
 4. Optionally, uninstall the Omni app from your Slack workspace
 
@@ -218,8 +218,7 @@ The Slack connector reads a few optional environment variables at startup. These
     **Solution**:
     1. Go to your Slack app settings
     2. Regenerate the Bot User OAuth Token
-    3. Update the token in Omni via **Settings** → **Integrations** → **Slack**
-    4. Restart the Slack connector service
+    3. Delete the existing Slack source in Omni and reconnect it with the new token
   </Accordion>
 
   <Accordion title="Rate limiting errors">

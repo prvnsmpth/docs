@@ -88,6 +88,8 @@ if __name__ == "__main__":
     MyConnector().serve(port=8000)
 ```
 
+When running under Docker, set `CONNECTOR_MANAGER_URL`, `CONNECTOR_HOST_NAME`, and `PORT`. The SDK uses `CONNECTOR_HOST_NAME` plus `PORT` to register the connector URL that connector-manager calls for syncs, actions, MCP resources, and prompts.
+
 ## Core Concepts
 
 ### Connector Class

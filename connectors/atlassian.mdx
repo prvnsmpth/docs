@@ -84,11 +84,11 @@ The optional organization-admin fields require Atlassian Guard. When they are ab
 
 After connecting, you need to configure which Atlassian products to index:
 
-1. Click **Configure** next to Confluence or JIRA
+1. Click **Settings** next to Confluence or JIRA
 2. Choose which spaces (Confluence) or projects (JIRA) to include or exclude
 3. Select specific users to include or exclude if needed
-4. Click **Save Configuration**
-5. Wait for the initial sync to complete
+4. Save the source settings
+5. Click **Sync** and wait for the initial sync to complete
 
 <Check>
 Your Atlassian connector is now configured. Initial indexing may take a while depending on the amount of content in your Confluence and JIRA instances.
@@ -100,7 +100,7 @@ Your Atlassian connector is now configured. Initial indexing may take a while de
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Rotating API Tokens
 
@@ -113,7 +113,7 @@ It's recommended to rotate API tokens periodically for security.
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Integrations**
-2. Click **Configure** against the Atlassian source
+2. Click **Settings** against the Atlassian source
 3. Click **Delete Permanently**
 4. Optionally, revoke the API token in [Atlassian Account Settings](https://id.atlassian.com/manage-profile/security/api-tokens)
 

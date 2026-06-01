@@ -53,7 +53,7 @@ Keep your API key secure. Anyone with access to this key can read meeting transc
 2. Find **Fireflies** and click **Connect**
 3. Enter your Fireflies API key
 4. Click **Connect**
-5. Click **Sync Now** to start the initial sync
+5. Click **Sync** to start the initial sync
 
 <Check>
 Your Fireflies connector is now configured. Initial indexing may take a while depending on the number of transcripts in your account.
@@ -63,7 +63,7 @@ Your Fireflies connector is now configured. Initial indexing may take a while de
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Configure** on a source for more details.
+Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Sync Modes
 
@@ -79,7 +79,7 @@ After the initial full sync, the connector automatically performs incremental sy
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Integrations**
-2. Click **Configure** against the Fireflies source
+2. Click **Settings** against the Fireflies source
 3. Click **Delete Permanently**
 
 ## Troubleshooting
@@ -99,7 +99,7 @@ After the initial full sync, the connector automatically performs incremental sy
     **Solution**:
     1. Go to your Fireflies developer settings
     2. Generate a new API key
-    3. Update the key in Omni via **Settings** → **Integrations** → **Fireflies**
+    3. Delete the existing Fireflies source in Omni and reconnect it with the new key
   </Accordion>
 
   <Accordion title="Rate limiting errors">

@@ -109,6 +109,8 @@ The SDK automatically exposes these endpoints:
 | `/sync/{sync_run_id}` | GET | Reports whether a given sync run is still active in this process. connector-manager polls this to detect connector restarts and auto-resume interrupted syncs from the last checkpoint. |
 | `/cancel` | POST | Cancels a running sync |
 | `/action` | POST | Executes connector-specific actions |
+| `/resource` | POST | Reads resources from an MCP server exposed by the connector |
+| `/prompt` | POST | Fetches prompts from an MCP server exposed by the connector |
 
 ### Document Conversion (Docling)
 
@@ -233,6 +235,7 @@ services:
     profiles: ["my-connector"]
     environment:
       CONNECTOR_MANAGER_URL: ${CONNECTOR_MANAGER_URL}
+      CONNECTOR_HOST_NAME: my-connector
       PORT: ${MY_CONNECTOR_PORT}
     networks:
       - omni-network
@@ -242,7 +245,9 @@ Then add the port to `.env.example` and document the new profile name in the `EN
 
 ### Registration with Connector Manager
 
-You don't need to set per-connector URLs in connector-manager's environment. **Connectors auto-register their manifest with connector-manager on a 30-second heartbeat** (90s TTL) — as long as the container is reachable on the Docker network and `CONNECTOR_MANAGER_URL` is set, it will appear automatically.
+You don't need to set per-connector URLs in connector-manager's environment. **Connectors auto-register their manifest with connector-manager on a 30-second heartbeat** (90s TTL) — as long as the container is reachable on the Docker network and `CONNECTOR_MANAGER_URL`, `CONNECTOR_HOST_NAME`, and `PORT` are set, it will appear automatically.
+
+`CONNECTOR_HOST_NAME` is the hostname connector-manager should call back to, usually the Docker Compose service name (for example, `my-connector`). The SDK combines it with `PORT` to register the connector URL.
 
 ## What's Next
 

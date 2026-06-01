@@ -52,9 +52,12 @@ Agents can use the following tools during execution:
 | **run_bash** | Execute a bash command inside the sandbox |
 | **run_python** | Execute a Python snippet inside the sandbox |
 | **send_email** | Send an email via the configured email provider (org agents only) |
+| **Connector actions** | Source-specific actions exposed by connectors, including MCP-backed resources/prompts and provider API actions |
 
 <Note>
-Unlike interactive chat, background agents run without a human in the loop, so **there is no per-tool approval prompt**. Instead, what an agent is allowed to do is decided at creation time: org agents have an `allowed_actions` whitelist that controls which tools are even registered (for example, `send_email` is only available if it was added to the whitelist), and user agents have an `allowed_sources` list that scopes the search and document tools to specific connected sources.
+Unlike interactive chat, background agents run without a human in the loop, so **there is no per-tool approval prompt**. Instead, what an agent is allowed to do is decided at creation time: org agents have an `allowed_actions` whitelist that controls which tools are even registered (for example, `send_email` or a connector action is only available if it was added to the whitelist), and user agents have an `allowed_sources` list that scopes the search, document, and connector-action tools to specific connected sources.
+
+Connector actions that require per-user OAuth need the relevant user credential to exist before a background run can use them; background runs cannot pause for a connection prompt the way interactive chat can.
 </Note>
 
 <Note>
