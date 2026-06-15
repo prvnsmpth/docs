@@ -101,6 +101,17 @@ Never use the same `SESSION_SECRET` across different environments. Generate uniq
 In Docker Compose, services communicate via service names (e.g., `http://searcher:3001`). Ports only need to be exposed to the host for debugging.
 </Note>
 
+## Docker Compose Resource Limits
+
+Docker Compose deployments expose CPU and memory controls in `.env.example`. Defaults are conservative for a small single-node deployment and can be raised on larger hosts.
+
+| Variable group | Description |
+|----------------|-------------|
+| `OMNI_*_CPUS`, `DOCLING_CPUS` | Per-service CPU limits, expressed in cores |
+| `OMNI_*_MEMORY`, `DOCLING_MEMORY` | Per-service container memory limits |
+| `OMNI_POSTGRES_SHM_SIZE` | Shared memory allocated to Postgres |
+| `OMNI_CPU_SHARES_*` | Relative CPU weights used when containers contend for CPU |
+
 ## Inter-Service URLs
 
 These URLs are used for internal communication between services. In Docker Compose, they use the service name and port variable interpolation.
@@ -211,26 +222,11 @@ Omni ships a `docker-compose.local-inference.yml` overlay that starts a local `l
 The local LLM and embedding containers can be enabled independently — for example, cloud LLM with a local embedding model, or vice versa.
 </Note>
 
-## [Work In Progress] Batch Embedding Inference (AWS Bedrock)
-
-For large-scale embedding generation using AWS Bedrock batch inference:
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `ENABLE_EMBEDDING_BATCH_INFERENCE` | No | `false` | Enable batch processing for embeddings |
-| `EMBEDDING_BATCH_S3_BUCKET` | Conditional | - | S3 bucket for batch files (required if batch enabled) |
-| `EMBEDDING_BATCH_BEDROCK_ROLE_ARN` | Conditional | - | IAM role ARN for Bedrock (required if batch enabled) |
-| `EMBEDDING_BATCH_MIN_DOCUMENTS` | No | `100` | Minimum documents to trigger batch job |
-| `EMBEDDING_BATCH_MAX_DOCUMENTS` | No | `50000` | Maximum documents per batch |
-| `EMBEDDING_BATCH_ACCUMULATION_TIMEOUT_SECONDS` | No | `300` | Wait time before starting batch (5 min) |
-| `EMBEDDING_BATCH_ACCUMULATION_POLL_INTERVAL` | No | `10` | Interval to check queue (10 sec) |
-| `EMBEDDING_BATCH_MONITOR_POLL_INTERVAL` | No | `300` | Interval to check batch status (5 min) |
-
 ## Feature Flags
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `AI_ANSWER_ENABLED` | No | `true` | Enable or disable AI-generated answers in search results |
+| `AI_ANSWER_ENABLED` | No | `false` in `.env.example` | Enable or disable AI-generated answers in search results |
 | `AGENTS_ENABLED` | No | `false` | Enable background AI agents (scheduled tasks) |
 | `MEMORY_ENABLED` | No | `false` | Enable the Memory settings pages and AI-service memory provider |
 | `MEMORY_PROVIDER` | No | `mem0` | Memory backend provider. `mem0` is the currently supported provider |
@@ -300,6 +296,11 @@ The connector-manager service orchestrates all connector operations including sc
 | `MAX_CONCURRENT_SYNCS_PER_TYPE` | No | `3` | Maximum concurrent syncs per connector type |
 | `SCHEDULER_POLL_INTERVAL_SECONDS` | No | `60` | How often the scheduler checks for due syncs |
 | `STALE_SYNC_TIMEOUT_MINUTES` | No | `60` | Timeout to mark a sync as stale/failed |
+| `EXTRACTION_CONCURRENCY` | No | `2` | Maximum concurrent document extraction requests handled by connector-manager |
+| `EXTRACTION_RETRY_AFTER_SECONDS` | No | `30` | Retry delay advertised when extraction capacity is saturated |
+| `CONNECTOR_MANAGER_MAX_EXTRACT_INPUT_BYTES` | No | `52428800` | Maximum binary payload size accepted for extraction requests |
+| `CONNECTOR_MANAGER_MAX_EXTRACTED_TEXT_BYTES` | No | `5242880` | Maximum extracted text returned from connector-manager extraction requests |
+| `CONNECTOR_MANAGER_SPREADSHEET_MAX_INDEXED_ROWS` | No | `1000` | Maximum spreadsheet rows indexed through connector-manager extraction |
 
 ## Document Conversion (Docling)
 
@@ -318,11 +319,10 @@ The preset is stored in Redis and picked up by indexers and connector-manager on
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `DOCLING_ENABLED` | No | `false` | Expose the Document Conversion admin page. Also set the Compose `docling` profile to deploy the service |
-| `DOCLING_URL` | No | `http://docling:${DOCLING_PORT}` | Docling service URL used by the indexer |
+| `DOCLING_URL` | No | `http://docling:${DOCLING_PORT}` | Docling service URL used by indexer and connector-manager extraction paths |
 | `DOCLING_DEVICE` | No | - | Leave empty for the CPU-only image; set to `cuda` to pull the CUDA-enabled image |
-| `DOCLING_CPUSET` | No | `0` | CPU cores pinned to the Docling container |
-| `DOCLING_MEMORY` | No | - | Memory limit for the Docling container (e.g. `2g`) |
-| `DOCLING_MAX_CONCURRENT_CONVERSIONS` | No | `1` | Maximum concurrent Docling conversions per indexer |
+| `DOCLING_MEMORY` | No | `2g` | Memory limit for the Docling container |
+| `DOCLING_MAX_CONCURRENT_CONVERSIONS` | No | `1` | Maximum concurrent conversions inside the Docling service |
 
 ## Storage Configuration
 
@@ -352,16 +352,15 @@ S3_REGION=us-east-1
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `GOOGLE_SYNC_INTERVAL_SECONDS` | No | `86400` | Interval between Google sync runs (default: 24 hours) |
-| `GOOGLE_WEBHOOK_URL` | No | - | Public URL for Google Drive change notifications (e.g., `https://yourdomain.com/google-webhook`) |
-| `WEBHOOK_RENEWAL_CHECK_INTERVAL_SECONDS` | No | `3600` | How often to check and renew Google Drive webhooks (default: 1 hour) |
-| `GOOGLE_MAX_AGE_DAYS` | No | `712` | Maximum age of documents to index (documents older than this are skipped) |
+| `WEBHOOK_RENEWAL_CHECK_INTERVAL_SECONDS` | No | `3600` | How often to check and renew Google Drive webhooks |
+| `GOOGLE_MAX_AGE_DAYS` | No | `712` | Maximum age of documents to index |
+| `GOOGLE_DRIVE_MAX_DOWNLOAD_BYTES` | No | `52428800` | Maximum bytes downloaded for a single Drive file |
+| `GOOGLE_DRIVE_PARALLEL_USERS` | No | `3` | Number of Drive users processed concurrently during sync |
+| `GOOGLE_WEBHOOK_DEBOUNCE_SECONDS` | No | `14400` | Debounce window for repeated Google webhook notifications |
 
-### Web Connector
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `WEB_SYNC_INTERVAL_SECONDS` | No | `86400` | Interval between web recrawl runs (default: 24 hours) |
+<Note>
+Google Drive webhook URLs are derived from `OMNI_DOMAIN` as `https://<domain>/google-webhook`. Webhooks are disabled automatically when `OMNI_DOMAIN=localhost`.
+</Note>
 
 ## Logging & Monitoring
 

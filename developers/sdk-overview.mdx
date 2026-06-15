@@ -94,8 +94,9 @@ Custom connectors integrate with Omni exclusively through HTTP communication wit
 2. Your connector receives the request with source configuration and credentials
 3. Your connector fetches data from the external source
 4. Documents are emitted through the SDK, which sends them to connector-manager
-5. connector-manager queues events for the indexer
-6. Your connector reports completion or failure
+5. Long-running syncs can save per-run checkpoints so interrupted runs resume safely
+6. connector-manager queues events for the indexer
+7. Your connector reports completion or failure; on success, the run checkpoint is promoted to the source's persisted state
 
 ### HTTP Endpoints
 
@@ -106,7 +107,7 @@ The SDK automatically exposes these endpoints:
 | `/health` | GET | Health check for container orchestration |
 | `/manifest` | GET | Returns connector metadata and capabilities |
 | `/sync` | POST | Triggers a sync operation |
-| `/sync/{sync_run_id}` | GET | Reports whether a given sync run is still active in this process. connector-manager polls this to detect connector restarts and auto-resume interrupted syncs from the last checkpoint. |
+| `/sync/{sync_run_id}` | GET | Reports whether a given sync run is still active in this process. connector-manager polls this to detect connector restarts and auto-resume interrupted syncs from the last per-run checkpoint. |
 | `/cancel` | POST | Cancels a running sync |
 | `/action` | POST | Executes connector-specific actions |
 | `/resource` | POST | Reads resources from an MCP server exposed by the connector |

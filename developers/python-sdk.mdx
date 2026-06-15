@@ -151,10 +151,13 @@ The `SyncContext` object is passed to your `sync` method and provides utilities 
 |----------|------|-------------|
 | `sync_run_id` | `str` | Unique identifier for this sync run |
 | `source_id` | `str` | Source identifier |
-| `state` | `dict \| None` | State from previous sync |
+| `source_type` | `str \| None` | Source type dispatched by connector-manager |
+| `state` | `dict` | Source state or the latest per-run checkpoint when resuming |
+| `sync_mode` | `SyncMode` | Dispatched mode: `full`, `incremental`, or `realtime` |
+| `is_resume` | `bool` | Whether this run was resumed after an interruption |
 | `content_storage` | `ContentStorage` | Storage for document content |
-| `documents_emitted` | `int` | Count of emitted documents |
-| `documents_scanned` | `int` | Count of scanned items |
+| `documents_emitted` | `int` | Count of emitted documents, seeded from the running sync on resume |
+| `documents_scanned` | `int` | Count of scanned items, seeded from the running sync on resume |
 
 **Methods:**
 
@@ -168,16 +171,29 @@ await ctx.emit_updated(document: Document)
 # Mark a document as deleted
 await ctx.emit_deleted(external_id: str)
 
+# Emit source group membership for permission filtering
+await ctx.emit_group_membership(
+    group_email: str,
+    member_emails: list[str],
+    group_name: str | None = None,
+)
+
 # Report a non-fatal error for a document
 await ctx.emit_error(external_id: str, error: str)
 
 # Increment scanned counter (also sends heartbeat)
 await ctx.increment_scanned()
 
-# Save state checkpoint for resumability
+# Check source-level user allow/deny settings before emitting user-owned docs
+ctx.should_index_user(user_email: str) -> bool
+
+# Save a per-run checkpoint for resumability
+await ctx.save_checkpoint(checkpoint: dict)
+
+# Deprecated alias for save_checkpoint
 await ctx.save_state(state: dict)
 
-# Mark sync as completed
+# Mark sync as completed, optionally saving the final source state first
 await ctx.complete(new_state: dict | None = None)
 
 # Mark sync as failed

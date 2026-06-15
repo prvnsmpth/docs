@@ -142,10 +142,13 @@ The `SyncContext` object is passed to your `sync` method and provides utilities 
 |----------|------|-------------|
 | `syncRunId` | `string` | Unique identifier for this sync run |
 | `sourceId` | `string` | Source identifier |
-| `state` | `Record<string, unknown> \| null` | State from previous sync |
+| `sourceType` | `string \| null` | Source type dispatched by connector-manager |
+| `state` | `Record<string, unknown>` | Source state or the latest per-run checkpoint when resuming |
+| `syncMode` | `SyncMode` | Dispatched mode: `full`, `incremental`, or `realtime` |
+| `isResume` | `boolean` | Whether this run was resumed after an interruption |
 | `contentStorage` | `ContentStorage` | Storage for document content |
-| `documentsEmitted` | `number` | Count of emitted documents |
-| `documentsScanned` | `number` | Count of scanned items |
+| `documentsEmitted` | `number` | Count of emitted documents, seeded from the running sync on resume |
+| `documentsScanned` | `number` | Count of scanned items, seeded from the running sync on resume |
 
 **Methods:**
 
@@ -159,16 +162,32 @@ await ctx.emitUpdated(document: Document): Promise<void>
 // Mark a document as deleted
 await ctx.emitDeleted(externalId: string): Promise<void>
 
+// Emit source group membership for permission filtering
+await ctx.emitGroupMembership(
+  groupEmail: string,
+  memberEmails: string[],
+  groupName?: string,
+): Promise<void>
+
 // Report a non-fatal error for a document
 await ctx.emitError(externalId: string, error: string): Promise<void>
 
 // Increment scanned counter (also sends heartbeat)
 await ctx.incrementScanned(): Promise<void>
 
-// Save state checkpoint for resumability
+// Increment the server-side updated counter
+await ctx.incrementUpdated(count: number): Promise<void>
+
+// Check source-level user allow/deny settings before emitting user-owned docs
+ctx.shouldIndexUser(userEmail: string): boolean
+
+// Save a per-run checkpoint for resumability
+await ctx.saveCheckpoint(checkpoint: Record<string, unknown>): Promise<void>
+
+// Alias for saveCheckpoint
 await ctx.saveState(state: Record<string, unknown>): Promise<void>
 
-// Mark sync as completed
+// Mark sync as completed, optionally saving the final source state first
 await ctx.complete(newState?: Record<string, unknown>): Promise<void>
 
 // Mark sync as failed

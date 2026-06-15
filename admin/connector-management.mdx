@@ -22,6 +22,7 @@ The connector-manager service is the central orchestrator for all connector oper
 | **Concurrency Control** | Limits concurrent syncs (default: 10 global, 3 per type) |
 | **Stale Sync Detection** | Marks hung syncs as failed after `STALE_SYNC_TIMEOUT_MINUTES` of inactivity |
 | **Interrupted Sync Recovery** | Polls each connector's `/sync/{id}` endpoint on every scheduler tick; if a connector has lost the run (typically due to a restart), re-triggers it so it resumes from the last persisted checkpoint (up to 3 attempts before failing the run) |
+| **Per-source Scheduling** | Stores a sync interval on each source so admins can tune high-volume and low-volume integrations separately |
 | **SDK Endpoints** | API for custom connectors built with Python/TypeScript SDK |
 
 ### Configuration
@@ -34,6 +35,8 @@ Key connector-manager settings (via environment variables):
 | `MAX_CONCURRENT_SYNCS_PER_TYPE` | `3` | Maximum concurrent syncs per connector type |
 | `SCHEDULER_POLL_INTERVAL_SECONDS` | `60` | How often the scheduler checks for due syncs |
 | `STALE_SYNC_TIMEOUT_MINUTES` | `60` | Timeout to mark a sync as stale/failed |
+| `EXTRACTION_CONCURRENCY` | `2` | Maximum concurrent document extraction requests handled by connector-manager |
+| `EXTRACTION_RETRY_AFTER_SECONDS` | `30` | Retry delay advertised when extraction capacity is saturated |
 
 See [Configuration Reference](/deployment/configuration) for all options.
 
@@ -73,6 +76,7 @@ For each source, you can see:
 
 Each connector can be enabled or disabled independently. A disabled connector:
 - Stops syncing new content
+- Cancels any running sync for that source on the next scheduler tick
 - Retains previously indexed documents
 - Can be re-enabled at any time
 
@@ -83,6 +87,8 @@ To toggle a connector's status, click **Settings** for that source and change th
 ### Automatic Sync
 
 Connectors automatically sync on a schedule. After the initial full sync, incremental syncs run periodically to capture new and updated content.
+
+Admins can adjust a source's **Sync Interval** from the source settings page. Presets range from every 30 minutes to weekly, and custom intervals can be set between 1 minute and 365 days. The scheduler uses the source's latest successful sync plus this interval to decide when the next scheduled sync is due.
 
 ### Manual Sync
 
