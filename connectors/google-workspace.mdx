@@ -1,9 +1,9 @@
 ---
 title: "Google Workspace"
-description: "Connect Google Drive, Docs, Sheets, Slides, and Gmail to Omni"
+description: "Connect Google Drive, Docs, Sheets, Slides, Gmail, and Google Chat to Omni"
 ---
 
-The Google Workspace connector enables Omni to index and search content from your organization's Google Workspace environment, including Drive, Docs, Sheets, Slides, and optionally Gmail.
+The Google Workspace connector enables Omni to index and search content from your organization's Google Workspace environment, including Drive, Docs, Sheets, Slides, optionally Gmail, and optionally Google Chat.
 
 ## Overview
 
@@ -16,6 +16,7 @@ The Google Workspace connector enables Omni to index and search content from you
 | Google Sheets | Sheet names, cell content, and formulas |
 | Google Slides | Slide text and speaker notes |
 | Gmail (optional) | Email subjects, bodies, and supported attachments |
+| Google Chat (optional) | Spaces, messages, threads, membership metadata, and linked Drive attachments |
 
 ### How It Works
 
@@ -56,6 +57,7 @@ gcloud services enable gmail.googleapis.com
 gcloud services enable docs.googleapis.com
 gcloud services enable sheets.googleapis.com
 gcloud services enable slides.googleapis.com
+gcloud services enable chat.googleapis.com
 ```
 
 Or enable via Console: **APIs & Services** → **Library** → Search and enable each API.
@@ -103,25 +105,29 @@ https://www.googleapis.com/auth/drive.readonly,
 https://www.googleapis.com/auth/gmail.readonly,
 https://www.googleapis.com/auth/documents.readonly,
 https://www.googleapis.com/auth/spreadsheets.readonly,
-https://www.googleapis.com/auth/presentations.readonly
+https://www.googleapis.com/auth/presentations.readonly,
+https://www.googleapis.com/auth/chat.spaces.readonly,
+https://www.googleapis.com/auth/chat.memberships.readonly,
+https://www.googleapis.com/auth/chat.admin.memberships.readonly,
+https://www.googleapis.com/auth/chat.messages.readonly
 ```
 
 7. Click **Authorize**
 
 <Warning>
-If Gmail access is not needed, exclude `https://www.googleapis.com/auth/gmail.readonly` from the scopes.
+If Gmail or Google Chat access is not needed, exclude the corresponding Gmail or Chat scopes. Google Chat sync requires the Chat API to be enabled and domain-wide delegation for the Chat scopes above.
 </Warning>
 
 ### Step 7: Configure Omni
 
 1. Navigate to **Settings** → **Integrations** in Omni
 2. Find **Google Workspace** and click **Connect**
-3. Choose whether to create **Google Drive**, **Gmail**, or both sources
+3. Choose whether to create **Google Drive**, **Gmail**, **Google Chat**, or any combination of those sources
 4. Paste the contents of the service account key file from Step 5
 5. Enter your Google Workspace domain
 6. Enter the admin email address
 7. Click **Connect**
-8. Use **Settings** on the Drive or Gmail source to adjust source settings, then click **Sync** to start the initial sync
+8. Use **Settings** on each created source to adjust source settings, then click **Sync** to start the initial sync
 
 
 <Check>
@@ -135,6 +141,10 @@ Your Google Workspace connector is now configured. Initial indexing may take a w
 ### Gmail Attachments
 
 When Gmail is enabled, Omni indexes supported message attachments in addition to message bodies. Supported attachment formats include PDFs, DOCX, XLSX, PPTX, XLS, text, HTML, CSV, and Markdown. Unsupported binary formats are skipped.
+
+### Google Chat
+
+When Google Chat is enabled, Omni indexes accessible spaces and messages as a separate **Google Chat** source. Chat messages retain space/thread context and permission metadata from Chat memberships. Linked Drive attachments are indexed through the same Drive access path when available.
 
 ### User OAuth for Tools
 

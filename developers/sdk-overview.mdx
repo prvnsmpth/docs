@@ -36,12 +36,12 @@ Both SDKs provide the same core capabilities:
   <Card title="TypeScript SDK" icon="js" href="/developers/typescript-sdk">
     Build connectors in TypeScript with Express
   </Card>
-  <Card title="Rust SDK" icon="rust">
-    Build connectors in Rust with Axum (`omni-connector-sdk` crate at `sdk/rust/`)
+  <Card title="Rust SDK" icon="rust" href="/developers/rust-sdk">
+    Build connectors in Rust with Axum
   </Card>
 </CardGroup>
 
-All three SDKs are functionally equivalent. Choose the language your team is most comfortable with. The Rust SDK doesn't yet have a dedicated doc page — the built-in `google`, `slack`, `atlassian`, `imap`, `nextcloud`, `fireflies`, `filesystem`, and `web` connectors are all built against it and serve as the canonical reference.
+All three SDKs are functionally equivalent. Choose the language your team is most comfortable with. The built-in `google`, `slack`, `atlassian`, `imap`, `nextcloud`, `fireflies`, `filesystem`, `web`, and `darwinbox` connectors are built with the Rust SDK and serve as reference implementations.
 
 <Note>
 **The SDKs are not published to PyPI or npm.** All connector development happens **inside the Omni monorepo**, with the SDK consumed as a local path dependency (`{ path = "../../sdk/python" }` for Python, `"file:../../sdk/typescript"` for TypeScript). To build a connector, clone [omni](https://github.com/getomnico/omni) and add a new directory under `connectors/`. This keeps connectors and the SDK versioned together, so you never have to chase a mismatched release.
@@ -96,7 +96,7 @@ Custom connectors integrate with Omni exclusively through HTTP communication wit
 4. Documents are emitted through the SDK, which sends them to connector-manager
 5. Long-running syncs can save per-run checkpoints so interrupted runs resume safely
 6. connector-manager queues events for the indexer
-7. Your connector reports completion or failure; on success, the run checkpoint is promoted to the source's persisted state
+7. Your connector reports completion or failure; on success, the run checkpoint is promoted to the source's persisted checkpoint
 
 ### HTTP Endpoints
 
@@ -141,7 +141,7 @@ class MyConnector(Connector):
         self,
         source_config: dict,
         credentials: dict,
-        state: dict | None,
+        checkpoint: dict | None,
         ctx: SyncContext
     ) -> None:
         # Fetch items from your data source
@@ -258,5 +258,8 @@ You don't need to set per-connector URLs in connector-manager's environment. **C
   </Card>
   <Card title="TypeScript SDK" icon="js" href="/developers/typescript-sdk">
     Detailed TypeScript SDK documentation
+  </Card>
+  <Card title="Rust SDK" icon="rust" href="/developers/rust-sdk">
+    Detailed Rust SDK documentation
   </Card>
 </CardGroup>

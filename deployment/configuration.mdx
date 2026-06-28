@@ -39,7 +39,7 @@ REDIS_URL=redis://:password@redis:6379
 |----------|----------|---------|-------------|
 | `APP_URL` | Yes | `http://localhost:3000` | Public-facing application URL (include protocol) |
 | `OMNI_DOMAIN` | No | `localhost` | Domain name for the application |
-| `OMNI_VERSION` | No | `latest` | Docker image version tag for all Omni services (e.g., `0.1.4`) |
+| `OMNI_VERSION` | No | `latest` | Docker image version tag for all Omni services (e.g., `v0.1.9`) |
 | `SESSION_SECRET` | Yes | - | Secret key for session encryption (32+ characters) |
 | `SESSION_COOKIE_NAME` | No | `auth-session` | Name of the session cookie |
 | `SESSION_DURATION_DAYS` | No | `7` | Session expiry in days |
@@ -87,6 +87,8 @@ Never use the same `SESSION_SECRET` across different environments. Generate uniq
 | `FILESYSTEM_CONNECTOR_PORT` | No | `4013` | Filesystem connector port |
 | `NEXTCLOUD_CONNECTOR_PORT` | No | `4014` | Nextcloud connector port |
 | `PAPERLESS_CONNECTOR_PORT` | No | `4015` | Paperless-ngx connector port |
+| `GOOGLE_ADS_CONNECTOR_PORT` | No | `4016` | Google Ads connector port |
+| `DARWINBOX_CONNECTOR_PORT` | No | `4017` | Darwinbox connector port |
 
 ### Optional Services
 
@@ -135,7 +137,7 @@ These URLs are used for internal communication between services. In Docker Compo
 
 ## LLM Provider Configuration
 
-LLM providers and models are configured through the **Admin Panel** (Settings > LLM Providers). API keys and other secrets are **encrypted at rest** in the database using `ENCRYPTION_KEY` and `ENCRYPTION_SALT` — they are never read from environment variables. Multiple providers can be active simultaneously, and users can select which model to use on a per-chat basis.
+LLM providers and models are configured through the **Admin Panel** (Settings > LLM Providers). API keys and other secrets are **encrypted at rest** in the database using `ENCRYPTION_KEY` and `ENCRYPTION_SALT` — they are never read from environment variables. Multiple providers can be active simultaneously, and users can select which model to use on a per-chat basis. Omni validates provider settings with a lightweight test call before saving them.
 
 ### Supported Providers
 
@@ -221,6 +223,17 @@ Omni ships a `docker-compose.local-inference.yml` overlay that starts a local `l
 <Note>
 The local LLM and embedding containers can be enabled independently — for example, cloud LLM with a local embedding model, or vice versa.
 </Note>
+
+## Web Search and Fetch Providers
+
+Public web providers are configured through **Settings** → **Web Providers** and stored encrypted in the database. They are optional and only affect agent tools; the [Web Connector](/connectors/web) is configured separately as a connector source.
+
+| Provider kind | Supported providers | Agent tool |
+|---------------|---------------------|------------|
+| **Search** | Exa, Serper, Brave Search | `web_search` |
+| **Fetch** | Exa, Firecrawl | `fetch_web_page` |
+
+Admins can connect multiple providers, set the current provider for each kind, override a provider base URL when needed, and maintain a URL blocklist. The fetch tool rejects localhost, private/internal IP addresses, and blocklisted domains or URL prefixes.
 
 ## Feature Flags
 

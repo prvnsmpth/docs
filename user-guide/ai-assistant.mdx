@@ -44,9 +44,13 @@ When you ask a question, the assistant may invoke one or more tools to gather in
 | **run_bash** | Execute a bash command inside the `omni-sandbox` container |
 | **run_python** | Execute a Python snippet inside the `omni-sandbox` container |
 | **send_email** | Draft and send email (via the configured email provider) |
+| **web_search** | Search the public web using the admin-configured current search provider |
+| **fetch_web_page** | Fetch readable content from a public HTTP(S) URL using the admin-configured current fetch provider |
 | **Connector actions** | Source-specific actions exposed by connectors, such as exporting a Notion data source, reading from an MCP-backed connector, or invoking provider APIs with user authorization |
 
 Any tool call that touches the outside world (running code, sending email, or a write-capable connector action) is gated by an **approval prompt** in the chat UI. You can approve or reject each request before it runs.
+
+Web tools are available only after an admin configures providers in **Settings** → **Web Providers**. Web fetches are limited to public HTTP(S) URLs and respect the admin URL blocklist.
 
 Some connector actions require your own OAuth authorization for the connected app. When that happens, Omni pauses the assistant loop and shows a **Connection required** card in chat. Click **Connect** to authorize the provider, then the assistant can continue with the action. If the admin has not configured the provider's OAuth app yet, the card explains that setup is required first.
 

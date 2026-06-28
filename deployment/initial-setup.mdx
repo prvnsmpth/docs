@@ -22,7 +22,8 @@ LLM providers are configured through the admin panel at **Settings > LLM Provide
 1. Go to **Settings > LLM Providers**
 2. Click **Connect** against the provider you wish to, well, connect
 3. Enter the API key/credentials
-4. Click **Connect** to save, the provider's predefined models become available automatically
+4. Omni validates the provider by making a lightweight test call before saving
+5. Click **Connect** to save; the provider's predefined or discovered models become available automatically
 
 <Tip>
 You can add multiple providers simultaneously. For example, use Anthropic for complex reasoning and a local `llama.cpp` model (via the OpenAI-compatible provider) for sensitive queries.
@@ -72,7 +73,22 @@ Embeddings power Omni's semantic search. Like LLM providers, embedding providers
 Changing the embedding provider after documents have been indexed will require a full re-index, since different providers produce incompatible vector representations.
 </Warning>
 
-## Step 4: Enable and Configure Connectors
+## Step 4: Configure Web Providers (Optional)
+
+If you want the AI assistant and background agents to search or fetch public web pages, configure web providers from **Settings > Web Providers**.
+
+| Provider kind | Supported providers | Used by |
+|---------------|---------------------|---------|
+| **Search** | Exa, Serper, Brave Search | `web_search` agent tool |
+| **Fetch** | Exa, Firecrawl | `fetch_web_page` agent tool |
+
+You can connect multiple providers and mark one search provider and one fetch provider as current. The same page includes a URL blocklist for domains or URL prefixes that agents should never fetch.
+
+<Note>
+These web providers are separate from the [Web Connector](/connectors/web). The connector indexes a configured website into Omni's internal search index; web providers let agents query or fetch public web content live during a chat or agent run.
+</Note>
+
+## Step 5: Enable and Configure Connectors
 
 Connectors sync data from your external tools into Omni.
 
@@ -85,7 +101,7 @@ Set the `ENABLED_CONNECTORS` environment variable to a comma-separated list of t
 ENABLED_CONNECTORS=google,slack,atlassian
 ```
 
-Available connector names: `google`, `slack`, `atlassian`, `github`, `hubspot`, `notion`, `filesystem`, `fireflies`, `web`, `microsoft`, `imap`, `clickup`, `linear`, `nextcloud`, `paperless`
+Available connector names: `google`, `google_ads`, `slack`, `atlassian`, `github`, `hubspot`, `notion`, `filesystem`, `fireflies`, `web`, `microsoft`, `imap`, `clickup`, `linear`, `nextcloud`, `paperless`, `darwinbox`
 
 Restart services after changing this variable (`omni-compose up -d`).
 
@@ -116,7 +132,7 @@ Once enabled, connectors are configured in the admin panel:
   </Card>
 </CardGroup>
 
-## Step 5: Verify Your Setup
+## Step 6: Verify Your Setup
 
 Once you've configured at least one LLM provider, an embedding provider, and a connector, verify everything is working.
 

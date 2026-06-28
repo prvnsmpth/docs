@@ -32,11 +32,13 @@
         "pages": [
           "connectors/overview",
           "connectors/google-workspace",
+          "connectors/google-ads",
           "connectors/microsoft365",
           "connectors/atlassian",
           "connectors/slack",
           "connectors/github",
           "connectors/hubspot",
+          "connectors/darwinbox",
           "connectors/notion",
           "connectors/fireflies",
           "connectors/linear",
@@ -53,7 +55,8 @@
         "pages": [
           "developers/sdk-overview",
           "developers/python-sdk",
-          "developers/typescript-sdk"
+          "developers/typescript-sdk",
+          "developers/rust-sdk"
         ]
       },
       {
@@ -72,6 +75,7 @@
           "admin/connector-management",
           "admin/sso",
           "admin/email-provider",
+          "admin/web-providers",
           "admin/memory",
           "admin/background-agents",
           "admin/backup-restore",

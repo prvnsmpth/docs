@@ -78,7 +78,7 @@ class MyConnector(Connector):
         self,
         source_config: dict,
         credentials: dict,
-        state: dict | None,
+        checkpoint: dict | None,
         ctx: SyncContext
     ) -> None:
         # Your sync logic here
@@ -108,7 +108,7 @@ The `Connector` abstract base class defines the interface for all connectors.
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `sync_modes` | `list[str]` | `["full"]` | Supported modes: `"full"`, `"incremental"` |
-| `actions` | `list[ActionDefinition]` | `[]` | Custom actions the connector supports |
+| `actions` | `list[ActionDefinition]` | `[]` | Custom actions the connector supports. Set `hidden=True` on an action definition to keep internal/setup actions out of chat tools. |
 
 **Required Methods:**
 
@@ -117,7 +117,7 @@ async def sync(
     self,
     source_config: dict,      # Configuration from Omni UI
     credentials: dict,        # Stored credentials (API keys, tokens)
-    state: dict | None,       # Persisted state from previous sync
+    checkpoint: dict | None,  # Latest successful or per-run checkpoint
     ctx: SyncContext          # Sync context utilities
 ) -> None:
     """Execute a sync operation."""
@@ -152,7 +152,8 @@ The `SyncContext` object is passed to your `sync` method and provides utilities 
 | `sync_run_id` | `str` | Unique identifier for this sync run |
 | `source_id` | `str` | Source identifier |
 | `source_type` | `str \| None` | Source type dispatched by connector-manager |
-| `state` | `dict` | Source state or the latest per-run checkpoint when resuming |
+| `checkpoint` | `dict` | Latest successful checkpoint, or the latest per-run checkpoint when resuming |
+| `connector_state` | `dict` | Durable source-level metadata that is not used as the sync cursor |
 | `sync_mode` | `SyncMode` | Dispatched mode: `full`, `incremental`, or `realtime` |
 | `is_resume` | `bool` | Whether this run was resumed after an interruption |
 | `content_storage` | `ContentStorage` | Storage for document content |
@@ -190,11 +191,14 @@ ctx.should_index_user(user_email: str) -> bool
 # Save a per-run checkpoint for resumability
 await ctx.save_checkpoint(checkpoint: dict)
 
-# Deprecated alias for save_checkpoint
-await ctx.save_state(state: dict)
+# Persist source-level metadata that is not the resume cursor
+await ctx.save_connector_state(connector_state: dict)
 
-# Mark sync as completed, optionally saving the final source state first
-await ctx.complete(new_state: dict | None = None)
+# Deprecated alias for save_checkpoint
+await ctx.save_state(checkpoint: dict)
+
+# Mark sync as completed, optionally saving the final checkpoint first
+await ctx.complete(checkpoint: dict | None = None)
 
 # Mark sync as failed
 await ctx.fail(error: str)
@@ -380,7 +384,7 @@ class RSSConnector(Connector):
         self,
         source_config: dict[str, Any],
         credentials: dict[str, Any],
-        state: dict[str, Any] | None,
+        checkpoint: dict[str, Any] | None,
         ctx: SyncContext,
     ) -> None:
         """Sync articles from an RSS feed."""
@@ -398,8 +402,8 @@ class RSSConnector(Connector):
 
         # Get last sync time for incremental sync
         last_sync_time = None
-        if state and "last_sync_time" in state:
-            last_sync_time = datetime.fromisoformat(state["last_sync_time"])
+        if checkpoint and "last_sync_time" in checkpoint:
+            last_sync_time = datetime.fromisoformat(checkpoint["last_sync_time"])
 
         for entry in feed.entries:
             if ctx.is_cancelled():
@@ -436,7 +440,7 @@ class RSSConnector(Connector):
 
             await ctx.emit(doc)
 
-        # Complete with updated state
+        # Complete with updated checkpoint
         await ctx.complete({"last_sync_time": datetime.utcnow().isoformat()})
 
     def _build_content(self, entry) -> str:
@@ -499,7 +503,7 @@ from omni_connector import (
 **Handling errors in sync:**
 
 ```python
-async def sync(self, source_config, credentials, state, ctx):
+async def sync(self, source_config, credentials, checkpoint, ctx):
     try:
         # Your sync logic
         await ctx.complete()
@@ -574,14 +578,14 @@ async def test_incremental_sync(harness):
     harness.set_credentials({"api_key": "test-key"})
     first_result = await harness.run_sync()
 
-    # Run incremental sync with state from first run
-    second_result = await harness.run_sync(state=first_result.state)
+    # Run incremental sync with checkpoint from first run
+    second_result = await harness.run_sync(checkpoint=first_result.checkpoint)
     assert second_result.status == "completed"
 ```
 
 ### Assertions
 
-The harness captures all emitted documents, errors, and state changes for easy assertion:
+The harness captures all emitted documents, errors, and checkpoint changes for easy assertion:
 
 ```python
 async def test_document_content(harness):
@@ -595,8 +599,8 @@ async def test_document_content(harness):
     # Check for errors
     assert len(result.errors) == 0
 
-    # Check final state
-    assert "last_sync_time" in result.state
+    # Check final checkpoint
+    assert "last_sync_time" in result.checkpoint
 ```
 
 ## API Reference
