@@ -172,7 +172,7 @@ if __name__ == "__main__":
 
 ## Wrapping an MCP Server
 
-All three SDKs can expose tools from a [Model Context Protocol](https://modelcontextprotocol.io) server to Omni's AI assistant. Override the `mcp_server` property on your connector to return either a `StdioMcpServer` (subprocess transport) or an `HttpMcpServer` (Streamable HTTP transport for remote MCP servers). The SDK opens a session per call, discovers the tools, and registers them with the connector-manager.
+All three SDKs can expose tools from a [Model Context Protocol](https://modelcontextprotocol.io) server to Omni. Override the `mcp_server` property on your connector to return either a `StdioMcpServer` (subprocess transport) or an `HttpMcpServer` (Streamable HTTP transport for remote MCP servers). The SDK opens a session per call, discovers the tools, and registers them with the connector-manager.
 
 **Stdio (local subprocess):**
 
@@ -206,6 +206,44 @@ class MyConnector(Connector):
 ```
 
 The `github` connector is a reference implementation that wraps the official GitHub MCP server over stdio. Return `None` (the default) to disable MCP support entirely for your connector.
+
+#### Connector-owned Skills
+
+Connectors can also ship skills — Markdown documents that guide the Omni agent through connector-specific workflows. Return a list of `ConnectorSkillDefinition` values from the `skills` property:
+
+```python
+from omni_connector import ConnectorSkillDefinition
+
+class MyConnector(Connector):
+    @property
+    def skills(self) -> list[ConnectorSkillDefinition]:
+        return [
+            ConnectorSkillDefinition(
+                id="my-tool-guide",
+                title="My Tool Guide",
+                description="Best practices for using My Tool",
+                source_types=["my_source_type"],
+                content=Path(__file__).parent.joinpath("skills/my-tool.md").read_text(),
+            ),
+        ]
+```
+
+Skills are loaded into Omni when the connector is enabled. The Google connector is a reference: it ships Drive and Gmail skills that teach the agent how to navigate the Google Workspace API surface.
+
+#### OAuth Credential-Ready Lifecycle
+
+For MCP connectors that require per-user OAuth, override `oauth_credential_ready` to run provider-specific post-OAuth setup — such as authenticated MCP catalog discovery — once credentials are stored:
+
+```python
+class MyConnector(Connector):
+    async def oauth_credential_ready(
+        self, request: OAuthCredentialReadyRequest
+    ) -> None:
+        # Discover the MCP tool catalog now that credentials are available
+        pass
+```
+
+This hook is called by connector-manager after a user completes the OAuth flow, with the resolved credentials passed in the request.
 
 ## Example Connectors
 

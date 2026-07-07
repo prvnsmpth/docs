@@ -109,6 +109,8 @@ The `Connector` abstract base class defines the interface for all connectors.
 |----------|------|---------|-------------|
 | `sync_modes` | `list[str]` | `["full"]` | Supported modes: `"full"`, `"incremental"` |
 | `actions` | `list[ActionDefinition]` | `[]` | Custom actions the connector supports. Set `hidden=True` on an action definition to keep internal/setup actions out of chat tools. |
+| `skills` | `list[ConnectorSkillDefinition]` | `[]` | Connector-owned skills that guide the Omni agent through connector-specific workflows |
+| `mcp_server` | `StdioMcpServer \| HttpMcpServer \| None` | `None` | MCP server that exposes tools to Omni |
 
 **Required Methods:**
 
@@ -138,6 +140,16 @@ async def execute_action(
     credentials: dict
 ) -> dict:
     """Execute a custom action."""
+    pass
+
+async def oauth_credential_ready(
+    self,
+    request: OAuthCredentialReadyRequest
+) -> None:
+    """Called after OAuth credentials are stored for a connector.
+
+    Use this to run post-OAuth setup such as authenticated MCP
+    catalog discovery."""
     pass
 ```
 
@@ -327,7 +339,93 @@ class MyConnector(Connector):
         raise ValueError(f"Unknown action: {action}")
 ```
 
-## RSS Connector Example
+## Connector Skills
+
+Connectors can ship skills — Markdown documents that guide the Omni agent through connector-specific workflows. Skills are loaded into Omni when the connector is enabled.
+
+```python
+from omni_connector import ConnectorSkillDefinition
+from pathlib import Path
+
+class MyConnector(Connector):
+    @property
+    def skills(self) -> list[ConnectorSkillDefinition]:
+        return [
+            ConnectorSkillDefinition(
+                id="my-tool-guide",
+                title="My Tool Guide",
+                description="Best practices for using My Tool",
+                source_types=["my_source_type"],
+                content=Path(__file__).parent.joinpath(
+                    "skills/my-tool.md"
+                ).read_text(),
+            ),
+        ]
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `id` | `str` | Yes | Unique skill identifier |
+| `title` | `str` | Yes | Human-readable skill name |
+| `description` | `str` | No | Short summary shown in the skill list |
+| `source_types` | `list[str]` | No | Source types the skill applies to |
+| `content` | `str` | No | Markdown content loaded into the assistant |
+| `mcp_prompt` | `str` | No | Name of an MCP prompt to use as the skill content instead of inline Markdown |
+
+## MCP OAuth and Catalog Cache
+
+### Dynamic Client Registration (DCR)
+
+For connectors whose MCP servers require per-user OAuth, `OAuthManifestConfig` supports automatic client registration so admins don't need to create OAuth apps manually:
+
+```python
+def oauth_config(self) -> OAuthManifestConfig | None:
+    return OAuthManifestConfig(
+        auth_endpoint="https://api.example.com/oauth/authorize",
+        token_endpoint="https://api.example.com/oauth/token",
+        registration_endpoint="https://api.example.com/oauth/register",
+        token_endpoint_auth_method="none",  # Public DCR client
+        resource="https://mcp.example.com",  # RFC 8707 resource indicator
+        scope_sets={
+            "read": OAuthScopeSet(
+                read=["tasks:read"],
+                write=["tasks:write"],
+            ),
+        },
+    )
+```
+
+| Field | Description |
+|-------|-------------|
+| `registration_endpoint` | OAuth Dynamic Client Registration endpoint — Omni auto-creates a client instead of requiring admin setup |
+| `token_endpoint_auth_method` | `"client_secret_post"`, `"client_secret_basic"`, or `"none"` (public DCR clients) |
+| `resource` | RFC 8707 resource indicator, sent on auth/token requests (e.g., a remote MCP server URL) |
+
+### Credential-Ready Lifecycle
+
+After a user completes OAuth, connector-manager calls `oauth_credential_ready` so the connector can run post-OAuth setup such as authenticated MCP catalog discovery:
+
+```python
+from omni_connector import OAuthCredentialReadyRequest
+
+class MyConnector(Connector):
+    async def oauth_credential_ready(
+        self, request: OAuthCredentialReadyRequest
+    ) -> None:
+        # Discover MCP tools now that credentials are available
+        self._load_mcp_catalog_cache(self.mcp_adapter)
+```
+
+### Catalog Cache
+
+The SDK caches MCP tool catalogs to disk (default: `/var/lib/omni/mcp-catalogs`) to avoid costly discovery on every restart. Override `_mcp_catalog_cache_ttl_seconds` to control the cache lifetime:
+
+```python
+def _mcp_catalog_cache_ttl_seconds(self) -> int:
+    return 3600  # 1 hour
+```
+
+Set a shorter TTL for MCP servers whose tool sets change frequently, or return a large value for stable tool catalogs.
 
 Here's a complete example of an RSS feed connector:
 
@@ -623,6 +721,11 @@ The SDK exports the following:
 - `ConnectorManifest`, `SyncMode`
 - `SyncRequest`, `SyncResponse`
 - `CancelRequest`, `CancelResponse`
+- `ConnectorSkillDefinition`
+- `OAuthManifestConfig`, `OAuthScopeSet`
+- `OAuthCredentialReadyRequest`
+- `McpResourceDefinition`, `McpPromptDefinition`
+- `StdioMcpServer`, `HttpMcpServer`
 
 **Exceptions:**
 - `ConnectorError`, `SdkClientError`, `SyncCancelledError`, `ConfigurationError`

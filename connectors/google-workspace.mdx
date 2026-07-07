@@ -148,7 +148,21 @@ When Google Chat is enabled, Omni indexes accessible spaces and messages as a se
 
 ### User OAuth for Tools
 
-The service account handles org-wide indexing. Some AI assistant tools require a user's own Google authorization instead of the service account. Configure the Google client from **Settings** → **Integrations** → **OAuth Apps**, then use the shared redirect URI shown there when creating the OAuth client in Google Cloud. When a tool needs user authorization, the chat UI prompts the user to connect their Google account.
+The service account handles org-wide indexing. Some Omni agent tools require a user's own Google authorization instead of the service account. Configure the Google client from **Settings** → **Integrations** → **OAuth Apps**, then use the shared redirect URI shown there when creating the OAuth client in Google Cloud. When a tool needs user authorization, the chat UI prompts the user to connect their Google account.
+
+### AI Tools and Skills
+
+The Google connector exposes the entire Google Workspace API surface as MCP tools for Omni through two actions:
+
+- **`google_workspace_schema`** — fetches API method schemas so the assistant can discover available operations and their parameters
+- **`google_workspace_call`** — executes API calls against Drive, Docs, Sheets, Slides, and Gmail
+
+The connector also ships domain-aware skills that guide the assistant through common Workspace tasks:
+
+- **Google Drive skill** — search and read files, manage permissions, create and update Docs/Sheets/Slides via the API
+- **Gmail skill** — search, read, and manage messages and threads with Gmail query syntax
+
+These skills are automatically loaded into Omni when the connector is enabled. They ensure the agent follows best practices — searching before reading, using stable IDs over fragile names, and choosing the right API surface for each task.
 
 ### Viewing Sync Status
 
@@ -221,7 +235,7 @@ It's recommended to rotate service account keys every 90 days.
   <Card title="Search Your Data" icon="magnifying-glass" href="/user-guide/search">
     Learn how to search across Google Workspace content
   </Card>
-  <Card title="AI Assistant" icon="robot" href="/user-guide/ai-assistant">
+  <Card title="Omni Agent" icon="robot" href="/user-guide/ai-assistant">
     Ask questions about your documents and emails
   </Card>
   <Card title="Add More Connectors" icon="plug" href="/connectors/overview">

@@ -287,10 +287,15 @@ After registration, users can filter with queries like `roadmap project:alpha` i
 
 Rust connectors can also expose:
 
-- `oauth_config()` for Omni's generic OAuth flow
+- `oauth_config()` for Omni's generic OAuth flow, including optional Dynamic Client Registration via `registration_endpoint` and RFC 8707 resource indicators
 - `mcp_server()` for stdio or Streamable HTTP MCP servers
 - `prepare_mcp_env()` / `prepare_mcp_headers()` to inject credentials into MCP calls
+- `oauth_credential_ready()` to run post-OAuth setup (e.g., authenticated MCP catalog discovery) after credentials are stored
+- `mcp_catalog_cache_ttl_seconds()` to control MCP tool catalog cache lifetime (default: 3600s)
+- `skills()` for connector-owned skills that guide the Omni agent through connector-specific workflows
 - `serve_with_extra_routes()` for provider-specific callback/enrichment routes when the standard SDK routes are not enough
+
+The SDK caches MCP tool catalogs to disk (`/var/lib/omni/mcp-catalogs` by default) to avoid costly discovery on every restart.
 
 Use the GitHub, Google, Atlassian, and Darwinbox connectors as references for advanced actions, OAuth manifests, and MCP integration patterns.
 

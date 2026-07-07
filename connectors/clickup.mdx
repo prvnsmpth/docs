@@ -63,6 +63,10 @@ Your ClickUp connector is now configured. Initial indexing may take a while depe
 
 Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
+### Space Filters
+
+By default, the connector indexes tasks and documents across all workspaces your API token can access. Use **space filters** in the source settings to limit indexing to specific ClickUp spaces. Only tasks and documents in the selected spaces are synced, and search results are scoped accordingly.
+
 ### Sync Modes
 
 The ClickUp connector supports two sync modes:
@@ -72,7 +76,18 @@ The ClickUp connector supports two sync modes:
 | **Full** | Syncs all tasks and documents across workspaces (used for initial sync) |
 | **Incremental** | Syncs only items modified since last sync (used for updates) |
 
-After the initial full sync, the connector automatically performs incremental syncs to capture new and updated tasks and documents.
+After the initial full sync, the connector automatically performs incremental syncs to capture new and updated tasks and documents. Sync checkpoints are persisted safely, so interrupted runs resume from where they left off.
+
+### MCP OAuth (Remote Tools)
+
+The ClickUp connector can also serve as an MCP bridge, exposing ClickUp as a set of Omni agent tools for reading and writing tasks and documents. This requires per-user OAuth authorization:
+
+1. Navigate to **Settings** → **Integrations** → **ClickUp**
+2. Under the **MCP OAuth** section, click **Connect**
+3. You'll be guided through a ClickUp OAuth flow with PKCE — no admin-created OAuth app is needed
+4. Once connected, Omni gains access to ClickUp actions scoped to your OAuth grant
+
+MCP tools are layered on top of the existing REST-based sync — the search index remains driven by the API token sync, while MCP actions use the per-user OAuth token for live read/write operations.
 
 ## Troubleshooting
 
@@ -120,7 +135,7 @@ After the initial full sync, the connector automatically performs incremental sy
   <Card title="Search Your Data" icon="magnifying-glass" href="/user-guide/search">
     Learn how to search across ClickUp tasks and documents
   </Card>
-  <Card title="AI Assistant" icon="robot" href="/user-guide/ai-assistant">
+  <Card title="Omni Agent" icon="robot" href="/user-guide/ai-assistant">
     Ask questions about your ClickUp tasks and projects
   </Card>
   <Card title="Add More Connectors" icon="plug" href="/connectors/overview">
