@@ -177,17 +177,37 @@ Unlike the other provider types, **OpenAI-compatible** can be registered multipl
 
 ### AWS Bedrock Environment Variables
 
-For Bedrock providers, the following environment variables are used as fallbacks when not configured in the admin panel:
+Bedrock requests are made by the `omni-ai` service, so set these variables on `omni-ai`.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `AWS_REGION` | No | - | AWS region for Bedrock (e.g., `us-east-1`). Used as fallback if not set in provider config |
-| `AWS_ACCESS_KEY_ID` | Conditional | - | AWS access key (if not using IAM role) |
-| `AWS_SECRET_ACCESS_KEY` | Conditional | - | AWS secret key (if not using IAM role) |
+| `AWS_REGION` | Conditional | - | AWS region for Bedrock (e.g., `us-east-1`). Required for Bedrock embeddings and used as the fallback LLM region when the provider config does not specify one |
+| `AWS_DEFAULT_REGION` | Recommended | - | Standard AWS SDK region fallback. Set it to the same value as `AWS_REGION` for compatibility with AWS tooling and libraries |
+| `AWS_ACCESS_KEY_ID` | Conditional | - | AWS access key. Only use when not using an IAM role |
+| `AWS_SECRET_ACCESS_KEY` | Conditional | - | AWS secret key. Only use when not using an IAM role |
+| `AWS_SESSION_TOKEN` | Conditional | - | Session token when using temporary credentials |
 
 <Note>
-When running on EC2 or ECS with an appropriate IAM role, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are not needed — the SDK uses instance credentials automatically.
+When running on EC2 or ECS with an appropriate IAM role, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` are not needed — the AWS SDK uses the EC2 instance profile or ECS task role automatically. You should still set `AWS_REGION` on `omni-ai`; EC2 metadata does not export it as an environment variable inside your host or containers.
 </Note>
+
+For EC2 deployments using Docker, make sure the `omni-ai` container can reach the EC2 instance metadata service so the AWS SDK can retrieve role credentials. If IMDSv2 is enabled and credentials are not resolving inside containers, set the instance metadata response hop limit to `2`.
+
+The role attached to `omni-ai` must allow the Bedrock models you configure. At minimum, include:
+
+```json
+{
+  "Effect": "Allow",
+  "Action": [
+    "bedrock:InvokeModel",
+    "bedrock:InvokeModelWithResponseStream",
+    "bedrock:ListFoundationModels"
+  ],
+  "Resource": "*"
+}
+```
+
+Also enable access to the chosen Bedrock models in the AWS console for the same region before testing the provider in Omni.
 
 ### Vertex AI Environment Variables
 

@@ -31,7 +31,34 @@ You can add multiple providers simultaneously. For example, use Anthropic for co
 
 ### AWS Bedrock Notes
 
-When running on AWS (ECS/EC2) with an appropriate IAM role, no access keys are needed — the SDK uses instance credentials automatically. Otherwise, set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` as environment variables.
+Bedrock calls are made by the `omni-ai` service. When running Omni on EC2 or ECS, attach an IAM role to the EC2 instance or ECS task that runs `omni-ai`; do not use long-lived access keys unless you cannot use an IAM role.
+
+Set the Bedrock region explicitly on `omni-ai`:
+
+```bash
+AWS_REGION=us-east-1
+AWS_DEFAULT_REGION=us-east-1
+```
+
+EC2 instance metadata provides IAM role credentials, but it does not automatically export `AWS_REGION` inside your host or containers. `AWS_REGION` is required for Bedrock embeddings and is used as the fallback LLM region when the provider's AWS Region field is left blank in **Settings > LLM Providers**.
+
+The `omni-ai` role needs permission to use the models you configure:
+
+```json
+{
+  "Effect": "Allow",
+  "Action": [
+    "bedrock:InvokeModel",
+    "bedrock:InvokeModelWithResponseStream",
+    "bedrock:ListFoundationModels"
+  ],
+  "Resource": "*"
+}
+```
+
+Before testing the provider in Omni, enable access to the selected Bedrock models in the AWS console for the same region. If you run Docker containers on EC2 with an instance profile, ensure containers can reach the EC2 metadata service; for IMDSv2 this may require setting the instance metadata response hop limit to `2`.
+
+If you are not using an IAM role, set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` on `omni-ai` instead. Add `AWS_SESSION_TOKEN` too when using temporary credentials.
 
 ### Vertex AI Notes
 
