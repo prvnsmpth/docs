@@ -22,6 +22,7 @@
         "pages": [
           "deployment/overview",
           "deployment/docker-compose",
+          "deployment/cli",
           "deployment/aws-terraform",
           "deployment/initial-setup",
           "deployment/configuration"

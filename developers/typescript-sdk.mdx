@@ -66,6 +66,10 @@ class MyConnector extends Connector {
     return '1.0.0';
   }
 
+  get sourceTypes(): string[] {
+    return ['my_source_type'];
+  }
+
   get syncModes(): string[] {
     return ['full', 'incremental'];
   }
@@ -99,6 +103,7 @@ The `Connector` abstract class defines the interface for all connectors.
 |----------|------|-------------|
 | `name` | `string` | Unique connector identifier (e.g., `"my-connector"`) |
 | `version` | `string` | Semantic version (e.g., `"1.0.0"`) |
+| `sourceTypes` | `string[]` | Source types the connector handles |
 
 **Optional Properties:**
 
@@ -113,7 +118,7 @@ The `Connector` abstract class defines the interface for all connectors.
 async sync(
   sourceConfig: Record<string, unknown>,  // Configuration from Omni UI
   credentials: Record<string, unknown>,   // Stored credentials
-  state: Record<string, unknown> | null,  // Persisted state
+  state: Record<string, unknown> | null,  // Latest per-run checkpoint
   ctx: SyncContext                        // Sync context utilities
 ): Promise<void>
 ```
@@ -143,7 +148,7 @@ The `SyncContext` object is passed to your `sync` method and provides utilities 
 | `syncRunId` | `string` | Unique identifier for this sync run |
 | `sourceId` | `string` | Source identifier |
 | `sourceType` | `string \| null` | Source type dispatched by connector-manager |
-| `state` | `Record<string, unknown>` | Source state or the latest per-run checkpoint when resuming |
+| `state` | `Record<string, unknown>` | Latest per-run checkpoint when resuming |
 | `syncMode` | `SyncMode` | Dispatched mode: `full`, `incremental`, or `realtime` |
 | `isResume` | `boolean` | Whether this run was resumed after an interruption |
 | `contentStorage` | `ContentStorage` | Storage for document content |
@@ -170,7 +175,7 @@ await ctx.emitGroupMembership(
 ): Promise<void>
 
 // Report a non-fatal error for a document
-await ctx.emitError(externalId: string, error: string): Promise<void>
+ctx.emitError(externalId: string, error: string): void
 
 // Increment scanned counter (also sends heartbeat)
 await ctx.incrementScanned(): Promise<void>
@@ -187,8 +192,8 @@ await ctx.saveCheckpoint(checkpoint: Record<string, unknown>): Promise<void>
 // Alias for saveCheckpoint
 await ctx.saveState(state: Record<string, unknown>): Promise<void>
 
-// Mark sync as completed, optionally saving the final source state first
-await ctx.complete(newState?: Record<string, unknown>): Promise<void>
+// Mark sync as completed, optionally saving the final checkpoint first
+await ctx.complete(checkpoint?: Record<string, unknown>): Promise<void>
 
 // Mark sync as failed
 await ctx.fail(error: string): Promise<void>
@@ -285,7 +290,7 @@ const document: Document = {
 Connectors can define custom actions that users can trigger from the Omni UI.
 
 ```typescript
-import { ActionDefinition, ActionParameter } from '@getomnico/connector';
+import { ActionDefinition } from '@getomnico/connector';
 
 class MyConnector extends Connector {
   get actions(): ActionDefinition[] {
@@ -293,14 +298,15 @@ class MyConnector extends Connector {
       {
         name: 'validate_connection',
         description: 'Test the API connection',
-        parameters: [
-          {
-            name: 'timeout',
-            type: 'integer',
-            required: false,
-            description: 'Connection timeout in seconds',
+        input_schema: {
+          type: 'object',
+          properties: {
+            timeout: {
+              type: 'integer',
+              description: 'Connection timeout in seconds',
+            },
           },
-        ],
+        },
       },
     ];
   }
@@ -357,6 +363,10 @@ class RSSConnector extends Connector {
     return '1.0.0';
   }
 
+  get sourceTypes(): string[] {
+    return ['rss'];
+  }
+
   get syncModes(): string[] {
     return ['full', 'incremental'];
   }
@@ -366,14 +376,16 @@ class RSSConnector extends Connector {
       {
         name: 'validate_feed',
         description: 'Validate that a feed URL is accessible',
-        parameters: [
-          {
-            name: 'url',
-            type: 'string',
-            required: true,
-            description: 'The RSS/Atom feed URL to validate',
+        input_schema: {
+          type: 'object',
+          properties: {
+            url: {
+              type: 'string',
+              description: 'The RSS/Atom feed URL to validate',
+            },
           },
-        ],
+          required: ['url'],
+        },
       },
     ];
   }
@@ -600,7 +612,7 @@ The SDK exports the following:
 **Data Models (with Zod schemas):**
 - `Document`, `DocumentMetadata`, `DocumentPermissions`
 - `ConnectorEvent`, `EventType`
-- `ActionDefinition`, `ActionParameter`
+- `ActionDefinition`
 - `ActionRequest`, `ActionResponse`
 - `ConnectorManifest`, `SyncMode`
 - `SyncRequest`, `SyncResponse`

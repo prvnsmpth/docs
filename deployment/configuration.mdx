@@ -161,7 +161,7 @@ When you add a provider, the following models are automatically available:
 
 **OpenAI:** GPT-5.2, GPT-5 Mini, GPT-4.1
 
-**Google Gemini:** Gemini 2.5 Pro, Gemini 2.5 Flash, Gemini 2.5 Flash Lite
+**Google Gemini:** Gemini 3.5 Flash, Gemini 3.5 Pro, Gemini 3.1 Flash Lite
 
 **AWS Bedrock:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, Amazon Nova Pro
 
@@ -386,7 +386,7 @@ S3_REGION=us-east-1
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `WEBHOOK_RENEWAL_CHECK_INTERVAL_SECONDS` | No | `3600` | How often to check and renew Google Drive webhooks |
-| `GOOGLE_MAX_AGE_DAYS` | No | `712` | Maximum age of documents to index |
+| `GOOGLE_MAX_AGE_DAYS` | No | `730` | Maximum age of documents to index |
 | `GOOGLE_DRIVE_MAX_DOWNLOAD_BYTES` | No | `52428800` | Maximum bytes downloaded for a single Drive file |
 | `GOOGLE_DRIVE_PARALLEL_USERS` | No | `3` | Number of Drive users processed concurrently during sync |
 | `GOOGLE_WEBHOOK_DEBOUNCE_SECONDS` | No | `14400` | Debounce window for repeated Google webhook notifications |

@@ -16,7 +16,7 @@ While Omni includes connectors for popular platforms (Google Workspace, Slack, A
 
 ## SDK Features
 
-Both SDKs provide the same core capabilities:
+The SDKs share these core capabilities, although language-specific APIs and advanced features differ:
 
 | Feature | Description |
 |---------|-------------|
@@ -41,7 +41,7 @@ Both SDKs provide the same core capabilities:
   </Card>
 </CardGroup>
 
-All three SDKs are functionally equivalent. Choose the language your team is most comfortable with. The built-in `google`, `slack`, `atlassian`, `imap`, `nextcloud`, `fireflies`, `filesystem`, `web`, and `darwinbox` connectors are built with the Rust SDK and serve as reference implementations.
+Choose the language that best fits your connector and consult its SDK reference for the supported APIs. The built-in connectors provide language-specific reference implementations across the Python, TypeScript, and Rust SDKs.
 
 <Note>
 **The SDKs are not published to PyPI or npm.** All connector development happens **inside the Omni monorepo**, with the SDK consumed as a local path dependency (`{ path = "../../sdk/python" }` for Python, `"file:../../sdk/typescript"` for TypeScript). To build a connector, clone [omni](https://github.com/getomnico/omni) and add a new directory under `connectors/`. This keeps connectors and the SDK versioned together, so you never have to chase a mismatched release.
@@ -134,6 +134,10 @@ class MyConnector(Connector):
         return "1.0.0"
 
     @property
+    def source_types(self) -> list[str]:
+        return ["my_source_type"]
+
+    @property
     def sync_modes(self) -> list[str]:
         return ["full"]
 
@@ -172,7 +176,7 @@ if __name__ == "__main__":
 
 ## Wrapping an MCP Server
 
-All three SDKs can expose tools from a [Model Context Protocol](https://modelcontextprotocol.io) server to Omni. Override the `mcp_server` property on your connector to return either a `StdioMcpServer` (subprocess transport) or an `HttpMcpServer` (Streamable HTTP transport for remote MCP servers). The SDK opens a session per call, discovers the tools, and registers them with the connector-manager.
+The Python SDK can expose tools from a [Model Context Protocol](https://modelcontextprotocol.io) server to Omni. Override the `mcp_server` property on your connector to return either a `StdioMcpServer` (subprocess transport) or an `HttpMcpServer` (Streamable HTTP transport for remote MCP servers). Consult the language-specific SDK references for their supported MCP APIs.
 
 **Stdio (local subprocess):**
 
@@ -230,9 +234,9 @@ class MyConnector(Connector):
 
 Skills are loaded into Omni when the connector is enabled. The Google connector is a reference: it ships Drive and Gmail skills that teach the agent how to navigate the Google Workspace API surface.
 
-#### OAuth Credential-Ready Lifecycle
+#### Python OAuth Credential-Ready Lifecycle
 
-For MCP connectors that require per-user OAuth, override `oauth_credential_ready` to run provider-specific post-OAuth setup — such as authenticated MCP catalog discovery — once credentials are stored:
+For Python MCP connectors that require per-user OAuth, override `oauth_credential_ready` to run provider-specific post-OAuth setup — such as authenticated MCP catalog discovery — once credentials are stored:
 
 ```python
 class MyConnector(Connector):

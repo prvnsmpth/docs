@@ -71,6 +71,10 @@ class MyConnector(Connector):
         return "1.0.0"
 
     @property
+    def source_types(self) -> list[str]:
+        return ["my_source_type"]
+
+    @property
     def sync_modes(self) -> list[str]:
         return ["full", "incremental"]
 
@@ -102,6 +106,7 @@ The `Connector` abstract base class defines the interface for all connectors.
 |----------|------|-------------|
 | `name` | `str` | Unique connector identifier (e.g., `"my-connector"`) |
 | `version` | `str` | Semantic version (e.g., `"1.0.0"`) |
+| `source_types` | `list[str]` | Source types the connector handles |
 
 **Optional Properties:**
 
@@ -418,14 +423,13 @@ class MyConnector(Connector):
 
 ### Catalog Cache
 
-The SDK caches MCP tool catalogs to disk (default: `/var/lib/omni/mcp-catalogs`) to avoid costly discovery on every restart. Override `_mcp_catalog_cache_ttl_seconds` to control the cache lifetime:
+The SDK caches MCP tool catalogs to disk (default: `/var/lib/omni/mcp-catalogs`) to avoid costly discovery on every restart. Set `CATALOG_CACHE_TTL_SECONDS` to control the cache lifetime; it defaults to `86400` seconds (24 hours).
 
-```python
-def _mcp_catalog_cache_ttl_seconds(self) -> int:
-    return 3600  # 1 hour
+```bash
+CATALOG_CACHE_TTL_SECONDS=3600
 ```
 
-Set a shorter TTL for MCP servers whose tool sets change frequently, or return a large value for stable tool catalogs.
+Set a shorter TTL for MCP servers whose tool sets change frequently, or a larger value for stable tool catalogs.
 
 Here's a complete example of an RSS feed connector:
 

@@ -65,7 +65,7 @@ Navigate to **Settings** → **Integrations** to view the sync status for each s
 
 ### Space Filters
 
-By default, the connector indexes tasks and documents across all workspaces your API token can access. Use **space filters** in the source settings to limit indexing to specific ClickUp spaces. Only tasks and documents in the selected spaces are synced, and search results are scoped accordingly.
+By default, the connector indexes tasks and documents across all workspaces your API token can access. Use **space filters** in the source settings to limit task indexing to specific ClickUp spaces. ClickUp Docs are indexed with workspace-level permissions, so space filters do not limit their permissions.
 
 ### Sync Modes
 
@@ -125,7 +125,7 @@ MCP tools are layered on top of the existing REST-based sync — the search inde
 ## Security Considerations
 
 - **Read-only access**: The connector only reads tasks and documents
-- **Workspace-based permissions**: Access is scoped to workspace and private space membership
+- **Workspace and space permissions**: Tasks retain private-space grouping when applicable; Docs use workspace-level permissions
 - **Token security**: API tokens should be treated like passwords
 - **Encrypted storage**: Credentials are encrypted at rest in Omni
 

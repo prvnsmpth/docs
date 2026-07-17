@@ -15,7 +15,7 @@ Connectors are the bridge between your organization's data sources and Omni. Eac
     Account structure, campaigns, ad groups, keywords, and live reports
   </Card>
   <Card title="Microsoft 365" icon="/images/icons/microsoft.svg" href="/connectors/microsoft365">
-    OneDrive, SharePoint, Outlook, and Calendar
+    OneDrive, SharePoint, Outlook, Calendar, and Teams
   </Card>
   <Card title="Atlassian" icon="/images/icons/atlassian.svg" href="/connectors/atlassian">
     Confluence wikis and JIRA issues
@@ -79,7 +79,7 @@ All Omni connectors follow the same pattern:
 
 ## Security
 
-- **Read-only access**: Connectors only read data; they cannot modify content in your source systems
+- **Read-only indexing**: Connector syncs read data from your source systems. Some connectors can additionally expose approved, user-authorized write actions to the AI assistant.
 - **Credential storage**: All credentials are encrypted at rest
 - **Permission sync**: Access controls from source systems are respected in Omni
 

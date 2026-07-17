@@ -3,13 +3,17 @@ title: "Deployment Overview"
 description: "Choose the right deployment strategy for your needs"
 ---
 
-Omni supports two deployment strategies: Docker Compose and AWS Terraform.
+Omni supports two deployment strategies: Docker Compose and AWS Terraform. For Docker Compose deployments, the [Omni CLI](/deployment/cli) provides upgrades, diagnostics, backups, and Compose command helpers.
 
 ## Deployment Options
 
 <CardGroup cols={2}>
   <Card title="Docker Compose" icon="docker" href="/deployment/docker-compose">
     Development, small teams, single-server production. Get running in 10-15 minutes.
+  </Card>
+
+  <Card title="Omni CLI" icon="terminal" href="/deployment/cli">
+    Upgrade, diagnose, and back up Docker Compose deployments.
   </Card>
 
   <Card title="AWS Terraform" icon="aws" href="/deployment/aws-terraform">
