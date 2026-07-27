@@ -25,7 +25,8 @@
           "deployment/cli",
           "deployment/aws-terraform",
           "deployment/initial-setup",
-          "deployment/configuration"
+          "deployment/configuration",
+          "observability"
         ]
       },
       {
