@@ -40,38 +40,38 @@
 
   <!-- omni-searcher -->
   <g>
-    <rect class="chip" x="84" y="92" width="112" height="80" rx="10"/>
-    <text class="chip-name" x="140" y="120" text-anchor="middle">omni-searcher</text>
-    <text class="chip-rt mono" x="140" y="144" text-anchor="middle">rust</text>
+    <rect class="chip" x="70" y="92" width="124" height="80" rx="10"/>
+    <text class="chip-name" x="132" y="120" text-anchor="middle">omni-searcher</text>
+    <text class="chip-rt mono" x="132" y="144" text-anchor="middle">rust</text>
   </g>
 
   <!-- omni-indexer -->
   <g>
-    <rect class="chip" x="214" y="92" width="112" height="80" rx="10"/>
-    <text class="chip-name" x="270" y="120" text-anchor="middle">omni-indexer</text>
-    <text class="chip-rt mono" x="270" y="144" text-anchor="middle">rust</text>
+    <rect class="chip" x="204" y="92" width="124" height="80" rx="10"/>
+    <text class="chip-name" x="266" y="120" text-anchor="middle">omni-indexer</text>
+    <text class="chip-rt mono" x="266" y="144" text-anchor="middle">rust</text>
   </g>
 
   <!-- omni-ai -->
   <g>
-    <rect class="chip" x="344" y="92" width="112" height="80" rx="10"/>
+    <rect class="chip" x="338" y="92" width="124" height="80" rx="10"/>
     <text class="chip-name" x="400" y="120" text-anchor="middle">omni-ai</text>
     <text class="chip-rt mono" x="400" y="144" text-anchor="middle">python</text>
   </g>
 
   <!-- omni-web -->
   <g>
-    <rect class="chip" x="474" y="92" width="112" height="80" rx="10"/>
-    <text class="chip-name" x="530" y="120" text-anchor="middle">omni-web</text>
-    <text class="chip-rt mono" x="530" y="144" text-anchor="middle">node</text>
+    <rect class="chip" x="472" y="92" width="124" height="80" rx="10"/>
+    <text class="chip-name" x="534" y="120" text-anchor="middle">omni-web</text>
+    <text class="chip-rt mono" x="534" y="144" text-anchor="middle">node</text>
   </g>
 
   <!-- omni-connector-manager -->
   <g>
-    <rect class="chip" x="604" y="92" width="112" height="80" rx="10"/>
-    <text class="chip-name" x="660" y="112" text-anchor="middle">omni-connector</text>
-    <text class="chip-name" x="660" y="130" text-anchor="middle">-manager</text>
-    <text class="chip-rt mono" x="660" y="150" text-anchor="middle">rust</text>
+    <rect class="chip" x="606" y="92" width="124" height="80" rx="10"/>
+    <text class="chip-name" x="668" y="112" text-anchor="middle">omni-connector</text>
+    <text class="chip-name" x="668" y="130" text-anchor="middle">-manager</text>
+    <text class="chip-rt mono" x="668" y="150" text-anchor="middle">rust</text>
   </g>
 
   <!-- ===== Export flow: single arrow, pill label breaks the line ===== -->

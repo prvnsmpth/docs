@@ -29,18 +29,18 @@
     {
       "id": "chip-searcher",
       "type": "rectangle",
-      "x": 84, "y": 92, "width": 112, "height": 80, "angle": 0,
+      "x": 70, "y": 92, "width": 124, "height": 80, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "#ffffff",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": { "type": 3 },
-      "seed": 100010, "version": 3, "isDeleted": false,
+      "seed": 100010, "version": 4, "isDeleted": false,
       "boundElements": [{ "type": "text", "id": "chip-searcher-text" }],
-      "updated": 3, "link": null, "locked": false
+      "updated": 4, "link": null, "locked": false
     },
     {
       "id": "chip-searcher-text",
       "type": "text",
-      "x": 92, "y": 112, "width": 96, "height": 40, "angle": 0,
+      "x": 78, "y": 112, "width": 108, "height": 40, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "transparent",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": null,
@@ -53,18 +53,18 @@
     {
       "id": "chip-indexer",
       "type": "rectangle",
-      "x": 214, "y": 92, "width": 112, "height": 80, "angle": 0,
+      "x": 204, "y": 92, "width": 124, "height": 80, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "#ffffff",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": { "type": 3 },
-      "seed": 100020, "version": 3, "isDeleted": false,
+      "seed": 100020, "version": 4, "isDeleted": false,
       "boundElements": [{ "type": "text", "id": "chip-indexer-text" }],
-      "updated": 3, "link": null, "locked": false
+      "updated": 4, "link": null, "locked": false
     },
     {
       "id": "chip-indexer-text",
       "type": "text",
-      "x": 222, "y": 112, "width": 96, "height": 40, "angle": 0,
+      "x": 212, "y": 112, "width": 108, "height": 40, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "transparent",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": null,
@@ -77,18 +77,18 @@
     {
       "id": "chip-ai",
       "type": "rectangle",
-      "x": 344, "y": 92, "width": 112, "height": 80, "angle": 0,
+      "x": 338, "y": 92, "width": 124, "height": 80, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "#ffffff",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": { "type": 3 },
-      "seed": 100030, "version": 3, "isDeleted": false,
+      "seed": 100030, "version": 4, "isDeleted": false,
       "boundElements": [{ "type": "text", "id": "chip-ai-text" }],
-      "updated": 3, "link": null, "locked": false
+      "updated": 4, "link": null, "locked": false
     },
     {
       "id": "chip-ai-text",
       "type": "text",
-      "x": 352, "y": 112, "width": 96, "height": 40, "angle": 0,
+      "x": 346, "y": 112, "width": 108, "height": 40, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "transparent",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": null,
@@ -101,18 +101,18 @@
     {
       "id": "chip-web",
       "type": "rectangle",
-      "x": 474, "y": 92, "width": 112, "height": 80, "angle": 0,
+      "x": 472, "y": 92, "width": 124, "height": 80, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "#ffffff",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": { "type": 3 },
-      "seed": 100040, "version": 3, "isDeleted": false,
+      "seed": 100040, "version": 4, "isDeleted": false,
       "boundElements": [{ "type": "text", "id": "chip-web-text" }],
-      "updated": 3, "link": null, "locked": false
+      "updated": 4, "link": null, "locked": false
     },
     {
       "id": "chip-web-text",
       "type": "text",
-      "x": 482, "y": 112, "width": 96, "height": 40, "angle": 0,
+      "x": 480, "y": 112, "width": 108, "height": 40, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "transparent",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": null,
@@ -125,18 +125,18 @@
     {
       "id": "chip-cm",
       "type": "rectangle",
-      "x": 604, "y": 92, "width": 112, "height": 80, "angle": 0,
+      "x": 606, "y": 92, "width": 124, "height": 80, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "#ffffff",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": { "type": 3 },
-      "seed": 100050, "version": 3, "isDeleted": false,
+      "seed": 100050, "version": 4, "isDeleted": false,
       "boundElements": [{ "type": "text", "id": "chip-cm-text" }],
-      "updated": 3, "link": null, "locked": false
+      "updated": 4, "link": null, "locked": false
     },
     {
       "id": "chip-cm-text",
       "type": "text",
-      "x": 610, "y": 104, "width": 100, "height": 56, "angle": 0,
+      "x": 614, "y": 104, "width": 108, "height": 56, "angle": 0,
       "strokeColor": "#1e293b", "backgroundColor": "transparent",
       "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid",
       "roughness": 0, "opacity": 100, "groupIds": ["chips"], "roundness": null,
