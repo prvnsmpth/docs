@@ -10,24 +10,9 @@ an external collector or backend.
 
 ## Architecture & Signal Flow
 
-```
-┌──────────────────────────────────────────────────────────┐
-│  Omni Core Services                                      │
-│                                                           │
-│  ┌──────────┐  ┌──────────┐  ┌──────┐  ┌──────┐  ┌────┐ │
-│  │ Searcher  │  │ Indexer  │  │  AI  │  │ Web  │  │ CM  │ │
-│  │ (Rust)    │  │ (Rust)   │  │(Python)│  │(Node)│  │Rust│ │
-│  └────┬─────┘  └────┬─────┘  └──┬───┘  └──┬───┘  └──┬──┘ │
-│       │              │           │         │         │     │
-│       └──────────────┴───────────┴─────────┴─────────┘     │
-│                                │  OTLP/HTTP                │
-└────────────────────────────────┼───────────────────────────┘
-                                 │
-                    ┌────────────▼────────────────────┐
-                    │  External OTLP/HTTP Collector   │
-                    │  or Backend (user-managed)      │
-                    └─────────────────────────────────┘
-```
+<img src="/images/observability-architecture.svg" alt="Omni Observability Architecture Diagram" />
+
+<small>Editable source: [`images/observability-architecture.excalidraw`](/images/observability-architecture.excalidraw) — open in [Excalidraw](https://excalidraw.com) to modify.</small>
 
 Omni does **not** bundle or require an OpenTelemetry Collector or backend.
 Signals are sent to whatever endpoint is configured in

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 404" role="img" aria-label="Omni observability architecture: five core services export traces, metrics and logs over OTLP/HTTP to an external collector or backend">
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .container   { fill: #eef2ff; fill-opacity: .55; stroke: #6366f1; stroke-width: 1.5; stroke-dasharray: 7 5; }
+    .group-title { fill: #4f46e5; font-size: 12.5px; font-weight: 700; letter-spacing: 2.5px; }
+    .chip        { fill: #ffffff; stroke: #c7cdea; stroke-width: 1.5; }
+    .chip-name   { fill: #1e293b; font-size: 14px; font-weight: 600; }
+    .chip-rt     { fill: #64748b; font-size: 11px; }
+    .flow        { stroke: #64748b; stroke-width: 2.5; }
+    .arrowhead   { fill: #64748b; }
+    .pill        { fill: #ffffff; stroke: #6366f1; stroke-width: 1.5; }
+    .pill-text   { fill: #4f46e5; font-size: 13px; font-weight: 700; }
+    .signals     { fill: #64748b; font-size: 11px; }
+    .collector   { fill: #f0fdfa; stroke: #0d9488; stroke-width: 2; }
+    .col-title   { fill: #0f766e; font-size: 16px; font-weight: 700; }
+    .col-sub     { fill: #64748b; font-size: 12px; }
+
+    @media (prefers-color-scheme: dark) {
+      .container   { fill: #312e81; fill-opacity: .25; stroke: #818cf8; }
+      .group-title { fill: #a5b4fc; }
+      .chip        { fill: #1e293b; stroke: #4c51a0; }
+      .chip-name   { fill: #f1f5f9; }
+      .chip-rt     { fill: #94a3b8; }
+      .flow        { stroke: #94a3b8; }
+      .arrowhead   { fill: #94a3b8; }
+      .pill        { fill: #1e293b; stroke: #818cf8; }
+      .pill-text   { fill: #a5b4fc; }
+      .signals     { fill: #94a3b8; }
+      .collector   { fill: #134e4a; fill-opacity: .6; stroke: #2dd4bf; }
+      .col-title   { fill: #5eead4; }
+      .col-sub     { fill: #94a3b8; }
+    }
+  </style>
+
+  <!-- ===== Omni Core Services (logical group) ===== -->
+  <rect class="container" x="60" y="36" width="680" height="160" rx="14"/>
+  <text class="group-title" x="400" y="64" text-anchor="middle">OMNI CORE SERVICES</text>
+
+  <!-- omni-searcher -->
+  <g>
+    <rect class="chip" x="84" y="92" width="112" height="80" rx="10"/>
+    <text class="chip-name" x="140" y="120" text-anchor="middle">omni-searcher</text>
+    <text class="chip-rt mono" x="140" y="144" text-anchor="middle">rust</text>
+  </g>
+
+  <!-- omni-indexer -->
+  <g>
+    <rect class="chip" x="214" y="92" width="112" height="80" rx="10"/>
+    <text class="chip-name" x="270" y="120" text-anchor="middle">omni-indexer</text>
+    <text class="chip-rt mono" x="270" y="144" text-anchor="middle">rust</text>
+  </g>
+
+  <!-- omni-ai -->
+  <g>
+    <rect class="chip" x="344" y="92" width="112" height="80" rx="10"/>
+    <text class="chip-name" x="400" y="120" text-anchor="middle">omni-ai</text>
+    <text class="chip-rt mono" x="400" y="144" text-anchor="middle">python</text>
+  </g>
+
+  <!-- omni-web -->
+  <g>
+    <rect class="chip" x="474" y="92" width="112" height="80" rx="10"/>
+    <text class="chip-name" x="530" y="120" text-anchor="middle">omni-web</text>
+    <text class="chip-rt mono" x="530" y="144" text-anchor="middle">node</text>
+  </g>
+
+  <!-- omni-connector-manager -->
+  <g>
+    <rect class="chip" x="604" y="92" width="112" height="80" rx="10"/>
+    <text class="chip-name" x="660" y="112" text-anchor="middle">omni-connector</text>
+    <text class="chip-name" x="660" y="130" text-anchor="middle">-manager</text>
+    <text class="chip-rt mono" x="660" y="150" text-anchor="middle">rust</text>
+  </g>
+
+  <!-- ===== Export flow: single arrow, pill label breaks the line ===== -->
+  <line class="flow" x1="400" y1="196" x2="400" y2="290"/>
+  <polygon class="arrowhead" points="391,278 409,278 400,294"/>
+
+  <rect class="pill" x="320" y="222" width="160" height="46" rx="8"/>
+  <text class="pill-text mono" x="400" y="240" text-anchor="middle">OTLP/HTTP</text>
+  <text class="signals" x="400" y="258" text-anchor="middle">traces · metrics · logs</text>
+
+  <!-- ===== External destination ===== -->
+  <rect class="collector" x="225" y="300" width="350" height="80" rx="12"/>
+  <text class="col-title" x="400" y="334" text-anchor="middle">External OTLP Collector</text>
+  <text class="col-sub" x="400" y="356" text-anchor="middle">or any OTLP-compatible backend — user-managed</text>
+</svg>
