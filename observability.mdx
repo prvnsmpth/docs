@@ -13,10 +13,6 @@ an external collector or backend.
 
 ## Architecture & Signal Flow
 
-<img src="/images/observability-architecture.svg" alt="Omni Observability Architecture Diagram" />
-
-<small>Editable source: [`images/observability-architecture.excalidraw`](/images/observability-architecture.excalidraw) — open in [Excalidraw](https://excalidraw.com) to modify.</small>
-
 Omni does **not** bundle or require an OpenTelemetry Collector or backend.
 Signals are sent to whatever endpoint is configured in
 `OTEL_EXPORTER_OTLP_ENDPOINT`.  The default value is empty, which means
