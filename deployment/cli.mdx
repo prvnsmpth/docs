@@ -10,7 +10,7 @@ The `omni` CLI manages self-hosted Omni Docker Compose deployments. v1 supports 
 Install the latest release with the install script:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/getomnico/omni/master/scripts/install-cli.sh | sh
+curl -fsSL https://github.com/getomnico/omni/releases/latest/download/install-cli.sh | sh
 ```
 
 By default, the script installs to `$XDG_BIN_HOME` when set, otherwise `$HOME/.local/bin`. Make sure that directory is on your `PATH`.
@@ -18,8 +18,8 @@ By default, the script installs to `$XDG_BIN_HOME` when set, otherwise `$HOME/.l
 Install a specific release or choose a different install directory:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/getomnico/omni/master/scripts/install-cli.sh | sh -s -- --version v0.1.11
-curl -fsSL https://raw.githubusercontent.com/getomnico/omni/master/scripts/install-cli.sh | sh -s -- --install-dir /usr/local/bin
+curl -fsSL https://github.com/getomnico/omni/releases/latest/download/install-cli.sh | sh -s -- --version v0.1.11
+curl -fsSL https://github.com/getomnico/omni/releases/latest/download/install-cli.sh | sh -s -- --install-dir /usr/local/bin
 ```
 
 The script detects Linux/macOS and x86_64/arm64, downloads the matching GitHub release artifact, and verifies its `.sha256` file when present.
