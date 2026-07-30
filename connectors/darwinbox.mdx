@@ -3,7 +3,7 @@ title: "Darwinbox"
 description: "Connect Darwinbox to Omni for HR search and workflow actions"
 ---
 
-The Darwinbox connector indexes HR directory and organization data from Darwinbox and exposes HR workflow actions for the AI assistant and background agents.
+The hardened Darwinbox connector indexes an explicitly selected employee directory and exposes tightly scoped, interactive HR workflow actions.
 
 ## Overview
 
@@ -11,19 +11,17 @@ The Darwinbox connector indexes HR directory and organization data from Darwinbo
 
 | Module | Content |
 |--------|---------|
-| Employee directory | Employee profiles, IDs, departments, designations, managers, locations, and employee types |
-| Deleted employees | Deactivated/deleted employee records for lifecycle visibility |
-| Organization masters | Organization master data used to enrich employee records |
-| Positions (optional) | Position master data |
-| Holidays | Holiday calendars |
-| ATS jobs (optional) | Job/requisition metadata from Darwinbox ATS |
+| Employee directory | Employee profiles — only approved fields: name, ID, email, department, designation, location, manager ID, employee type |
+| Deleted employees | Used to remove employee documents; deleted records are not indexed |
+
+Organization masters, positions, holiday documents, and ATS jobs remain unavailable until their Darwinbox response contracts and immutable identifiers are reviewed. Holiday calendars needed by workflows are fetched live for the authenticated employee and are not indexed.
 
 ### How It Works
 
 1. You provide your Darwinbox base URL, tenant credentials, and dataset key
 2. The connector syncs enabled modules and stores a checkpoint for resumable syncs
 3. Synced employee and org data becomes searchable in Omni
-4. Optional action modules expose self-service, manager, HR operations, ATS, and report actions to agents
+4. Optional self-service and manager actions are restricted to named participants, exact action names, and approved target employees
 
 <Note>
 Darwinbox tenant capabilities and API availability vary by deployment. Enable only the sync and action modules your tenant supports.
@@ -54,13 +52,15 @@ Before setting up the Darwinbox connector, ensure you have:
    - **OAuth2 client credentials**: Client ID, client secret, optional API key, and dataset key
    - **Legacy dynamic token**: Client ID, client secret, grant type, authorization code or refresh token, optional API key, and dataset key
 5. Set the **Default timezone** if needed
-6. Choose optional modules:
-   - **Sync position master**
-   - **Enable ATS jobs/actions**
-   - **Enable HR lifecycle actions**
-   - **Enable report actions**
-7. Click **Connect**
-8. Click **Sync** to start the initial sync
+6. The connector starts in read-only mode. Enable write mode only after configuring participant and action authorizations.
+7. Optionally enable the employee directory, then specify its exact employee/email/department scope and approved fields.
+8. Choose optional action modules (all disabled by default):
+   - **Employee self-service** — Reviewed profile, leave, attendance, and timesheet actions
+   - **Manager workflows** — Reviewed leave approval and team actions for approved targets
+
+   HR lifecycle, ATS candidate/requisition, report, bulk, and background actions remain unavailable in hardened POC mode until endpoint-specific contracts are reviewed.
+9. Click **Connect**
+10. Click **Sync** to start the initial sync
 
 <Check>
 Your Darwinbox connector is now configured. Initial indexing time depends on the number of employees and enabled modules.
@@ -76,8 +76,8 @@ Navigate to **Settings** → **Integrations** to view sync status, indexed count
 
 | Mode | Description |
 |------|-------------|
-| **Full** | Syncs enabled employee, organization, holiday, position, and ATS modules from scratch |
-| **Incremental** | Uses the connector checkpoint to resume and fetch changed data where supported |
+| **Full** | Rebuilds the scoped employee directory and reconciles removed documents |
+| **Incremental** | Performs the same authoritative scoped snapshot so ACL and deletion reconciliation remain safe |
 
 ### Search Operators
 
@@ -100,11 +100,8 @@ Darwinbox actions are grouped by module:
 |--------|-----------------|
 | Employee self-service | Get my profile, leave balance, holiday calendar, leave requests, attendance, and timesheet; apply or revoke leave; regularize attendance |
 | Manager workflows | List pending leave approvals, approve/reject leave, view team leave calendars and attendance exceptions, read direct-report profiles |
-| HR operations | Add/activate/update/deactivate/reactivate employees, update employment details, upload employee documents, fetch employee history |
-| Reports | Fetch report IDs and run a Darwinbox report by ID |
-| ATS | List jobs, read job details, fetch candidates, tag/reject candidates, create/archive requisitions |
 
-Write-capable actions are only registered when the corresponding action module is enabled and are subject to the same agent/chat approval and action-allowlist controls as other connector actions.
+HR operations, reports, and ATS actions are rejected in hardened mode. Manifest discovery does not grant access: runtime enforcement requires the source module, global action switch, named participant, exact action allowlist, target scope, and interactive approval.
 
 ## Removing the Integration
 
@@ -120,25 +117,47 @@ Write-capable actions are only registered when the corresponding action module i
     Verify the base URL, authentication mode, credentials, API key, and dataset key. Remove any trailing slash from the base URL.
   </Accordion>
 
-  <Accordion title="Some modules fail during sync">
-    Confirm your Darwinbox tenant has the relevant API enabled. Disable optional modules such as positions or ATS if your tenant does not expose those endpoints.
+  <Accordion title="Employee directory sync fails">
+    Confirm the dedicated credential can call the employee master endpoint and that the configured dataset key returns the approved directory fields.
   </Accordion>
 
   <Accordion title="Actions are unavailable">
-    Check that the source is enabled, the action module is enabled, and the current chat or background agent is allowed to use the Darwinbox source/action.
+    Check read-only mode, the module, global action switch, participant email, exact action allowlist, and target employee scope. Darwinbox writes are unavailable to background agents.
   </Accordion>
 
   <Accordion title="Employee permissions look wrong">
-    The connector can use Darwinbox permission data and optional admin/recruiter email lists in source configuration. Review the source settings and verify the synced employee directory contains the expected email addresses.
+    Darwinbox does not expose caller-level permissions through the shared integration credential. Review the configured direct-user participant and administrator ACLs.
   </Accordion>
 </AccordionGroup>
 
 ## Security Considerations
 
-- **Credential storage**: Darwinbox credentials are encrypted at rest in Omni
-- **Module scoping**: Keep optional HR, ATS, and report actions disabled unless your team needs them
-- **Write actions**: HR lifecycle, leave approval, ATS, and document-upload actions can change data in Darwinbox; expose them only to trusted agents or users
-- **Token rotation**: Rotate API keys, passwords, client secrets, and refresh tokens according to your Darwinbox security policy
+- **Read-only mode**: The connector is read-only by default. While enabled, no write operation can change data in Darwinbox. Disable read-only only after configuring participant allowlists and action authorization.
+- **Named participants**: Only explicitly allowlisted Omni users can invoke Darwinbox actions. Identity is derived from the authenticated Omni user and cannot be overridden.
+- **Field allowlisting**: Only approved fields (name, employee ID, company email, department, designation, office location, manager ID, employee type) are eligible for indexing. Compensation, personal, financial, and other sensitive fields are excluded.
+- **Non-public documents**: All Darwinbox documents are non-public and use direct-user ACLs derived from the approved participant/administrator lists.
+- **Credential security**: Darwinbox credentials are encrypted at rest. Use a dedicated integration account with access only to the required API endpoints.
+- **Module scoping**: All sync and action modules default to disabled. Enable only the modules required for your use case.
+- **Write confirmation**: All write operations require explicit user confirmation in the AI assistant.
+- **Kill switch**: Administrators can immediately disable all Darwinbox actions or individual action families.
+- **Token rotation**: Rotate API keys, passwords, client secrets, and refresh tokens according to your Darwinbox security policy. Revoke the integration credential at POC completion.
+
+### Production POC Checklist
+
+When running a write-enabled proof of concept against a production Darwinbox tenant:
+
+1. **Dedicated credential**: Create a dedicated Darwinbox API user authorized only for the specific endpoints required by the POC.
+2. **Endpoint authorization**: Confirm with the Darwinbox integration team which API endpoints the credential can access and restrict it to the minimum set.
+3. **Participant list**: Define the exact set of Omni users who may invoke actions.
+4. **Target scope**: Define the employee, department, or legal entity scope the POC may affect.
+5. **Approval chain**: Keep Darwinbox's normal workflow approvals and business rules active.
+6. **IP allowlisting**: If available, restrict the credential to Omni's outbound IP addresses.
+7. **Data minimization**: Only index the employee fields and modules required for the POC.
+8. **Monitoring**: Review action audit logs periodically. Provide a Darwinbox administrator who can immediately revoke the credential.
+9. **Rollback**: Agree on a rollback and data deletion procedure before the POC begins.
+10. **Credential rotation and deletion**: Delete the Omni source, verify its documents are removed, and revoke or rotate the integration credential at POC completion.
+
+Request endpoint authorization only for enabled workflows. A typical self-service/manager POC requires `/masterapi/employee`, selected `/leavesactionapi/*` endpoints, and selected `/attendanceDataApi/*` endpoints. Do not grant `/importapi/*`, `/reportsbuilderapi/*`, recruitment, compensation, or employee-document endpoints unless a later reviewed connector version explicitly supports them. Darwinbox does not publicly document conventional OAuth read/write scopes; confirm endpoint authorization, dataset field selection, credential-level employee/legal-entity restriction, and IP allowlisting with the Darwinbox integration team.
 
 ## What's Next
 
@@ -146,8 +165,8 @@ Write-capable actions are only registered when the corresponding action module i
   <Card title="Search Your Data" icon="magnifying-glass" href="/user-guide/search">
     Learn how to search HR and organization data
   </Card>
-  <Card title="Background Agents" icon="robot" href="/admin/background-agents">
-    Use approved HR workflow actions in agents
+  <Card title="Access Control" icon="shield" href="/user-guide/access-control">
+    Understand document and action authorization
   </Card>
   <Card title="Connector Management" icon="gear" href="/admin/connector-management">
     Monitor syncs and manage the source
