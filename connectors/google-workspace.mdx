@@ -146,6 +146,20 @@ When Gmail is enabled, Omni indexes supported message attachments in addition to
 
 When Google Chat is enabled, Omni indexes accessible spaces and messages as a separate **Google Chat** source. Chat messages retain space/thread context and permission metadata from Chat memberships. Linked Drive attachments are indexed through the same Drive access path when available.
 
+### Drive Folder Filtering
+
+For domain-wide delegated Google Drive sources, admins can restrict indexing to specific shared drives or top-level folders. This lets you exclude personal drives or focus on team drives without indexing everything.
+
+**During setup**, after entering your service account credentials, the setup dialog shows a folder selector where you can choose the shared drives or folders to include. If no folders are selected, all accessible content is indexed.
+
+**For existing sources**, navigate to **Settings** → **Integrations**, find the Drive source, and click **Settings**. The folder selector is available in the source configuration.
+
+<Note>
+Folder filtering requires domain-wide delegation. OAuth-authenticated Drive sources index all accessible content and cannot be scoped by folder.
+</Note>
+
+When folders are selected, the connector enforces the scope during both full and incremental syncs using cached ancestry checks. Deselecting all folders restores the index-all behavior.
+
 ### User OAuth for Tools
 
 The service account handles org-wide indexing. Some Omni agent tools require a user's own Google authorization instead of the service account. Configure the Google client from **Settings** → **Integrations** → **OAuth Apps**, then use the shared redirect URI shown there when creating the OAuth client in Google Cloud. When a tool needs user authorization, the chat UI prompts the user to connect their Google account.

@@ -19,10 +19,12 @@ Each chat is saved in your **Recent chats** sidebar. Click any previous conversa
 
 ## Citations
 
-Every AI response includes links to source documents. Click these to:
+Every AI response includes links to source documents with inline citation markers. Click citation chips to:
 - Verify the information
 - Read the full context
 - Access the original document in its native application
+
+Citation support works across all LLM providers. Anthropic and AWS Bedrock use native citation APIs; other providers use synthetic `[citation:n]` markers that are converted to the same inline chip format with hover excerpts and a dedicated Sources drawer.
 
 ## Conversation Branching
 
@@ -69,6 +71,17 @@ You can attach ad-hoc files directly to a chat message by clicking the attach bu
 Attachments are stored using the same content-storage backend as indexed documents (Postgres by default, or S3 if configured). They remain available until you delete them.
 </Note>
 
+## Document References
+
+You can reference specific indexed documents directly in a chat message by typing `@` followed by a search query. A typeahead menu shows matching documents from your connected sources — select one to inject its full content into the chat context alongside any documents the assistant retrieves on its own.
+
+This is useful when you already know which document contains the answer and want the assistant to focus on it:
+
+- "What does the onboarding checklist in `@employee-handbook` say about security training?"
+- "Summarise the budget section from `@Q3-report`"
+
+The referenced document content is injected into the model context, making it available alongside the assistant's own search results. Document references work across all connected sources — Google Drive, Confluence, Slack, Notion, and any other indexed content.
+
 ## People Search
 
 The AI assistant can look up people in your organization. Ask about someone by name or email, and the assistant will return matching profiles.
@@ -88,6 +101,14 @@ If your admin enables Memory, Omni can remember useful facts from prior chats an
 | **Full memory** | Chat memory plus agent run context when your organization allows it |
 
 Your admin sets the organization-wide maximum memory mode. You can choose a lower personal mode or delete stored memories at any time.
+
+## Skills
+
+Skills are reusable Markdown instructions that guide the assistant through specific workflows. They ship with certain connectors (e.g. Google Drive and Gmail skills for the Google connector) and are automatically loaded when the connector is enabled.
+
+You can also create your own skills from the **Skills** page in the sidebar. Write instructions in Markdown, set visibility to **Public** to share them with your organisation, or keep them **Private** for personal use. Browse and clone public skills created by other users in your organisation.
+
+When the assistant encounters a relevant task, it searches available skills and applies matching ones to guide its response.
 
 ## Best Practices
 
