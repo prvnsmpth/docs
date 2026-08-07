@@ -89,6 +89,7 @@ Never use the same `SESSION_SECRET` across different environments. Generate uniq
 | `PAPERLESS_CONNECTOR_PORT` | No | `4015` | Paperless-ngx connector port |
 | `GOOGLE_ADS_CONNECTOR_PORT` | No | `4016` | Google Ads connector port |
 | `DARWINBOX_CONNECTOR_PORT` | No | `4017` | Darwinbox connector port |
+| `WINDSHIFT_CONNECTOR_PORT` | No | `4018` | Windshift connector port |
 
 ### Optional Services
 
@@ -157,17 +158,17 @@ Omni supports seven LLM provider types:
 
 When you add a provider, the following models are automatically available:
 
-**Anthropic:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5
+**Anthropic:** Claude Opus 5, Claude Sonnet 5, Claude Haiku 4.5
 
-**OpenAI:** GPT-5.2, GPT-5 Mini, GPT-4.1
+**OpenAI:** GPT-5.6, GPT-5.2, GPT-5 Mini
 
-**Google Gemini:** Gemini 3.5 Flash, Gemini 3.5 Pro, Gemini 3.1 Flash Lite
+**Google Gemini:** Gemini 3.6 Flash, Gemini 3.5 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Pro
 
-**AWS Bedrock:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, Amazon Nova Pro
+**AWS Bedrock:** Claude Opus 5, Claude Sonnet 5, Claude Haiku 4.5, Amazon Nova 2 Lite
 
-**Vertex AI:** Claude Sonnet 4.5, Gemini 2.5 Pro, Gemini 2.5 Flash
+**Vertex AI:** Claude Opus 5, Claude Sonnet 5, Gemini 3.6 Flash, Gemini 3.5 Flash
 
-**Azure AI Foundry:** Claude Opus 4.6, Claude Sonnet 4.5, Claude Haiku 4.5, GPT-5.2, GPT-5 Mini, GPT-4.1
+**Azure AI Foundry:** No predefined models; specify the model ID exposed by your endpoint.
 
 **OpenAI-compatible:** No predefined models — specify the model ID exposed by your endpoint.
 

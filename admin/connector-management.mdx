@@ -52,12 +52,13 @@ The settings page is shown when `DOCLING_ENABLED=true`; Docker Compose deploymen
 
 ## Viewing Connector Status
 
-Navigate to **Settings** → **Integrations** to manage data sources and OAuth app clients. The page has two tabs:
+Navigate to **Settings** → **Integrations** to manage data sources, OAuth app clients, and remote MCP servers. The page has three tabs:
 
 | Tab | Purpose |
 |-----|---------|
-| **Sources** | View connected sources, connect new integrations, trigger manual syncs, and open source settings |
+| **Sources** | View connected sources, connect new integrations, trigger manual syncs, and open source settings. Also hosts the **Windshift server** configuration card when the Windshift connector is registered |
 | **OAuth Apps** | Configure OAuth clients for connector actions that need per-user authorization |
+| **MCP** | Connect to remote MCP servers and manage them as Omni sources |
 
 The OAuth Apps tab also shows the shared redirect URI to register with providers that use Omni's generic OAuth flow.
 
@@ -71,6 +72,20 @@ For each source, you can see:
 - **Sync progress** when a sync is running, including scanned and updated counts
 - **Indexed document count**
 - **Unhealthy** status and latest error when scheduled syncs have been paused after repeated failures
+
+## Remote MCP Servers
+
+The **MCP** tab lets admins connect to external MCP servers over HTTP(S) and use their tools and resources inside Omni, with no connector container required. Each server is created with a display name, an endpoint URL, an app/source slug (2-50 lowercase letters, numbers, hyphens, or underscores; cannot be changed later), and one of three auth modes:
+
+| Auth mode | Use case |
+|-----------|----------|
+| **Public / no credentials** | Server is openly accessible |
+| **Shared bearer token** | Single token shared across the instance |
+| **Per-user OAuth** | Each user authorizes individually; OAuth is configured on the server's edit page after creation |
+
+Before saving, use **Test connection** to probe the server. Omni detects the server name, version, and its tool/resource counts, and suggests an app slug. You can also choose whether to expose write-capable tools; servers created without write tools show a **Read-only** badge and their destructive tools are withheld from the assistant.
+
+Each remote MCP server appears as a source on the **Sources** tab once created, with tool and resource counts surfaced from the probe, and can be opened from the MCP tab to manage its settings.
 
 ## Enabling and Disabling Connectors
 

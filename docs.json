@@ -49,7 +49,8 @@
           "connectors/nextcloud",
           "connectors/paperless",
           "connectors/filesystem",
-          "connectors/web"
+          "connectors/web",
+          "connectors/windshift"
         ]
       },
       {

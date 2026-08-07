@@ -13,7 +13,7 @@ Each module maps to a Darwinbox API endpoint that must be enabled for your API c
 
 | Module | Content | Darwinbox API to allow |
 |--------|---------|------------------------|
-| People directory | Every employee returned by the employee master, stored as **person records** in the Omni people directory. Fixed approved field set: name (first/middle/last), employee ID, company email, department, designation, office location, manager employee ID, employee type, cost center, work country, grade, band, confirmation status, employment start/end dates | `POST /masterapi/employee` |
+| People directory | Every employee returned by the employee master, stored as **person records** in the Omni people directory. Fixed approved field set: name (first/middle/last), employee ID, company email, department, designation, office location, manager employee ID, employee type, cost center, work country, grade, band, confirmation status, employment start/end dates, phone (mobile number), employment status (as active/inactive), and top department | `POST /masterapi/employee` |
 | Deleted employees | Removed employee IDs, used to reconcile the directory; deleted records are not retained | `POST /UpdateEmployeeDetails/getDeletedEmployees` |
 | Org masters | Departments, designations, office locations, business units, divisions, cost centers, and group companies, synced as searchable documents | `POST /orgmasterapi/departmentlist`, `/orgmasterapi/designationlist`, `/orgmasterapi/officelocationlist`, `/orgmasterapi/businessunitlist`, `/orgmasterapi/divisionlist`, `/orgmasterapi/costcenterlist`, `/orgmasterapi/groupcompanylist` |
 | Positions | Synced as searchable documents | `POST /orgmasterapi/getpositionMaster` |
@@ -25,11 +25,10 @@ Each module maps to a Darwinbox API endpoint that must be enabled for your API c
 The connector is designed around a curated **approved field set** that excludes sensitive and confidential data:
 
 - **Compensation, payroll, payslips, and tax documents**
-- **Personal/financial fields** (e.g. phone/mobile number, personal email, bank details)
+- **Personal/financial fields** (e.g. personal email, bank details)
 - **Employee documents** (offer/appointment/experience letters)
 - **HR policy documents, announcements, and learning content** (no read APIs exposed)
 - **Appraisal, goal, and performance data**
-- `employee_status` and `top_department` (not yet modeled; planned)
 
 Unknown fields returned by Darwinbox are silently ignored, so nothing outside the approved set is ever indexed.
 
