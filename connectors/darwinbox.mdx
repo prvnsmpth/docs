@@ -13,9 +13,10 @@ Each module maps to a Darwinbox API endpoint that must be enabled for your API c
 
 | Module | Content | Darwinbox API to allow |
 |--------|---------|------------------------|
-| People directory | Every employee returned by the employee master, stored as **person records** in the Omni people directory. Fixed approved field set: name (first/middle/last), employee ID, company email, department, designation, office location, manager employee ID, employee type, cost center, work country, grade, band, confirmation status, employment start/end dates, phone (mobile number), employment status (as active/inactive), and top department | `POST /masterapi/employee` |
-| Deleted employees | Removed employee IDs, used to reconcile the directory; deleted records are not retained | `POST /UpdateEmployeeDetails/getDeletedEmployees` |
+| People directory | Employees with an ID and company email returned by the employee master, stored as **person records** in the Omni people directory. Fixed approved field set: name (first/middle/last), employee ID, company email, department, designation, office location, manager employee ID, employee type, cost center, work country, grade, band, confirmation status, employment start/end dates, phone (mobile number), employment status (as active/inactive), and top department. Each authoritative snapshot reconciles records no longer returned | `POST /masterapi/employee` |
 | Org masters | Departments, designations, office locations, business units, divisions, cost centers, and group companies, synced as searchable documents | `POST /orgmasterapi/departmentlist`, `/orgmasterapi/designationlist`, `/orgmasterapi/officelocationlist`, `/orgmasterapi/businessunitlist`, `/orgmasterapi/divisionlist`, `/orgmasterapi/costcenterlist`, `/orgmasterapi/groupcompanylist` |
+| Job levels | Job-level definitions, synced as searchable documents | `POST /orgmasterapi/joblevellist` |
+| Employee-scoped org masters | Per-employee job level, office location, and manager records, synced as searchable documents | `POST /orgmasterapi/employeeJobLevel`, `/orgmasterapi/employeeLocation`, `/orgmasterapi/employeeManager` |
 | Positions | Synced as searchable documents | `POST /orgmasterapi/getpositionMaster` |
 | Holidays | Synced as searchable documents from the holiday list endpoint | `POST /leavesactionapi/holidaylist` |
 | ATS jobs | Synced as searchable documents | `POST /JobsApiv3/Joblist` |
@@ -32,12 +33,16 @@ The connector is designed around a curated **approved field set** that excludes 
 
 Unknown fields returned by Darwinbox are silently ignored, so nothing outside the approved set is ever indexed.
 
+<Note>
+Records with a status other than `Active` remain indexed for reconciliation but are hidden from search. Employees explicitly marked with a non-active employment status are also omitted from people-directory search.
+</Note>
+
 ### How It Works
 
 1. You provide your Darwinbox base URL, tenant credentials, and dataset key
-2. The connector syncs the employee directory, org masters, positions, holidays, and ATS jobs, storing a checkpoint for resumable syncs
+2. The connector syncs the employee directory, org masters, job levels, employee-scoped org masters, positions, holidays, and ATS jobs, storing a checkpoint for resumable syncs
 3. Employees become searchable person records in Omni; org-master, position, holiday, and ATS data becomes searchable documents
-4. Interactive actions resolve the authenticated Omni user to their Darwinbox employee record and operate in their name
+4. Interactive self-service and manager actions resolve the authenticated Omni user to their Darwinbox employee record and operate within the permitted audience
 
 ## Prerequisites
 
@@ -93,40 +98,49 @@ The connector registers source-specific operators that work in Search and Chat o
 
 | Operator | Meaning |
 |----------|---------|
-| `employee:` | Filter by Darwinbox employee ID |
+| `location:` | Filter by office location |
+| `position:` | Filter by position |
 | `department:` | Filter by department |
 | `designation:` | Filter by designation |
-| `location:` | Filter by location |
-| `manager:` | Filter by manager employee ID |
-| `employee_type:` | Filter by employee type |
+| `division:` | Filter by division |
+| `business_unit:` | Filter by business unit |
+| `cost_center:` | Filter by cost center |
+| `company:` | Filter by group company |
+| `job:` | Filter by job title |
+| `job_level:` | Filter by job level |
+| `employee_job_level:` | Filter by employee-scoped job level |
+| `employee_location:` | Filter by employee-scoped location |
+| `employee_manager:` | Filter by employee-scoped manager |
+
+For employee-directory lookups by name, email, title, or direct manager, use Omni's people search rather than an inline document operator.
 
 ### AI Assistant Actions
 
 Darwinbox actions are grouped by module:
 
-| Module | Actions |
-|--------|---------|
-| Employee self-service (available) | Get my profile, leave balance, holiday calendar, leave requests, attendance, and timesheet; apply or revoke leave; find an employee |
+| Module | Available actions |
+|--------|-------------------|
+| Directory | `find_employee` — query the Darwinbox employee master by name, employee ID, email, or department and return approved profile fields |
+| Employee self-service | `get_my_profile`, `get_my_leave_balance`, `get_holiday_calendar`, `get_my_leave_requests`, `get_my_pending_tasks`, `get_my_attendance`, `get_my_timesheet`, `apply_my_leave`, `revoke_my_leave` |
+| Manager workflows | `list_pending_leave_approvals`, `get_team_leave_calendar`, `approve_leave_request`, `reject_leave_request` |
 
-All available actions are employee-scoped: the connector resolves the authenticated Omni user's email to their Darwinbox employee record (`company_email_id` match). Identity parameters are rejected — you cannot act on behalf of another employee, and you cannot read another employee's leave/attendance data.
+Self-service actions resolve the authenticated Omni user's email to their Darwinbox employee record (`company_email_id` match), and identity parameters are rejected. Manager actions first verify that the caller has direct reports; approval and rejection actions can target only those direct reports. The source must not be read-only for write actions, and writes require confirmation in interactive chat.
 
 <Note>
-Darwinbox has no per-user OAuth. Actions use the org-wide credential, and connector-manager automatically falls back to it when a user has no per-user credential. Every caller must still match a real Darwinbox employee in the directory.
+Darwinbox has no per-user OAuth. Actions use the org-wide credential, and connector-manager automatically falls back to it when a user has no per-user credential. Self-service and manager actions still resolve the caller against the directory. `find_employee` is a directory lookup and does not require the caller to be an employee, but it remains subject to the configured participant policy.
 </Note>
 
-### Actions Coming Shortly (pending testing)
+### Actions Not Currently Exposed
 
-The following actions are fully implemented but kept switched off until they are validated:
+The following registered actions remain disabled. They are not included in the connector manifest and are rejected at dispatch:
 
-| Module | Actions | Status |
-|--------|---------|--------|
-| Manager workflows | List pending leave approvals, team leave calendar, team attendance exceptions, direct-report profiles, approve/reject leave requests | Pending authorization + typing review |
-| Reports | Fetch report IDs, run report | Pending `allowed_report_ids` enforcement |
-| Attendance | Regularize my attendance | Low priority |
-| ATS | List jobs, job details, candidates, tag/reject candidate, create/archive requisition | Pending audience policy review |
-| HR operations | Employee history, add/activate pending employees, update/deactivate/reactivate employees, upload employee documents | Kept off by design — sensitive admin operations |
-
-These are not exposed in the manifest and are rejected at dispatch until enabled.
+| Module | Actions |
+|--------|---------|
+| Employee self-service | `regularize_my_attendance` |
+| Manager workflows | `get_team_attendance_exceptions`, `get_direct_report_profile` |
+| Reports | `fetch_report_ids`, `run_report` |
+| ATS | `list_jobs`, `get_job_detail`, `get_candidates`, `tag_candidate`, `reject_candidate`, `create_requisition`, `archive_requisition` |
+| HR operations | `fetch_employee_history`, `add_pending_employee`, `activate_pending_employee`, `update_employee_record`, `update_employment_details`, `deactivate_employee`, `reactivate_employee`, `upload_employee_document` |
 
 ## Removing the Integration
 
@@ -147,7 +161,7 @@ These are not exposed in the manifest and are rejected at dispatch until enabled
   </Accordion>
 
   <Accordion title="Actions are unavailable">
-    Check read-only mode, the participant mode/allowlist, and whether the caller's email matches a Darwinbox employee. Actions fail with "no Darwinbox employee found for caller email" when there is no match.
+    Check the participant mode/allowlist and whether the action is currently exposed. For write actions, also check read-only mode. Self-service and manager actions fail with "no Darwinbox employee found for caller email" when the caller's email does not match the directory; `find_employee` does not require that match.
   </Accordion>
 </AccordionGroup>
 
@@ -155,11 +169,11 @@ These are not exposed in the manifest and are rejected at dispatch until enabled
 
 - **Read-only mode**: The connector is read-only by default. While enabled, no write operation (e.g. apply/revoke leave) can change data in Darwinbox. Disable read-only only after configuring participant and action authorizations.
 - **Participants**: By default every authenticated Omni user can invoke actions. An allowlist (opt-in) restricts actions to specific participant emails.
-- **Identity cannot be spoofed**: Identity is derived from the authenticated Omni user's email, matched against the Darwinbox employee directory. Identity parameters on actions are rejected.
-- **Field allowlisting**: A fixed approved field set (name, employee ID, company email, department, designation, office location, manager, employee type, cost center, work country, grade, band, confirmation status, employment dates) is the maximum the connector ever writes. Compensation, personal, financial, and other sensitive fields are excluded.
+- **Identity cannot be spoofed**: Self-service identity is derived from the authenticated Omni user's email, matched against the Darwinbox employee directory, and identity parameters are rejected. Manager actions accept a target employee only after verifying that the employee directly reports to the caller.
+- **Field allowlisting**: A fixed approved field set (name, employee ID, company email, department, designation, office location, manager, employee type, cost center, work country, grade, band, confirmation status, employment dates, phone, and top department) is the maximum the connector ever writes. Compensation, personal, financial, and other sensitive fields are excluded.
 - **Credential security**: Darwinbox credentials are encrypted at rest. Use a dedicated integration account with access only to the required API endpoints.
 - **Write confirmation**: All write operations require explicit user confirmation in the AI assistant.
-- **Kill switch**: Administrators can disable Darwinbox actions at the source level.
+- **Kill switch**: Administrators can disable the Darwinbox source to remove its actions from the assistant.
 - **Token rotation**: Rotate API keys, passwords, and client secrets according to your Darwinbox security policy.
 
 ## What's Next

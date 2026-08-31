@@ -11,7 +11,7 @@ Omni offers two modes for finding information. Toggle between them using the ico
 
 ## Chat Mode
 
-Use Chat mode when you want AI-synthesized answers with citations. The assistant searches your sources, reads relevant documents, and provides a coherent response.
+Use Chat mode when you want AI-synthesized answers with citations. The assistant searches your sources, can look up people in the directory, and can recall your previous chats when the answer is not in the workplace index.
 
 <Frame caption="Chat mode shows the AI's reasoning and provides answers with citations">
   <img src="/images/omni-ai-1.png" alt="Omni Chat Mode" />
@@ -20,6 +20,8 @@ Use Chat mode when you want AI-synthesized answers with citations. The assistant
 **Best for:**
 - Questions that span multiple documents
 - Summarizing information
+- Looking up a colleague's role, department, or manager
+- Recalling a decision or answer from one of your previous chats
 - Follow-up questions in a conversation
 
 ## Search Mode
@@ -39,9 +41,18 @@ Use Search mode when you want direct links to documents. Results are ranked by r
 | "Summarize our refund policy" | "employee handbook" |
 | "How do I set up SSO?" | "SSO configuration doc" |
 
+## Chat-Only Lookups
+
+Chat can use capabilities that are separate from the document index:
+
+- **People directory**: Ask about a colleague by name, email, title, department, office, or manager. Directory records contain organization-visible fields and are separate from document permissions.
+- **Chat history**: Ask the assistant to find and read your own previous Omni conversations when the information is not available in connected workplace sources. Chat history is scoped to the current user.
+
+These are separate capabilities rather than ordinary document searches.
+
 ## Filters and Operators
 
-Both modes accept the same [search operators](/user-guide/search#search-operators) — `in:`, `type:`, `by:`, `before:`, `after:` — plus connector-provided operators such as Slack `channel:` or Jira/GitHub `status:`. The filter panel (source, content type, author, date range) applies the same underlying filters. In chat mode, you can also ask the assistant to apply filters in natural language (e.g. "find recent engineering docs in Confluence"), and it will translate them into tool-level filters on your behalf.
+Both modes accept the same [search operators](/user-guide/search#search-operators) — `in:`, `type:`, `by:`, `before:`, and `after:` — plus connector-provided operators such as `from:` for email sources, Slack `channel:`, or Jira/GitHub `status:`. The filter panel (source, content type, author, date range) applies the same underlying filters. In chat mode, you can also ask the assistant to apply filters in natural language (e.g. "find recent engineering docs in Confluence"), and it will translate them into tool-level filters on your behalf.
 
 ## File Attachments (Chat Only)
 

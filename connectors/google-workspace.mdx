@@ -20,12 +20,12 @@ The Google Workspace connector enables Omni to index and search content from you
 
 ### How It Works
 
-1. A service account with domain-wide delegation accesses Google Workspace APIs (or, for shared drives, a plain service account syncs them directly; see [Service Account Direct (Shared Drives)](#service-account-direct-shared-drives-no-domain-wide-delegation))
-2. The connector syncs content based on user permissions
+1. Organization-wide sources use a service account with domain-wide delegation; a plain service account can sync selected shared drives directly (see [Service Account Direct (Shared Drives)](#service-account-direct-shared-drives-no-domain-wide-delegation)). Personal connections use the user's Google OAuth authorization.
+2. The connector syncs content within the configured Drive scope and source permissions
 3. Permission inheritance ensures users only see content they have access to in Google Workspace
 
 <Note>
-The connector uses read-only access. Omni cannot modify any content in your Google Workspace.
+Google Workspace syncing uses read-only access. Some agent actions can request separate user OAuth authorization for write-capable Google APIs; see [User OAuth for Tools](#user-oauth-for-tools).
 </Note>
 
 ## Prerequisites
@@ -133,27 +133,35 @@ If Gmail or Google Chat access is not needed, exclude the corresponding Gmail or
 Your Google Workspace connector is now configured. Initial indexing may take a while, depending on the amount of content in your Google account.
 </Check>
 
+## Personal Google OAuth
+
+After an admin configures the Google OAuth client under **Settings** → **Integrations** → **OAuth Apps**, users can connect their own Google account from **My Integrations** → **Connect your Google account**. OAuth can create personal **Google Drive** and **Gmail** sources using read-only Google scopes; it does not require domain-wide delegation or Google Workspace admin scopes.
+
+A personal Drive source starts in a pending state until its owner chooses either **Entire Drive** or **Selected folders**. Folder discovery can include the user's My Drive, accessible shared drives, and folders beneath them. Sync runs with that user's credential and indexes only content the account can access.
+
 ---
 
 ## Service Account Direct (Shared Drives, no Domain-Wide Delegation)
 
-The setup dialog has two tabs: **Domain-wide delegation** (the flow above) and **Shared drive (no DWD)**. The second tab is Drive-only and uses a plain service account to sync selected shared drives with their inherited ACLs. It needs no domain-wide delegation, no Admin SDK scopes, and no `sub` impersonation.
+The setup dialog has two tabs: **Domain-wide delegation** (the flow above) and **Shared drive (no DWD)**. The second tab is Drive-only and uses a plain service account to sync selected shared drives with their effective permissions. It needs no domain-wide delegation or `sub` impersonation, but it does require the Admin Directory group-read scope for group membership sync.
 
 ### Google-Side Setup
 
 1. Create a service account key (**IAM & Admin** → **Service Accounts** → **Keys**)
-2. In each shared drive → **Manage members**, add the service account email (`<name>@<project>.iam.gserviceaccount.com`) as **Content manager** (`fileOrganizer`) or **Manager** (`organizer`). Without one of these roles the service account cannot read the drive's ACLs, and the connector will not sync the drive
-3. Verify your Workspace external-sharing policy permits adding `*.iam.gserviceaccount.com` to shared drives. The service account is an external principal, so a scoped OU / trust-rule exception may be needed. If the policy cannot allow the service account at all, use OAuth or domain-wide delegation instead
+2. Ensure the service account itself can list Workspace groups and group members through the Admin SDK without impersonation, for example through an appropriate customer-level admin role. Omni validates this access before creating the source
+3. In each shared drive → **Manage members**, add the service account email (`<name>@<project>.iam.gserviceaccount.com`) as **Content manager** (`fileOrganizer`) or **Manager** (`organizer`). Without one of these roles the service account cannot read the drive's ACLs, and the connector will not sync the drive
+4. Verify your Workspace external-sharing policy permits adding `*.iam.gserviceaccount.com` to shared drives. The service account is an external principal, so a scoped OU / trust-rule exception may be needed. If the policy cannot allow the service account at all, use OAuth or domain-wide delegation instead
 
 ### Behavior
 
-- Only the `drive.readonly` scope is used; the source config selects this mode with `auth_mode: "service_account_direct"` and one or more `folder_path_filters` entries of kind `shared_drive_root`
-- Documents carry the drive-level member list as permissions (`public`/`users`/`groups`); the service account's own email is excluded
-- ACLs are fingerprinted each run; a membership change triggers a full drive re-traversal so existing documents get the new ACLs
-- Polling only; no webhook registration. Google Groups on the drive map to `groups`, but group members are undergranted in v1 (group membership comes from Admin SDK sync, which is unavailable here). Prefer drives with direct user/domain/anyone members
-- Per-file overrides outside the drive are not resolved; drive-level ACLs apply. Switching an existing domain-wide-delegation source to service-account-direct is not supported; create a new source instead
+- `drive.readonly` and `admin.directory.group.readonly` are required; the source config selects this mode with `auth_mode: "service_account_direct"`, a Workspace `domain`, and one or more `folder_path_filters` entries of kind `shared_drive_root`
+- The drive member list supplies each document's baseline `public`/`users`/`groups` permissions; the service account's own email is excluded
+- Effective permissions mirror Google's shared-drive model: direct grants on ancestor folders and files are added, and a limited-access folder boundary replaces inherited access with drive organizers plus direct grants at that boundary
+- Drive and relevant folder ACLs are fingerprinted; a change triggers a full drive re-traversal so existing documents get the new permissions
+- Polling only; no webhook registration. Google Groups on the drive map to `groups`. Setup verifies that the service account can list Workspace groups and members, and the connector emits group-membership events during sync. If group sync later fails, group-granted documents are visible only to users whose memberships are supplied by another source
+- Switching an existing domain-wide-delegation source to service-account-direct is not supported; create a new source instead
 
-The setup dialog validates the service account's role on every selected drive before the source is created, and the drive settings page repeats that validation before Save.
+The setup dialog validates Workspace group/member access and the service account's role on every selected drive before the source is created, and the drive settings page repeats the shared-drive access validation before Save.
 
 ## Managing the Integration
 
@@ -167,17 +175,15 @@ When Google Chat is enabled, Omni indexes accessible spaces and messages as a se
 
 ### Drive Folder Filtering
 
-For domain-wide delegated Google Drive sources, admins can restrict indexing to specific shared drives or top-level folders. This lets you exclude personal drives or focus on team drives without indexing everything.
+Drive indexing scope depends on how the source is authenticated:
 
-**During setup**, after entering your service account credentials, the setup dialog shows a folder selector where you can choose the shared drives or folders to include. If no folders are selected, all accessible content is indexed. For service-account-direct sources, the selected shared drives define the scope.
+- **Domain-wide delegation**: Admins can select shared drives or folders within them. If no folders are selected, all content available through the source is indexed. Personal My Drive folder scopes are not supported for service-account sources; use personal OAuth instead.
+- **Personal Google OAuth**: The account owner can choose **Entire Drive** or selected folders from My Drive and accessible shared drives. The owner manages this scope from **My Integrations**.
+- **Service-account direct**: The source must select at least one whole shared drive. Folder-level restrictions are not supported in this mode.
 
-**For existing sources**, navigate to **Settings** → **Integrations**, find the Drive source, and click **Settings**. The folder selector is available in the source configuration.
+For existing organization sources, navigate to **Settings** → **Integrations**, find the Drive source, and click **Settings**. For personal sources, open **My Integrations** and choose **Manage folders** or **Choose folders** on the Drive connection.
 
-<Note>
-Folder filtering is only available for domain-wide-delegation sources; OAuth-authenticated Drive sources index all accessible content and cannot be scoped by folder. Service-account-direct sources are scoped to the selected shared drives by construction.
-</Note>
-
-When folders are selected, the connector enforces the scope during both full and incremental syncs using cached ancestry checks. Deselecting all folders restores the index-all behavior.
+When a scope is selected, the connector enforces it during full and incremental syncs using ancestry checks. Changing a scope starts a full sync so newly selected content is discovered; files removed from a selection may remain searchable until cleanup completes. Deselecting folders in a mode that permits an empty selection restores index-all behavior.
 
 ### User OAuth for Tools
 

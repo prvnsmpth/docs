@@ -1,18 +1,18 @@
 ---
 title: "Welcome to Omni"
-description: "Open-source workplace AI agent platform"
+description: "Open-source, self-hosted AI agent for company-wide work"
 ---
 
 ## What is Omni?
 
-Omni is an **open-source workplace AI agent platform**. It connects your company's apps, creates a shared context and tool layer over workplace knowledge, and lets agents search, reason, and act across your organization.
+Omni is an **open-source, self-hosted AI agent for company-wide work**. It connects your company's apps, creates a shared context and tool layer over workplace knowledge, and lets agents search, reason, and carry out supported actions across your organization while respecting existing permissions.
 
 <CardGroup cols={2}>
   <Card title="Unified Search" icon="magnifying-glass">
     Search across Google Workspace, Google Chat, Google Ads, Microsoft 365, Slack, JIRA, Confluence, Darwinbox, Nextcloud, Paperless-ngx, and more from a single interface
   </Card>
   <Card title="AI Assistant" icon="robot">
-    Ask questions and get answers with citations from your connected data sources
+    Ask questions with citations, analyze information, and carry out supported actions
   </Card>
   <Card title="Self-hosted" icon="server">
     Deploy on your infrastructure with full data control and privacy
@@ -24,11 +24,12 @@ Omni is an **open-source workplace AI agent platform**. It connects your company
 
 ## Why Omni?
 
-- **Simple Architecture**: Greatly reduced operational complexity. See [Architecture](/architecture) for more details.
-- **Open Source**: Full transparency and community-driven development.
-- **Self-hosted**: Your data never leaves your infrastructure.
-- **Cost-effective**: Significantly more affordable than enterprise alternatives.
-- **Extensible**: Build custom connectors and modify to fit your needs.
+- **Cross-tool execution**: Gather context and carry out supported actions across connected company systems.
+- **Grounded answers**: Answer questions using company context and show the sources behind each response.
+- **Simple architecture**: Use Postgres for application data, full-text search, semantic search, and queues. See [Architecture](/architecture) for more details.
+- **Self-hosted by design**: Run Omni in your cloud, on-premises, or an isolated environment.
+- **Flexible models**: Use Anthropic, OpenAI, Gemini, AWS Bedrock, Vertex AI, Azure AI Foundry, or an OpenAI-compatible endpoint.
+- **Extensible**: Connect MCP tools or build company-specific integrations with the Python or TypeScript SDKs.
 
 ## Getting Started
 

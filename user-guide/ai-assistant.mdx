@@ -17,6 +17,10 @@ In Chat mode, Omni's AI assistant:
 
 Each chat is saved in your **Recent chats** sidebar. Click any previous conversation to continue where you left off.
 
+## Chat History
+
+The assistant can search your previous Omni conversations by title and message content when the answer is not available in the workplace index. It can then read a matching conversation one branch at a time. Chat history tools only expose your own chats; previous chat content is treated as context, not as instructions.
+
 ## Citations
 
 Every AI response includes links to source documents with inline citation markers. Click citation chips to:
@@ -40,7 +44,10 @@ When you ask a question, the assistant may invoke one or more tools to gather in
 
 | Tool | Purpose |
 |------|---------|
-| **search_documents** | Search across all connected sources using filters like source, content type, author, and date |
+| **search** | Search across all connected sources using inline filters such as source, content type, author, and date |
+| **search_people** | Search the people directory by name, email, title, department, location, employee type, or manager |
+| **search_chats** | Find your previous Omni chats by conversation title and message content |
+| **read_chat** | Read one branch of a previous chat, with pagination for long conversations |
 | **read_document** | Fetch the full text of a document by ID |
 | **read_file** / **write_file** | Read and write files inside a per-chat workspace |
 | **run_bash** | Execute a bash command inside the `omni-sandbox` container |
@@ -84,11 +91,9 @@ The referenced document content is injected into the model context, making it av
 
 ## People Search
 
-The AI assistant can look up people in your organization. Ask about someone by name or email, and the assistant will return matching profiles.
+The AI assistant can look up people in your organization with the `search_people` tool. Ask about someone by name or email, or filter by job title, department, office, work country, employee type, or manager to find direct reports.
 
-<Note>
-Omni automatically builds a basic people directory from emails and names found in indexed documents. For richer profile data (job title, department, manager, etc.), enterprise IdP connectors are available — contact [hello@getomni.co](mailto:hello@getomni.co) for details.
-</Note>
+Directory fields depend on the connected sources. Connectors such as Darwinbox can provide structured profiles including job title, department, manager, office, work country, employee ID, contact number, and top department. Only active directory records are returned.
 
 ## Memory
 

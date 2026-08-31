@@ -21,7 +21,15 @@ When you search, Omni:
    - You belong to one of the document's listed groups
 3. Returns only content you're authorized to view
 
-The same permission filter applies to the AI assistant's search tool — it cannot retrieve or cite any document you wouldn't see in Search.
+The same permission filter applies to the AI assistant's `search` tool — it cannot retrieve or cite any document you wouldn't see in Search. People-directory lookups and chat-history lookups are separate capabilities with the scopes described below.
+
+## People Directory
+
+The people directory is separate from indexed documents. The `search_people` capability searches active directory records and can return organization-visible profile fields supplied by connectors, such as a person's title, department, manager, or office. It does not use a document's `public`/`users`/`groups` permission record.
+
+## Chat History
+
+`search_chats` and `read_chat` expose only the current user's previous Omni chats. A user cannot use them to read another user's conversations, and chat content is treated as untrusted context rather than instructions.
 
 ## FAQ
 

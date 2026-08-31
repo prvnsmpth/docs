@@ -25,19 +25,19 @@ AGENTS_ENABLED=true
 
 | Type | Scope | Description |
 |------|-------|-------------|
-| **User Agent** | Personal | Runs on behalf of a single user, scoped to their allowed sources |
+| **User Agent** | Personal | Runs with the creator's document permissions and selected connector capabilities |
 | **Org Agent** | Organization | Runs with access to all data, with an explicit action whitelist |
 
 ### User Agents
 
-User agents are personal — they run with the permissions of their creator and can only access sources the user has specified. Useful for recurring personal tasks like weekly summaries or monitoring specific topics.
+User agents are personal — document search uses the permissions of their creator. The **App Access** selections constrain source-specific connector and MCP capabilities; unified search can still use any indexed source the creator is permitted to read. User agents are useful for recurring personal tasks like weekly summaries or monitoring specific topics.
 
 ### Org Agents
 
-Org agents have broader access across all connected data sources. They use an action whitelist to control which tools they can use (e.g., search, people lookup, email sending). Only admins can create org agents.
+Org agents have broader access across all connected data sources. Core read-only tools such as search and people lookup remain available; an action whitelist controls optional capabilities such as email sending and connector actions. Only admins can create org agents.
 
 <Note>
-Any user can open an **interactive chat** with any agent (user or org) from the agent's detail page — not just the creator, and not just for org agents. The scheduled background runs still execute with the creator's permissions; interactive chat runs with the viewer's own permissions, so results in interactive sessions are always filtered by what the viewing user is allowed to see.
+Regular users see and can open an **interactive chat** only with user agents they created. Admins can also access and chat with organization agents; another user's personal agent remains owner-only. Scheduled user-agent searches use the creator's document permissions, while scheduled org-agent searches use organization scope.
 </Note>
 
 ## Available Tools
@@ -46,7 +46,10 @@ Agents can use the following tools during execution:
 
 | Tool | Description |
 |------|-------------|
-| **search_documents** | Search across connected sources using the same index as the UI |
+| **search** | Search across connected sources using the same index as the UI |
+| **search_people** | Search the people directory by name, email, title, department, location, employee type, or manager |
+| **search_chats** | For user agents, find the creator's previous Omni chats by title and message content |
+| **read_chat** | For user agents, read one branch of a previous chat, with pagination for long conversations |
 | **read_document** | Fetch full text of a document (emails, Slack threads, Jira tickets, etc.) by ID |
 | **read_file** / **write_file** | Read and write files inside the sandbox workspace |
 | **run_bash** | Execute a bash command inside the sandbox |
@@ -57,9 +60,9 @@ Agents can use the following tools during execution:
 | **Connector actions** | Source-specific actions exposed by connectors, including MCP-backed resources/prompts and provider API actions |
 
 <Note>
-Unlike interactive chat, background agents run without a human in the loop, so **there is no per-tool approval prompt**. Instead, what an agent is allowed to do is decided at creation time: org agents have an `allowed_actions` whitelist that controls which tools are even registered (for example, `send_email` or a connector action is only available if it was added to the whitelist), and user agents have an `allowed_sources` list that scopes the search, document, and connector-action tools to specific connected sources.
+Unlike interactive chat, background agents run without a human in the loop, so **there is no per-tool approval prompt**. Instead, what an agent is allowed to do is decided at creation time: org agents have an `allowed_actions` whitelist that controls which optional actions are registered (for example, `send_email` or a connector action is only available if it was added to the whitelist), and user agents have an `allowed_sources` list that scopes connector and MCP capabilities to specific connected sources. Document search remains permission-filtered to the creator rather than restricted by this list.
 
-Connector actions that require per-user OAuth need the relevant user credential to exist before a background run can use them; background runs cannot pause for a connection prompt the way interactive chat can. Web tools require providers to be configured in **Settings** → **Web Providers**; fetches reject localhost, private/internal IP targets, and domains or URL prefixes on the admin blocklist.
+`search_chats` and `read_chat` use the creator's user context. They can read a user agent creator's own previous chats, but scheduled org-agent runs have no user context and cannot access an individual user's chat history. Connector actions that require per-user OAuth need the relevant user credential to exist before a background run can use them; background runs cannot pause for a connection prompt the way interactive chat can. Web tools require providers to be configured in **Settings** → **Web Providers**; fetches reject localhost, private/internal IP targets, and domains or URL prefixes on the admin blocklist.
 </Note>
 
 <Note>
