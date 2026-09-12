@@ -31,6 +31,22 @@ The people directory is separate from indexed documents. The `search_people` cap
 
 `search_chats` and `read_chat` expose only the current user's previous Omni chats. A user cannot use them to read another user's conversations, and chat content is treated as untrusted context rather than instructions.
 
+## Source-Specific Permissions
+
+Most connectors mirror a source's own access model. A few behaviors are worth calling out:
+
+| Source | Permission behavior |
+|--------|---------------------|
+| **Salesforce** | Document permissions mirror record ownership, role hierarchy (when *Grant Access Using Hierarchies* is enabled), sharing rules and manual shares, and org-wide defaults. Only active users with an email address receive grants, and only objects explicitly marked public-read are visible to everyone |
+| **Windshift** | Personal source — each user's sync uses their own credential and indexed items are visible only to that user |
+| **Atlassian (Rovo MCP)** and **Salesforce MCP** | MCP-powered actions run with the authorizing user's own provider identity, not a shared service account, so tools can only see and change what that user can |
+
+Users without a valid per-user credential for an MCP-backed connector simply cannot use its MCP actions until they authorize the provider.
+
+## Projects
+
+Projects are personal workspaces, not a sharing mechanism. Project instructions only shape the model's behavior, and context documents must be documents you can already read. The assistant's search inside a project is still permission-filtered, so a project never widens access beyond what you already have. See [Projects](/user-guide/projects).
+
 ## FAQ
 
 <AccordionGroup>

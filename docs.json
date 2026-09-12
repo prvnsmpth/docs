@@ -40,6 +40,7 @@
           "connectors/slack",
           "connectors/github",
           "connectors/hubspot",
+          "connectors/salesforce",
           "connectors/darwinbox",
           "connectors/notion",
           "connectors/fireflies",
@@ -67,6 +68,7 @@
         "pages": [
           "user-guide/chat-vs-search",
           "user-guide/ai-assistant",
+          "user-guide/projects",
           "user-guide/search",
           "user-guide/access-control"
         ]

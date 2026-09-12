@@ -62,6 +62,8 @@ Navigate to **Settings** → **Integrations** to manage data sources, OAuth app 
 
 The OAuth Apps tab also shows the shared redirect URI to register with providers that use Omni's generic OAuth flow.
 
+Some native connectors expose MCP tools as source-scoped actions. Atlassian (Rovo MCP) and Salesforce both configure their per-user OAuth client on the source's own settings page — for example, **Configure MCP OAuth client** on the Salesforce source — rather than on the OAuth Apps tab. Each user then authorizes the provider individually before the MCP tools become available to them.
+
 <Frame caption="The Integrations page shows connected sources and available connectors">
   <img src="/images/omni-connectors-1.png" alt="Omni Integrations" />
 </Frame>

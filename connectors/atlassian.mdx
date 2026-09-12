@@ -101,6 +101,18 @@ Your Atlassian connector is now configured. Initial indexing may take a while de
 
 Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
+### Rovo MCP Actions
+
+The connector includes a native integration with Atlassian's Rovo MCP server. After a user authorizes their own Atlassian account, Rovo's tools become source-scoped Omni actions that run with **that user's** Atlassian identity rather than the indexing service account.
+
+- Omni registers itself as a public OAuth client with Rovo, uses S256 PKCE, and binds every token to the Rovo MCP resource — there is no client secret to configure. Because Rovo's OAuth flow has no userinfo endpoint, Omni binds the authorization to the signed-in Omni session.
+- Read tools request `read:confluence-content.all` and `read:jira-work`. Write tools request the matching `write:confluence-content` / `write:jira-work` scope and require explicit confirmation in chat.
+- Write and destructive tools are withheld when the source is read-only, and every MCP-backed action is validated against the live tool catalog before it runs.
+
+<Note>
+Rovo MCP requires each user to authorize Atlassian separately. If a user has no per-user credential, the MCP actions are unavailable to them until they connect.
+</Note>
+
 ### Rotating API Tokens
 
 It's recommended to rotate API tokens periodically for security.

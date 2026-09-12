@@ -17,6 +17,10 @@ In Chat mode, Omni's AI assistant:
 
 Each chat is saved in your **Recent chats** sidebar. Click any previous conversation to continue where you left off.
 
+## Projects
+
+Projects group related chats together with standing instructions and context documents. Every chat in a project automatically inherits the project's instructions, and attached documents stay available as context across all of its conversations. Open **Projects** in the sidebar to create one, and see [Projects](/user-guide/projects) for details.
+
 ## Chat History
 
 The assistant can search your previous Omni conversations by title and message content when the answer is not available in the workplace index. It can then read a matching conversation one branch at a time. Chat history tools only expose your own chats; previous chat content is treated as context, not as instructions.
@@ -49,7 +53,7 @@ When you ask a question, the assistant may invoke one or more tools to gather in
 | **search_chats** | Find your previous Omni chats by conversation title and message content |
 | **read_chat** | Read one branch of a previous chat, with pagination for long conversations |
 | **read_document** | Fetch the full text of a document by ID |
-| **read_file** / **write_file** | Read and write files inside a per-chat workspace |
+| **read_file** / **write_file** / **edit_file** | Read, write, and edit files inside a per-chat workspace |
 | **run_bash** | Execute a bash command inside the `omni-sandbox` container |
 | **run_python** | Execute a Python snippet inside the `omni-sandbox` container |
 | **send_email** | Draft and send email (via the configured email provider) |
@@ -77,6 +81,16 @@ You can attach ad-hoc files directly to a chat message by clicking the attach bu
 <Note>
 Attachments are stored using the same content-storage backend as indexed documents (Postgres by default, or S3 if configured). They remain available until you delete them.
 </Note>
+
+## Artifacts
+
+When the assistant creates a file in the sandbox — a spreadsheet, document, PDF, or chart — it can present it to you as an **artifact**. Artifacts appear as chips in the chat:
+
+- **Images** render inline in the conversation.
+- **Documents and other files** (PDF, Word, Excel, HTML, text) open in a resizable side pane with a type-appropriate viewer. Click the artifact chip to open or close the pane, and drag the splitter to resize it.
+- Each artifact is pinned to the **version** that was presented, so later edits to the same file do not change what you're viewing. The version you saw when the card was created stays available.
+
+You can download any artifact from the pane header.
 
 ## Document References
 

@@ -51,7 +51,7 @@ Agents can use the following tools during execution:
 | **search_chats** | For user agents, find the creator's previous Omni chats by title and message content |
 | **read_chat** | For user agents, read one branch of a previous chat, with pagination for long conversations |
 | **read_document** | Fetch full text of a document (emails, Slack threads, Jira tickets, etc.) by ID |
-| **read_file** / **write_file** | Read and write files inside the sandbox workspace |
+| **read_file** / **write_file** / **edit_file** | Read, write, and edit files inside the sandbox workspace |
 | **run_bash** | Execute a bash command inside the sandbox |
 | **run_python** | Execute a Python snippet inside the sandbox |
 | **send_email** | Send an email via the configured email provider (org agents only) |
@@ -66,7 +66,7 @@ Unlike interactive chat, background agents run without a human in the loop, so *
 </Note>
 
 <Note>
-`run_bash` and `run_python` execute inside the `omni-sandbox` container, which is isolated from the rest of your infrastructure. The sandbox has a preloaded set of CLI tools (including an Excel-to-text converter) and disposable file storage per run.
+`run_bash` and `run_python` execute inside the `omni-sandbox` container, which is isolated from the rest of your infrastructure. The sandbox has a preloaded set of CLI tools (including an Excel-to-text converter) and disposable file storage per run. The Python runtime also includes `pandas`, `numpy`, `openpyxl`, `xlsxwriter`, `python-docx`, `python-pptx`, `reportlab`, and `pypdf`, so agents can create Word, PowerPoint, Excel, and PDF files as artifacts. Files written to a chat's workspace are versioned automatically, so older versions are preserved.
 </Note>
 
 ## Configuration
