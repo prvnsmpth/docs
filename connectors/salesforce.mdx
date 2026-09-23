@@ -3,11 +3,18 @@ title: "Salesforce"
 description: "Connect Salesforce CRM to Omni for search, permissions, actions, and MCP tools"
 ---
 
-The Salesforce connector indexes CRM records into Omni with Salesforce's sharing model mirrored into document permissions. It also exposes native CRM actions and the official Salesforce MCP server, so the assistant can both search indexed records and act on Salesforce live with the signed-in user's own Salesforce identity.
+Salesforce supports two setup modes:
+
+- **Sync + actions/MCP** syncs CRM records into Omni, mirrors Salesforce sharing as document permissions, and can expose native Salesforce actions and per-user MCP tools.
+- **MCP-only** exposes Salesforce's discovered MCP actions through each user's live Salesforce authorization. It does **not** sync or index Salesforce records.
+
+Choose MCP-only when you need live Salesforce queries and actions without creating an Omni record index. Choose sync + actions/MCP when you also need indexed-record search, Salesforce permission inheritance, search operators, or native actions.
 
 ## Overview
 
-### What We Sync
+### Sync-enabled mode
+
+The sync-enabled connector indexes these CRM records:
 
 | Object | Content |
 |--------|---------|
@@ -18,21 +25,22 @@ The Salesforce connector indexes CRM records into Omni with Salesforce's sharing
 | Cases | Case number, subject, status, priority, type, origin, related account and contact |
 | Tasks | Subject, status, priority, activity date, and related records |
 
-Alongside those records the connector syncs the directory data needed to resolve permissions — `User`, `Group`, `GroupMember`, and `UserRole` — and the per-object share tables (`AccountShare`, `ContactShare`, `OpportunityShare`, `LeadShare`, `CaseShare`). Deletions are reconciled from Salesforce's deleted-records API.
+Alongside those records, sync also reads the directory data needed to resolve permissions — `User`, `Group`, `GroupMember`, and `UserRole` — and the per-object share tables (`AccountShare`, `ContactShare`, `OpportunityShare`, `LeadShare`, `CaseShare`). Deletions are reconciled from Salesforce's deleted-records API.
 
 <Note>
 Accounts, contacts, and the other CRM records are indexed as documents, not as people-directory entries. Salesforce users are synced into the people directory, so to look someone up by name, email, or title, ask the assistant in chat — it queries the directory with its `search_people` tool.
 </Note>
 
-### How It Works
+### How it works
 
-1. The native connector authenticates to your org with an **External Client App JWT bearer flow** using a dedicated integration user. It mints and refreshes its own short-lived access tokens — no password or security token is required.
-2. Records and their share metadata are synced, and Salesforce's ownership, role-hierarchy, sharing-rule, and public-read semantics are translated into Omni permissions.
-3. The companion **MCP OAuth client** is what lets users **act on Salesforce through Omni** rather than only search it. It is configured once per Salesforce source, and each Omni user then authorizes their own Salesforce account so the assistant can make live MCP/API calls against the org with that user's own Salesforce identity and permissions — for example running an ad-hoc SOQL query that the synced records can't answer, or invoking the write-capable tools enabled for the source. MCP never falls back to the org JWT credential, so a user who hasn't authorized Salesforce has no MCP access.
+- **Sync + actions/MCP:** the native connector authenticates with an External Client App JWT bearer flow as a dedicated integration user. It syncs records and sharing metadata, while native actions use the org JWT credential. MCP actions use a separate source-scoped OAuth client and each user's own Salesforce OAuth credential.
+- **MCP-only:** Omni creates an active Salesforce source with sync disabled and an MCP-only action policy. The setup administrator authorizes Salesforce immediately; Omni provider-verifies that credential, binds the source to the Salesforce organization, and discovers the MCP catalog. No record sync or indexing occurs.
 
 ## Permissions
 
-Omni mirrors four Salesforce visibility mechanisms:
+### Sync permissions
+
+For sync-enabled sources, Omni mirrors these Salesforce visibility mechanisms:
 
 | Mechanism | Behavior in Omni |
 |-----------|------------------|
@@ -43,44 +51,55 @@ Omni mirrors four Salesforce visibility mechanisms:
 
 Only Salesforce users that are active and have an email address receive grants. Group and role membership is expanded through nested groups with cycle protection, and records owned by a role group no longer grant stale memberships.
 
-The connector ships with four settings enabled by default that affect permission resolution: `sync_users`, `sync_groups`, `sync_shares`, and `grant_access_using_hierarchies`. Groups and share resolution require user data, so disabling `sync_users` also disables sharing and hierarchy resolution. These are stored on the source configuration.
+The connector ships with four settings enabled by default that affect permission resolution: `sync_users`, `sync_groups`, `sync_shares`, and `grant_access_using_hierarchies`. Groups and share resolution require user data, so disabling `sync_users` also disables sharing and hierarchy resolution. These settings apply only to sync-enabled sources.
 
 <Warning>
 If the integration user cannot read `User.UserRoleId`, role hierarchy and role-based sharing cannot be resolved and sync fails with `Required User fields are not queryable: UserRoleId`. See [Troubleshooting](#troubleshooting).
 </Warning>
 
+### MCP-only permissions
+
+MCP-only does not copy Salesforce records or sharing data into Omni. Each Salesforce user needs **API Enabled** and the Salesforce object, field, and record permissions required by the live queries or actions they perform. Those permissions are evaluated by Salesforce for that user's OAuth credential; the setup administrator's credential is not reused for other users.
+
 ## Prerequisites
 
-Before setting up the Salesforce connector:
+All modes require:
 
-- **Omni version** with the Salesforce connector service running (Compose profile or connector name: `salesforce`)
-- **Salesforce administrator access** to create a user, generate a certificate, and create an External Client App
-- **A reachable Omni callback URL** for the per-user OAuth flow (HTTPS for non-local deployments)
-- **A secure location for the RSA private key** — never commit it or paste it into tickets or chat
+- **Omni** with the Salesforce connector service running (Compose profile or connector name: `salesforce`)
+- **Salesforce administrator access** to create an External Client App, configure its OAuth policies, and authorize the setup administrator
+- **An Omni callback URL** reachable by Salesforce. Use the public Omni base URL with this exact path: `https://<your-omni-domain>/api/oauth/callback` (for a local Omni instance, use its local base URL with the same path)
+
+Sync-enabled sources additionally require:
+
+- A dedicated Salesforce integration user with a full Salesforce user license
+- Permission-set access to the objects and sharing data that Omni syncs
+- A secure location for an RSA private key; never commit it or paste it into tickets or chat
+
+MCP-only does **not** require an integration user, certificate, RSA private key, instance URL, or sync interval.
 
 ## Setup
 
-### Step 1: Create a dedicated Salesforce integration user
+### Step 1: Create a dedicated Salesforce integration user (sync-enabled only)
 
-The native connector should not depend on an individual employee's password or OAuth session.
+This step is required only for sync-enabled sources. The native connector should not depend on an individual employee's password or OAuth session.
 
 1. In Salesforce, open **Setup → Users → Users** and select **New User**.
 2. Create a dedicated user, for example `Omni Salesforce Integration`.
 3. Use a **full Salesforce user license** for the sync user. The **Salesforce Integration** user license cannot be granted role-hierarchy or user-visibility permissions, which breaks native sync.
-4. Keep the user active and note its username — you'll enter it in Omni.
+4. Keep the user active and note its username — you'll enter it in Omni in the sync-enabled path.
 
 <Warning>
 A sync user on the Salesforce Integration license cannot resolve `UserRoleId`/`UserRole`, so sync fails by default. Use a full Salesforce user license and grant access with the permission set below.
 </Warning>
 
-### Step 2: Grant the connector read access
+### Step 2: Grant the connector read access (sync-enabled only)
 
-Grant the missing object and system permissions with a permission set:
+This step is required only for sync-enabled sources. Grant the missing object and system permissions with a permission set:
 
-1. **Setup → Users → Permission Sets → New**. Label it e.g. `Omni Connector Read`. Leave **License** empty and save.
-2. **Object Settings → Edit** for each of `Account`, `Contact`, `Opportunity`, `Lead`, `Case`, and `Task`, and enable **Read** and **View All Records**.
-3. **System Permissions → Edit** and enable `API Enabled`, `View All Data`, `View Roles and Role Hierarchy`, and `View All Users`.
-4. **Users → the integration user → Permission Set Assignments** and add the permission set.
+1. **Setup → Users → Permission Sets → New**. Label it, for example, `Omni Connector Read`. Leave **License** empty and save.
+2. Under **Object Settings → Edit** for each of `Account`, `Contact`, `Opportunity`, `Lead`, `Case`, and `Task`, enable **Read** and **View All Records**.
+3. Under **System Permissions → Edit**, enable `API Enabled`, `View All Data`, `View Roles and Role Hierarchy`, and `View All Users`.
+4. Open **Users → the integration user → Permission Set Assignments** and add the permission set.
 
 The `...Share` objects (`AccountShare`, `ContactShare`, `OpportunityShare`, `LeadShare`, `CaseShare`) do not appear in Object Settings and cannot be granted individually. The connector reads them for per-document ACLs, so access must come from the parent object's **View All Records** plus the **View All Data** system permission.
 
@@ -88,9 +107,9 @@ The `...Share` objects (`AccountShare`, `ContactShare`, `OpportunityShare`, `Lea
 The Salesforce Integration user license rejects several permissions the connector's default configuration needs (`View Roles and Role Hierarchy`, `View All Users`, and `View All Data`), and cannot read `UserRoleId`. In that case, configure the source to skip role and share resolution (`grant_access_using_hierarchies: false`, and `sync_shares: false` when the org uses role-based groups). Document permissions then fall back to record ownership and public grants, so share-based access is lost.
 </Accordion>
 
-### Step 3: Generate the JWT key pair
+### Step 3: Generate the JWT key pair (sync-enabled only)
 
-Generate an RSA private key and a matching self-signed public certificate outside the repository:
+This step is required only for sync-enabled sources. Generate an RSA private key and a matching self-signed public certificate outside the repository:
 
 ```bash
 umask 077
@@ -103,127 +122,112 @@ openssl req -new -x509 \
 chmod 600 privatekey.pem
 ```
 
-Keep `privatekey.pem` secret. Only the public certificate (`server.crt`) is uploaded to Salesforce.
+Keep `privatekey.pem` secret. Only the public certificate (`server.crt`) is uploaded to Salesforce in Step 4.
 
 ### Step 4: Create the Salesforce External Client App
 
-#### 4a. Create the app
+An MCP-only administrator can start here. Steps 1–3 are sync-only.
+
+#### 4a. Create the app and callback
 
 1. In Salesforce, open **Apps → External Client Apps → External Client App Manager** and select **New External Client App**.
 2. Set the app name to `Omni`, set the contact email, and keep the distribution state **Local** for an org-local app.
+3. Enable OAuth and set the callback URL to the exact Omni callback URL for your deployment: `https://<your-omni-domain>/api/oauth/callback`. The path is `/api/oauth/callback`; replace only the host with the base URL where users access Omni.
+4. Omni is a server-side confidential client, so save the generated **Client ID/Consumer Key** and **Client Secret**. If Salesforce presents settings for a secret-required authorization-code or web-server token exchange, retain the appropriate secret-required settings. Store both values securely.
 
-<Frame caption="Basic Information for the Omni External Client App">
-  <img src="/images/salesforce/salesforce-external-client-app-settings-basic.png" alt="External Client App Basic Information" />
-</Frame>
+#### 4b. Configure the MCP OAuth scopes
 
-#### 4b. Set the callback URL and OAuth scopes
+For per-user MCP OAuth, select the Salesforce UI permissions that correspond to this exact requested subset:
 
-1. Enable OAuth and set the callback URL to your Omni OAuth callback, e.g. `https://your-omni-domain/api/oauth/callback`.
-2. Add the OAuth scopes required for the integration:
-   - **Access the identity URL service** (`id`, `profile`, `email`, `address`, `phone`)
-   - **Manage user data via APIs** (`api`)
-   - **Manage user data via Web browsers** (`web`)
-   - **Perform requests at any time** (`refresh_token`, `offline_access`)
-   - **Access unique user identifiers** (`openid`)
-   - **Access Salesforce hosted MCP servers** (`mcp_api`)
+- **Access unique user identifiers** — `openid`
+- **Access the identity URL service** — `profile` and `email`. Salesforce may display `id`, `address`, or `phone` alongside this permission; those displayed extras are not additional Omni requirements.
+- **Manage user data via APIs** — `api`
+- **Perform requests at any time** — `offline_access` (the Salesforce UI may also show the related `refresh_token` name)
 
-<Frame caption="Consumer Key and Secret, callback URL, and selected OAuth scopes">
-  <img src="/images/salesforce/salesforce-external-client-app-settings-oauth.png" alt="External Client App OAuth settings and scopes" />
-</Frame>
+The authoritative Omni request is exactly `openid`, `profile`, `email`, `api`, and `offline_access`. The local `@salesforce/mcp` data toolset used by Omni does **not** require Web (`web`) or the hosted-MCP scope (`mcp_api`); do not add either as an Omni requirement.
 
-#### 4c. Enable the flows and upload the certificate
+#### 4c. Enable the appropriate flows
 
-In **OAuth settings → Flow Enablement**, enable **Authorization Code and Credentials Flow** for per-user OAuth and **JWT Bearer Flow** for the native connector, then upload the public certificate generated in step 3.
+For **MCP-only**, enable **Authorization Code and Credentials Flow** and keep **Require Proof Key for Code Exchange (PKCE)** enabled. MCP-only does not require **JWT Bearer Flow**, a certificate, or a private key.
 
-<Frame caption="Flow Enablement with the JWT bearer certificate uploaded">
-  <img src="/images/salesforce/salesforce-external-client-app-settings-flows.png" alt="External Client App flow enablement and certificate" />
-</Frame>
+For **sync + actions/MCP**, also enable **JWT Bearer Flow** and upload the public certificate generated in Step 3. The JWT flow is what lets the native connector authenticate as the dedicated integration user. Keep the authorization-code flow and PKCE enabled as well if this source will expose per-user MCP actions.
 
-Under **Security**, keep **Require Proof Key for Code Exchange (PKCE)**, refresh-token rotation, JWT-based access tokens for named users, and Salesforce's enforced idle refresh-token limit enabled.
+#### 4d. Configure app policies
 
-<Frame caption="Security settings for the External Client App">
-  <img src="/images/salesforce/salesforce-external-client-app-settings-security.png" alt="External Client App security settings" />
-</Frame>
+Configure the External Client App's policies so that the setup administrator can authorize it and the intended Salesforce users are permitted to authorize it. If the org uses admin-approved users, pre-authorize the setup administrator and the intended user profiles or users according to the org's policy. For sync + actions/MCP, include the integration user's profile as well.
 
-#### 4d. Configure the authorization policy
-
-Open the **Policies** tab and configure the permitted profiles. **Admin approved users are pre-authorized** is recommended; add the profiles that may authorize the app, including the sync user's profile.
-
-<Frame caption="App Policies with pre-authorized profiles">
-  <img src="/images/salesforce/salesforce-external-client-app-policies-profiles.png" alt="External Client App profiles policy" />
-</Frame>
-
-#### 4e. Set the permitted-user OAuth policy
-
-In **OAuth Policies → Plugin Policies**, keep the **Permitted Users** policy aligned with your organization's security requirements and leave the **OAuth Start URL** empty unless the org has a specific start page.
-
-<Frame caption="OAuth Policies with the permitted-user policy">
-  <img src="/images/salesforce/salesforce-external-client-app-policies-oauth.png" alt="External Client App OAuth policies" />
-</Frame>
-
-#### 4f. Review app authorization
-
-Under **App Authorization**, confirm the refresh-token policy and validity, IP relaxation, and named-user JWT settings match your organization's requirements.
-
-<Frame caption="App Authorization settings">
-  <img src="/images/salesforce/salesforce-external-client-app-policies-authorization.png" alt="External Client App authorization settings" />
-</Frame>
-
-After saving, open **Consumer Key and Secret** and copy the values into a secure password manager or deployment secret store. Do not commit them or include them in screenshots.
+Save the app and copy its Client ID and Client Secret into a secure password manager or deployment secret store. Do not commit them or include them in screenshots.
 
 ### Step 5: Connect the Salesforce source in Omni
 
-1. Open **Settings → Integrations** and select **Connect** for Salesforce.
-2. Choose **External Client App (JWT)** and enter:
-   - **Consumer Key**: the External Client App's client ID
-   - **Private Key (PEM)**: the RSA private key from step 3
-   - **Username**: the dedicated integration user
+#### 5a. MCP-only setup
+
+MCP-only administrators do not need to complete Steps 1–3.
+
+1. Open **Admin Settings → Integrations → Connect Salesforce**.
+2. Select **MCP only**.
+3. Enter the External Client App's **Client ID**, **Client Secret**, and **Login URL**: `https://login.salesforce.com` for a production org or `https://test.salesforce.com` for a sandbox.
+4. Select **Connect**.
+5. Complete the immediate Salesforce OAuth redirect as the setup administrator. Sign in to the Salesforce organization that this Omni source should represent and approve the requested scopes.
+
+This first administrator authorization is mandatory: the Salesforce provider-verified OAuth credential establishes the source's organization binding, and authenticated MCP catalog discovery must succeed before the source is usable. No Salesforce records are synced or indexed. MCP-only does not ask for or require an administrator-entered instance URL, integration user, private key, certificate, JWT credential, or sync interval; Salesforce supplies the OAuth credential's instance information as part of the provider response.
+
+<Note>
+The Client ID and Client Secret are saved as the source-scoped MCP OAuth client during this flow. Do not create a separate JWT source or configure the MCP client again for this MCP-only source.
+</Note>
+
+#### 5b. Sync + actions/MCP setup
+
+For a sync-enabled source, create the source with its native JWT credentials first:
+
+1. Open **Admin Settings → Integrations → Connect Salesforce** and leave **External Client App (JWT)** selected.
+2. Enter:
+   - **Consumer Key**: the External Client App's Client ID
+   - **Private Key (PEM)**: the RSA private key from Step 3
+   - **Username**: the dedicated sync integration user from Step 1
    - **Login URL**: `https://login.salesforce.com` for production or `https://test.salesforce.com` for a sandbox
-   - **Instance URL**: the exact Salesforce instance URL, used to bind the source to the intended organization
-3. Select **Connect**, leave the source enabled, and choose a sync interval.
+   - **Instance URL**: the exact Salesforce instance URL for the organization
+3. Select **Connect**, leave the source enabled, and configure its sync interval in the source settings.
 
-<Frame caption="Salesforce source settings">
-  <img src="/images/salesforce/omni-salesforce-source-settings.png" alt="Omni Salesforce source settings" />
-</Frame>
+The instance URL and JWT credential bind and authenticate the sync source. The source can now sync records and expose native actions. If you also want MCP, complete Step 6 with the same External Client App's separate OAuth client credentials.
 
-Once connected, Salesforce appears under **Organization Integrations** as an enabled source with **Sync** and **Settings** controls:
+<Note>
+The UI also offers **Access Token** for short-lived native sync/action trials. The token expires within hours and cannot be used for MCP; this is not the sync-enabled JWT path documented above.
+</Note>
 
-<Frame caption="Salesforce listed as an enabled source in the integrations list">
-  <img src="/images/salesforce/omni-integrations-salesforce.png" alt="Omni integrations list with Salesforce" />
-</Frame>
+### Step 6: Configure the source-scoped MCP OAuth client (sync-enabled sources)
 
-<Tip>
-An **Access Token** mode is also available for quick trials. It accepts a static session or OAuth access token, expires within hours, and cannot be used for MCP — MCP requires an External Client App.
-</Tip>
+For a sync-enabled source that will also expose MCP actions, configure the MCP OAuth client after the JWT source has been created:
 
-### Step 6: Configure the source-scoped MCP OAuth client
+1. Open the Salesforce source under **Admin Settings → Integrations**.
+2. Select **Configure MCP OAuth client**.
+3. Enter the External Client App's **Client ID** and **Client Secret**.
+4. Leave the **DCR initial access token** blank when using a pre-created External Client App. Salesforce Dynamic Client Registration is an alternative that requires an administrator-issued initial access token.
+5. Save the configuration.
 
-MCP OAuth is configured separately from the native JWT source credentials:
+The MCP client is stored for this Salesforce source only. It is separate from the source's JWT credentials and is not shared with other Salesforce sources. This source is already bound by its configured instance URL and JWT credentials; configuring the source-scoped MCP client does not require an administrator-first OAuth authorization. The first Omni user who needs MCP can authorize Salesforce from the source's **Authorize Salesforce** control or by starting the first MCP use, which lets Omni authenticate and discover the MCP catalog.
 
-1. From the Salesforce source settings page, select **Configure MCP OAuth client**.
-2. Enter the External Client App's **Client ID** and **Client Secret**.
-3. Leave the **DCR initial access token** blank when using a pre-created External Client App. Salesforce Dynamic Client Registration is an alternative that requires an administrator-issued initial access token.
-4. Save the configuration.
+### Step 7: Authorize users for Salesforce MCP access
 
-The MCP client is stored for this Salesforce source only. It is not an org-wide credential and is not shared with other Salesforce sources. Until it is configured, Salesforce MCP tools do not appear in chat.
+Every Omni user who invokes MCP authorizes their **own Salesforce identity**. For **MCP-only**, the setup administrator's immediate Salesforce redirect is the first user's authorization and establishes the organization binding and catalog discovery described in Step 5. For **sync + actions/MCP**, the source is already bound by its instance URL and JWT setup; the first MCP user may be any permitted user who authorizes after Step 6. No administrator-first OAuth authorization is required for the sync-enabled path:
 
-### Step 7: Authorize each user's Salesforce MCP access
-
-Every Omni user who uses Salesforce MCP tools authorizes Salesforce separately:
-
-1. Start an MCP action from an Omni chat, or use the Salesforce authorization action when Omni presents it.
+1. Start an MCP action from an Omni chat. Omni presents the Salesforce authorization flow if this user has no valid credential for the source.
 2. Follow the Salesforce OAuth redirect and sign in as the intended Salesforce user.
-3. Complete any identity verification or MFA Salesforce requests, approve the scopes, and return to Omni through the callback.
+3. Complete any identity verification or MFA Salesforce requests, approve the requested scopes, and return to Omni through the callback.
 
-The resulting credential is stored for the combination of Omni user and Salesforce source. If it is missing, revoked, expired, or belongs to another Salesforce org, MCP access fails closed and asks for authorization again.
+The resulting credential is stored for the combination of Omni user and Salesforce source. Credentials, Salesforce API permissions, object permissions, field permissions, and sharing remain per user. The setup administrator's credential is never used as a fallback for another user. If a credential is missing, revoked, expired, or belongs to another Salesforce organization, MCP access fails closed and asks that user to authorize again.
 
 ## Managing the Integration
 
-Changing the synced objects, fields, or permission-affecting settings forces a full reconciliation on the next run, which removes stale permissions and attributes.
+### Sync status and indexed records (sync-enabled sources only)
 
-### Search Operators
+Sync-enabled sources provide indexed Salesforce records, sync status, manual sync controls, and a configurable sync interval. Changing the synced objects, fields, or permission-affecting settings forces a full reconciliation on the next run, which removes stale permissions and attributes.
 
-Once the source is running, these operators work in Search and Chat:
+MCP-only sources have none of these: there is no sync schedule, manual sync, sync status, or indexed Salesforce record store.
+
+### Search operators (sync-enabled sources only)
+
+These operators filter indexed Salesforce documents in Search and Chat. They do not apply to MCP-only live queries:
 
 | Operator | Meaning |
 |----------|---------|
@@ -235,9 +239,9 @@ Once the source is running, these operators work in Search and Chat:
 | `industry:` | Filter by industry |
 | `lead_source:` | Filter by lead source |
 
-### Native Actions
+### Native actions (sync-enabled sources only)
 
-These actions use the org JWT credential and are available to the assistant:
+These native actions use the sync-enabled source's org JWT credential and are available to the assistant:
 
 | Action | Mode | Purpose |
 |--------|------|---------|
@@ -250,60 +254,67 @@ These actions use the org JWT credential and are available to the assistant:
 
 Write actions require confirmation in interactive chat and respect the source's read-only policy and any action authorization configured for the deployment.
 
-### MCP Tools
+### MCP actions (both modes)
 
-Salesforce MCP tools run through Salesforce's official MCP server using each user's own OAuth credential, so results respect that user's Salesforce permissions. The connector exposes the read-only catalog it enables — `get_username`, `list_all_orgs`, and `run_soql_query`. Any other discovered tool is classified as write and is withheld unless write authorization is granted for the source.
+MCP actions run through the connector's local official `@salesforce/mcp` integration. Omni uses one global connector MCP manifest/catalog from that integration and does not create a separate tool catalog for each user. Each execution uses the invoking user's Salesforce OAuth credential, and Salesforce enforces that user's data, object, field, and record permissions; MCP is not the indexed-record search surface.
 
-A typical request asks for a specific tool and SOQL explicitly:
+The current data toolset includes read-only tools such as `get_username`, `list_all_orgs`, and `run_soql_query` when Salesforce returns them. A typical live-query request is:
 
 ```text
 Use the Salesforce MCP run_soql_query tool, not indexed search, to run
 SELECT Id, Name FROM Account LIMIT 5 and list the accounts.
 ```
 
+For MCP-only sources, **MCP-only describes the action origin, not read-only access**: the source action policy permits only discovered MCP-origin actions and excludes native Salesforce actions and sync. Write-classified discovered MCP actions may still be available, subject to Omni confirmation, action authorization, and the source's read-only policy. Indexing, search operators, and sync controls are not available.
+
 ## Troubleshooting
 
 <AccordionGroup>
   <Accordion title="Native sync fails with sObject type 'Account' is not supported">
-    The integration user's profile or permission set does not expose the CRM objects. Grant **Read** and **View All Records** on `Account`, `Contact`, `Opportunity`, `Lead`, `Case`, and `Task` as described in [Step 2](#step-2-grant-the-connector-read-access). MCP success does not prove native sync works — they use separate credentials.
+    This is a sync-enabled-source problem. The integration user's profile or permission set does not expose the CRM objects. Grant **Read** and **View All Records** on `Account`, `Contact`, `Opportunity`, `Lead`, `Case`, and `Task` as described in [Step 2](#step-2-grant-the-connector-read-access-sync-enabled-only). MCP success does not prove native sync works — they use separate credentials.
   </Accordion>
 
   <Accordion title="Sync fails with Required User fields are not queryable: UserRoleId">
-    The sync user cannot read role data. `View Roles and Role Hierarchy` is required whenever `grant_access_using_hierarchies` is enabled (the default) or role-based sharing is in effect. The Salesforce Integration user license rejects this permission — authenticate native sync as a user with a full Salesforce license, or disable hierarchy and share resolution.
+    This applies only to sync-enabled sources. The sync user cannot read role data. `View Roles and Role Hierarchy` is required whenever `grant_access_using_hierarchies` is enabled (the default) or role-based sharing is in effect. The Salesforce Integration user license rejects this permission — authenticate native sync as a user with a full Salesforce license, or disable hierarchy and share resolution.
   </Accordion>
 
   <Accordion title="MCP tools do not appear in chat">
-    Confirm the source-scoped MCP OAuth client is configured (client ID and secret) and that the signed-in user has authorized Salesforce. A missing, revoked, or expired per-user credential fails closed and must be re-authorized.
+    Confirm that the source-scoped MCP OAuth client has the Client ID and Client Secret. For an MCP-only source, confirm that the setup administrator completed the immediate Salesforce authorization and authenticated catalog discovery. For a sync-enabled source, confirm that the JWT-bound source is enabled; the first user who needs MCP can authorize Salesforce and trigger catalog discovery. Also confirm the affected user has completed their own Salesforce authorization.
   </Accordion>
 
-  <Accordion title="MCP authorization fails or binds the wrong org">
-    The source's **Instance URL** and login URL must match the org the user is authorizing. The connector validates that the OAuth credential's instance belongs to the same Salesforce organization as the source.
+  <Accordion title="MCP authorization fails or binds the wrong organization">
+    MCP-only sources do not have an administrator-entered instance URL or an org JWT. Their organization binding comes from the Salesforce-provider-verified OAuth credential obtained during the setup administrator's first authorization. Omni rejects a later user's credential if Salesforce identifies a different organization. Reauthorize the affected user in the intended organization, and make sure the External Client App's login URL and callback URL point to the intended deployment.
+  </Accordion>
+
+  <Accordion title="MCP live queries return permission errors">
+    Salesforce evaluates each live query with the authorizing user's credential. Ensure that user has **API Enabled** and the object, field, and record permissions required by the query. The setup administrator's permissions do not grant access to other users.
   </Accordion>
 
   <Accordion title="Records are missing after a permission change">
-    Permission and share changes are reconciled on sync. Trigger a manual sync after changing profiles, permission sets, roles, or sharing rules, and confirm the run completes without errors.
+    This applies only to sync-enabled sources. Permission and share changes are reconciled on sync. Trigger a manual sync after changing profiles, permission sets, roles, or sharing rules, and confirm the run completes without errors.
   </Accordion>
 </AccordionGroup>
 
 ## Security Considerations
 
-- **Separate identities**: native sync and native actions use the org JWT credential; MCP tools use each user's own OAuth credential. The org JWT is never an MCP fallback.
-- **Least privilege**: limit the integration user's object and system permissions to what Omni must sync.
-- **Secret handling**: never commit the private key, consumer secret, access tokens, refresh tokens, or MFA codes, and never capture the Consumer Key and Secret page.
-- **Credential storage**: source credentials and per-user OAuth credentials are encrypted at rest in Omni.
-- **Read-only option**: the source can be set read-only, which removes write-capable actions including write-classified MCP tools.
-- **Rotation**: revoke and recreate credentials in both Salesforce and Omni if a secret is exposed.
+- **Separate identities:** sync and native actions use the sync-enabled source's org JWT credential; MCP actions use each user's own OAuth credential. The org JWT is never an MCP fallback, and MCP-only sources have no org JWT.
+- **Organization binding:** sync-enabled sources use the configured Salesforce instance URL together with validated credentials. MCP-only sources have no instance URL field; their binding is established from the Salesforce-provider-verified first administrator OAuth credential.
+- **Least privilege:** limit the sync integration user's object and system permissions to what Omni must sync. For MCP, grant each Salesforce user only the API, object, field, and record access their live work requires.
+- **Secret handling:** never commit the private key, Client Secret, access tokens, refresh tokens, or MFA codes, and never capture the Client ID and Secret page.
+- **Credential storage:** source credentials and per-user OAuth credentials are encrypted at rest in Omni.
+- **Read-only option:** the read-only setting governs write-capable actions, including write-classified MCP tools. MCP-only does not mean read-only: it excludes native actions and sync while discovered MCP writes may remain available subject to confirmation, authorization, and the read-only policy.
+- **Rotation:** revoke and recreate credentials in both Salesforce and Omni if a secret is exposed.
 
 ## What's Next
 
 <CardGroup cols={3}>
   <Card title="Search Your Data" icon="magnifying-glass" href="/user-guide/search">
-    Search CRM records alongside your other sources
+    Search synced CRM records alongside your other sources
   </Card>
   <Card title="Access Control" icon="shield" href="/user-guide/access-control">
-    Understand how Salesforce sharing becomes Omni permissions
+    Understand how Salesforce sharing becomes Omni permissions for synced records
   </Card>
   <Card title="Connector Management" icon="gear" href="/admin/connector-management">
-    Monitor syncs and manage the source
+    Monitor sync-enabled sources and manage integrations
   </Card>
 </CardGroup>
