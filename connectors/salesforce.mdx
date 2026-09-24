@@ -66,7 +66,7 @@ Each tab is a complete workflow. Do not combine steps between tabs.
 <Tabs>
 <Tab title="MCP only">
 
-### MCP-only step 1: Create the External Client App
+### Step 1: Create the External Client App
 
 1. In Salesforce, open **Apps → External Client Apps → External Client App Manager → New External Client App**.
 2. Name it `Omni`, provide a contact email, and keep distribution **Local**.
@@ -74,20 +74,20 @@ Each tab is a complete workflow. Do not combine steps between tabs.
 4. Save the generated **Client ID/Consumer Key** and **Client Secret**. Omni is a server-side confidential client; retain secret-required settings for authorization-code/web-server exchange if Salesforce presents them.
 5. Enable **Authorization Code and Credentials Flow** and **Require Proof Key for Code Exchange (PKCE)**.
 
-Select the OAuth permissions matching this exact Omni request:
+#### OAuth permissions
 
-| Salesforce UI label | Omni scope |
-|---------------------|------------|
-| Access unique user identifiers | `openid` |
-| Access the identity URL service | `profile`, `email` (Salesforce may also display `id`, `address`, or `phone`; those extras are not required by Omni) |
-| Manage user data via APIs | `api` |
-| Perform requests at any time | `offline_access` (the UI may also show `refresh_token`) |
+In the External Client App, select these Salesforce permissions:
 
-Omni requests exactly `openid`, `profile`, `email`, `api`, and `offline_access`. The local `@salesforce/mcp` data toolset does not require Web (`web`) or the hosted-MCP scope (`mcp_api`). Configure policies so the setup administrator and intended Salesforce users can authorize the app; preauthorize them if the org uses admin-approved users.
+- **Access unique user identifiers**
+- **Access the identity URL service**
+- **Manage user data via APIs**
+- **Perform requests at any time**
+
+These permissions let Omni identify users, call Salesforce APIs, and maintain MCP authorization. Do not select **Manage user data via Web browsers** or **Access Salesforce hosted MCP servers**; Omni does not require them. Configure policies so the setup administrator and intended Salesforce users can authorize the app; preauthorize them if the org uses admin-approved users.
 
 MCP only does **not** require JWT Bearer Flow, an integration user, certificate, private key, instance URL, or sync interval.
 
-### MCP-only step 2: Create the Omni source
+### Step 2: Create the Omni source
 
 1. Open **Admin Settings → Integrations → Connect Salesforce**.
 2. Select **MCP only**.
@@ -96,13 +96,17 @@ MCP only does **not** require JWT Bearer Flow, an integration user, certificate,
 
 The form has no instance URL, JWT, certificate, private-key, or sync-interval field. No Salesforce records are synced or indexed.
 
-### MCP-only step 3: Complete first-admin authorization
+### Step 3: Authorize the setup administrator
 
-Complete the immediate Salesforce OAuth redirect as the setup administrator. Sign in to the Salesforce organization this source should represent and approve the requested scopes.
+After you select **Connect**, Omni immediately redirects your browser to Salesforce. Complete these actions in Salesforce:
 
-This authorization establishes the source's organization binding. Authenticated MCP catalog discovery must succeed before the source is usable. Salesforce supplies instance information in the OAuth response; you do not enter an instance URL. The Client ID and Secret are saved for this Salesforce source only.
+1. Sign in as the setup administrator.
+2. Confirm that you are authorizing the Salesforce organization this Omni source should represent.
+3. Approve the requested OAuth scopes and return to Omni.
 
-### MCP-only step 4: Authorize users
+Omni saves this administrator credential for the Salesforce source, uses it to establish the organization's binding, and discovers the MCP catalog. Setup is complete only when the redirect returns to Omni and catalog discovery succeeds. Salesforce supplies instance information in the OAuth response; you do not enter an instance URL.
+
+### Step 4: Authorize users
 
 Every Omni user invoking MCP authorizes their own Salesforce identity. The setup administrator is the first user; later users authorize on first MCP use:
 
@@ -167,16 +171,14 @@ To add optional MCP to this same app:
 
 1. Enable OAuth and set `https://<your-omni-domain>/api/oauth/callback` as the callback.
 2. Retain the generated **Client Secret** for the server-side authorization-code exchange; retain any secret-required web-server settings Salesforce presents.
-3. Select these permissions:
+3. Select these Salesforce permissions:
 
-   | Salesforce UI label | Omni scope |
-   |---------------------|------------|
-   | Access unique user identifiers | `openid` |
-   | Access the identity URL service | `profile`, `email` (displayed `id`, `address`, or `phone` are not additional Omni requirements) |
-   | Manage user data via APIs | `api` |
-   | Perform requests at any time | `offline_access` (the UI may also show `refresh_token`) |
+   - **Access unique user identifiers**
+   - **Access the identity URL service**
+   - **Manage user data via APIs**
+   - **Perform requests at any time**
 
-   Omni requests exactly `openid`, `profile`, `email`, `api`, and `offline_access`; it does not require `web` or `mcp_api`.
+   Do not select **Manage user data via Web browsers** or **Access Salesforce hosted MCP servers**; Omni does not require them.
 4. Enable **Authorization Code and Credentials Flow** and **PKCE**.
 5. Permit intended Salesforce user profiles/users to authorize MCP. The integration user's JWT policy remains required separately.
 
