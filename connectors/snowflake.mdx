@@ -1,0 +1,302 @@
+---
+title: "Snowflake"
+description: "Connect Snowflake metadata and user-authorized managed MCP tools to Omni"
+---
+
+The Snowflake connector has two deliberately separate capabilities:
+
+| Capability | Credential and purpose |
+| --- | --- |
+| **Metadata sync** | A dedicated Snowflake service user authenticates with an RSA key pair and indexes database structure and selected security metadata. |
+| **Managed MCP execution** | Each invoking Omni user authenticates with their own Snowflake OAuth credential and runs the read-only tools exposed by a Snowflake-managed MCP server. |
+
+The metadata service identity is never used as a fallback for MCP execution. Configure one Omni Snowflake source for the account unless you intentionally need separate security boundaries.
+
+<Note>
+Replace every value in angle brackets before running an example. Never commit private keys, OAuth client secrets, access tokens, or personal identifiers.
+</Note>
+
+## Prerequisites
+
+Before configuring the source, choose:
+
+- A Snowflake account URL: `https://<org>-<account>.snowflakecomputing.com`
+- A dedicated metadata warehouse, database, and schema allowlist
+- A metadata role and service user
+- A separate read-only MCP role for the Omni users who may invoke MCP tools
+- A Snowflake-managed MCP server in an approved database and schema
+- A confidential Snowflake OAuth security integration using Omni's callback URL
+- A secure secret manager or protected configuration location for the metadata private key and OAuth client secret
+
+Use customer-specific names for every object. The examples below use placeholders such as `<metadata_role>`, `<mcp_readonly_role>`, `<metadata_database>`, and `<mcp_server>`.
+
+## 1. Create the metadata role and service identity
+
+The metadata role should see the Snowflake metadata needed by the configured database allowlist without receiving application row access solely for indexing. Snowflake's `OBJECT_VIEWER` and `SECURITY_VIEWER` database roles are the starting point for metadata visibility:
+
+```sql
+CREATE ROLE IF NOT EXISTS <metadata_role>;
+
+GRANT DATABASE ROLE SNOWFLAKE.OBJECT_VIEWER TO ROLE <metadata_role>;
+GRANT DATABASE ROLE SNOWFLAKE.SECURITY_VIEWER TO ROLE <metadata_role>;
+
+GRANT USAGE ON WAREHOUSE <metadata_warehouse> TO ROLE <metadata_role>;
+GRANT USAGE ON DATABASE <metadata_database> TO ROLE <metadata_role>;
+GRANT USAGE ON SCHEMA <metadata_database>.<metadata_schema>
+  TO ROLE <metadata_role>;
+
+CREATE USER IF NOT EXISTS <metadata_service_user>
+  LOGIN_NAME = '<metadata_service_login>'
+  DEFAULT_ROLE = '<metadata_role>'
+  DEFAULT_WAREHOUSE = '<metadata_warehouse>'
+  MUST_CHANGE_PASSWORD = FALSE;
+
+GRANT ROLE <metadata_role> TO USER <metadata_service_user>;
+```
+
+Add narrowly scoped object privileges only when required by the metadata queries or the approved database allowlist. Do not grant table-row access to the service user just to index metadata.
+
+### Configure RSA authentication
+
+Generate the key pair outside the repository:
+
+```bash
+openssl genrsa 2048 > <metadata_private_key_file>.pem
+openssl rsa -in <metadata_private_key_file>.pem -pubout -outform DER \
+  | openssl enc -base64 -A > <metadata_public_key_file>.txt
+```
+
+Set only the base64 public key on the Snowflake user:
+
+```sql
+ALTER USER <metadata_service_user>
+  SET RSA_PUBLIC_KEY = '<base64_public_key_without_line_breaks>';
+```
+
+Store the private key in Omni's encrypted credential configuration or an approved secret manager. Metadata authentication uses this key pair; it does not use a password.
+
+## 2. Create the read-only MCP role
+
+The MCP role belongs to the human users who may invoke Snowflake tools. Grant the execution context explicitly at the warehouse, database, schema, MCP-server, and object levels:
+
+```sql
+CREATE ROLE IF NOT EXISTS <mcp_readonly_role>;
+
+GRANT USAGE ON WAREHOUSE <mcp_warehouse>
+  TO ROLE <mcp_readonly_role>;
+GRANT USAGE ON DATABASE <mcp_database>
+  TO ROLE <mcp_readonly_role>;
+GRANT USAGE ON SCHEMA <mcp_database>.<mcp_schema>
+  TO ROLE <mcp_readonly_role>;
+
+GRANT SELECT ON ALL TABLES IN SCHEMA <mcp_database>.<mcp_schema>
+  TO ROLE <mcp_readonly_role>;
+GRANT SELECT ON ALL VIEWS IN SCHEMA <mcp_database>.<mcp_schema>
+  TO ROLE <mcp_readonly_role>;
+```
+
+If the governance model permits access to objects created later, add future grants deliberately:
+
+```sql
+GRANT SELECT ON FUTURE TABLES IN SCHEMA <mcp_database>.<mcp_schema>
+  TO ROLE <mcp_readonly_role>;
+GRANT SELECT ON FUTURE VIEWS IN SCHEMA <mcp_database>.<mcp_schema>
+  TO ROLE <mcp_readonly_role>;
+```
+
+Grant access to the managed MCP server after it is created:
+
+```sql
+GRANT USAGE ON MCP SERVER <mcp_database>.<mcp_schema>.<mcp_server>
+  TO ROLE <mcp_readonly_role>;
+```
+
+Grant the role directly to each intended Omni user, or through an approved customer role hierarchy:
+
+```sql
+GRANT ROLE <mcp_readonly_role> TO USER <omni_user>;
+
+-- Alternative: grant through an approved customer role hierarchy.
+GRANT ROLE <mcp_readonly_role> TO ROLE <approved_parent_role>;
+GRANT ROLE <approved_parent_role> TO USER <omni_user>;
+```
+
+The intended relationship is:
+
+- `<metadata_role>` is the metadata service user's role and, in the working setup, the user's default primary role.
+- `<mcp_readonly_role>` is a separately granted secondary role for users who can execute MCP SQL.
+- The MCP role has only the warehouse, database, schema, MCP-server, and approved table/view privileges required for its scope.
+
+Do not grant `ACCOUNTADMIN` or broad future-object access unless a security review explicitly approves it.
+
+## 3. Create the Snowflake-managed MCP server
+
+Create a managed MCP server with Snowflake's SQL execution tool type, `SYSTEM_EXECUTE_SQL`:
+
+```sql
+CREATE OR REPLACE MCP SERVER <mcp_database>.<mcp_schema>.<mcp_server>
+  FROM SPECIFICATION $$
+    tools:
+      - title: "SQL Execution Tool"
+        name: "sql_exec_tool"
+        type: "SYSTEM_EXECUTE_SQL"
+        description: "Execute read-only SQL queries against the governed Snowflake data."
+  $$;
+```
+
+The endpoint to enter in Omni is:
+
+```text
+https://<account-host>/api/v2/databases/<database>/schemas/<schema>/mcp-servers/<server>
+```
+
+Verify the object and specification:
+
+```sql
+SHOW MCP SERVERS IN SCHEMA <mcp_database>.<mcp_schema>;
+DESCRIBE MCP SERVER <mcp_database>.<mcp_schema>.<mcp_server>;
+```
+
+Configure Omni with `read_only = true` and `write_tools_enabled = false`. The read-only setting at Omni controls which MCP tools are exposed, while Snowflake's effective role controls whether a query can access an object. Keep both controls in place; neither replaces Snowflake object grants, row access policies, masking policies, or network policies.
+
+## 4. Configure Snowflake OAuth
+
+Snowflake-managed MCP uses a pre-created confidential OAuth client. Dynamic client registration is not used. Create the security integration with Omni's public callback URL:
+
+```sql
+CREATE OR REPLACE SECURITY INTEGRATION <oauth_integration>
+  TYPE = OAUTH
+  OAUTH_CLIENT = CUSTOM
+  ENABLED = TRUE
+  OAUTH_CLIENT_TYPE = 'CONFIDENTIAL'
+  OAUTH_REDIRECT_URI = '<omni_public_url>/api/oauth/callback'
+  OAUTH_USE_SECONDARY_ROLES = 'IMPLICIT';
+```
+
+For a local Omni deployment, use:
+
+```text
+http://localhost:3000/api/oauth/callback
+```
+
+Retrieve the client credentials through Snowflake's protected function and enter them only in Omni's source-scoped OAuth configuration:
+
+```sql
+SELECT SYSTEM$SHOW_OAUTH_CLIENT_SECRETS('<oauth_integration>');
+```
+
+The connector requests these scopes:
+
+```text
+session:role:all refresh_token
+```
+
+`session:role:all` uses the user's default primary role together with the integration's secondary-role behavior. `refresh_token` lets Omni maintain the user's connection without requiring interactive authorization for every execution.
+
+### Secondary-role and allowlist behavior
+
+The working role model uses the user's default role for the primary session and grants `<mcp_readonly_role>` separately as a secondary role. The OAuth integration must allow Snowflake to activate secondary roles implicitly. In deployments without a role allowlist, keep `ALLOWED_ROLES_LIST` unset:
+
+```sql
+ALTER SECURITY INTEGRATION <oauth_integration>
+  UNSET ALLOWED_ROLES_LIST;
+```
+
+A production allowlist is preferable when required by the customer's governance model. If you use one, include every intended primary and secondary role for the MCP session and verify that the read-only role can be activated. Do not use an allowlist that silently selects a broader role.
+
+## 5. Set users' default role and warehouse
+
+The working setup gives each Omni user a valid default primary role and warehouse, then grants the MCP role separately:
+
+```sql
+ALTER USER <omni_user>
+  SET DEFAULT_ROLE = '<metadata_role>'
+      DEFAULT_WAREHOUSE = '<mcp_warehouse>';
+
+GRANT ROLE <mcp_readonly_role> TO USER <omni_user>;
+```
+
+For a customer-managed hierarchy, the default role can instead be a dedicated primary role with only the approved MCP and database privileges. Confirm the effective role model in a Snowflake OAuth session:
+
+```sql
+SELECT CURRENT_ROLE(), CURRENT_SECONDARY_ROLES();
+```
+
+The user must have a usable warehouse and an effective role with the grants from section 2. A default role or warehouse does not replace the explicit MCP role and object privileges.
+
+## 6. Configure the Omni Snowflake source
+
+Create the source from **Settings** → **Integrations** and configure:
+
+| Omni setting | Value |
+| --- | --- |
+| Account URL | `https://<org>-<account>.snowflakecomputing.com` |
+| Metadata warehouse | `<metadata_warehouse>` |
+| Metadata role | `<metadata_role>` |
+| Database allowlist | `<metadata_database>` and any additional approved databases |
+| Metadata user | `<metadata_service_user>` |
+| Metadata authentication | RSA key pair and the protected private key |
+| MCP enabled | `true` |
+| MCP endpoint | The managed MCP URL from section 3 |
+| Read-only | `true` |
+| Write tools enabled | `false` |
+| OAuth provider | Snowflake |
+| OAuth client ID and secret | Credentials from `<oauth_integration>` |
+| OAuth callback | The exact URI configured in the Snowflake integration |
+
+The OAuth client configuration is scoped to this source. Do not reuse credentials from a different Snowflake account or security boundary.
+
+## 7. Authorize, discover, and validate
+
+An Omni administrator completes the Snowflake OAuth flow from the source setup page. Omni uses that credential to call MCP `tools/list` and build the source catalog. This discovery credential is not used for later chat execution.
+
+After discovery, validate the complete setup:
+
+1. The source is active and its metadata sync succeeds.
+2. The MCP manifest reports `mcp_enabled = true` and `mcp_catalog_loaded = true`.
+3. `sql_exec_tool` is present and classified as a read tool.
+4. Each normal Omni user who invokes MCP has their own Snowflake OAuth credential.
+5. A user can invoke `sql_exec_tool` with a trivial read-only query such as `SELECT 1`.
+6. A query against an approved table succeeds.
+7. A query against an ungranted database or table is denied.
+
+MCP execution always resolves the invoking user's OAuth credential. The metadata service identity is not substituted when a user has no MCP credential.
+
+## Metadata synchronization
+
+Metadata sync indexes structure and selected permissions rather than warehouse rows or query results. Depending on the configured metadata access, it can include databases, schemas, tables/views, columns, comments, tags, and conservative role metadata. Live data retrieval remains an MCP operation governed by Snowflake at query time.
+
+Configure a normal full or incremental sync interval for the source. Snowflake `ACCOUNT_USAGE` data can have provider-side visibility latency; allow for delayed metadata visibility and run a full repair sync when objects or permissions appear stale.
+
+## Least-privilege guidance
+
+- Keep metadata and MCP roles separate, with separate credentials and clear ownership.
+- Allowlist only the databases and schemas Omni should expose.
+- Grant the metadata role metadata visibility, not table-row access, unless a specific metadata query requires it.
+- Grant the MCP role only `USAGE` on the required warehouse/database/schema and `SELECT` on approved tables and views.
+- Add future table/view grants only when the customer's governance model explicitly permits automatic access expansion.
+- Grant `USAGE` on the managed MCP server only to the intended MCP role.
+- Keep Omni read-only and disable write tools even when the Snowflake server exposes additional capabilities.
+- Rely on Snowflake row access policies, masking policies, network policies, and normal effective-role enforcement for database-side controls.
+- Do not use `ACCOUNTADMIN` as the metadata or MCP role.
+- Store RSA private keys, OAuth client secrets, and refresh tokens in protected secret storage and rotate them according to the customer's policy.
+
+## References
+
+- [Snowflake-managed MCP server](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp)
+- [CREATE MCP SERVER](https://docs.snowflake.com/en/sql-reference/sql/create-mcp-server)
+- [Snowflake OAuth](https://docs.snowflake.com/en/user-guide/oauth-custom)
+
+## What's next
+
+<CardGroup cols={3}>
+  <Card title="Search Your Data" icon="magnifying-glass" href="/user-guide/search">
+    Search metadata from Snowflake alongside your other sources
+  </Card>
+  <Card title="AI Assistant" icon="robot" href="/user-guide/ai-assistant">
+    Use approved Snowflake MCP tools in chat
+  </Card>
+  <Card title="Connector Management" icon="gear" href="/admin/connector-management">
+    Monitor syncs and manage connected sources
+  </Card>
+</CardGroup>

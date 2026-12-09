@@ -41,6 +41,7 @@
           "connectors/github",
           "connectors/hubspot",
           "connectors/salesforce",
+          "connectors/snowflake",
           "connectors/darwinbox",
           "connectors/notion",
           "connectors/fireflies",
