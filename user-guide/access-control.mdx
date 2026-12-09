@@ -21,7 +21,9 @@ When you search, Omni:
    - You belong to one of the document's listed groups
 3. Returns only content you're authorized to view
 
-The same permission filter applies to the AI assistant's `search` tool — it cannot retrieve or cite any document you wouldn't see in Search. People-directory lookups and chat-history lookups are separate capabilities with the scopes described below.
+The same permission filter applies to the AI assistant's `search` and `read_document` tools, and to citation previews. They can't retrieve or show any document you wouldn't see in Search. If you ask for a document you can't read, Omni reports it as not found.
+
+You have to be signed in to search or get AI answers. Omni doesn't serve any indexed content to anonymous requests.
 
 ## People Directory
 
@@ -39,9 +41,13 @@ Most connectors mirror a source's own access model. A few behaviors are worth ca
 |--------|---------------------|
 | **Salesforce** | Document permissions mirror record ownership, role hierarchy (when *Grant Access Using Hierarchies* is enabled), sharing rules and manual shares, and org-wide defaults. Only active users with an email address receive grants, and only objects explicitly marked public-read are visible to everyone |
 | **Windshift** | Personal source — each user's sync uses their own credential and indexed items are visible only to that user |
-| **Atlassian (Rovo MCP)** and **Salesforce MCP** | MCP-powered actions run with the authorizing user's own provider identity, not a shared service account, so tools can only see and change what that user can |
+| **Atlassian (Rovo MCP)** and **Salesforce** | Actions run with the authorizing user's own provider identity, not a shared service account, so they can only see and change what that user can |
 
-Users without a valid per-user credential for an MCP-backed connector simply cannot use its MCP actions until they authorize the provider.
+Users without a valid per-user credential for one of these connectors can't use its actions until they authorize the provider.
+
+## Personal Sources
+
+Some sources, such as Windshift, are personal: each user connects their own account. A personal source's documents and actions are only available to its owner. The assistant never searches or acts on another user's personal sources, and only the owner or an admin can trigger a sync.
 
 ## Projects
 

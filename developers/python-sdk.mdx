@@ -431,6 +431,34 @@ CATALOG_CACHE_TTL_SECONDS=3600
 
 Set a shorter TTL for MCP servers whose tool sets change frequently, or a larger value for stable tool catalogs.
 
+### Per-Source MCP Servers
+
+By default every source of a connector shares one `mcp_server`. If each source needs its own endpoint or settings, override these methods. Each one gets the `Source` the call is for, or `None` when there isn't one:
+
+| Method | Default | Use it to |
+|--------|---------|-----------|
+| `mcp_server_for_source(source)` | Returns `mcp_server` | Point a source at its own MCP server or environment |
+| `mcp_action_allowed(action, source)` | Returns `True` | Block an MCP action for a source before it runs, for example write tools |
+| `mcp_skill_for_source(skill_id, source)` | Returns `None` | Return a skill that only applies to one source |
+
+The GitHub connector uses `mcp_server_for_source` to start `github-mcp-server` with `GITHUB_HOST` set for GitHub Enterprise Server sources:
+
+```python
+def mcp_server_for_source(self, source: Source | None) -> StdioMcpServer:
+    if source is None:
+        return self.mcp_server
+    host = GitHubSourceConfig(**source.config).host
+    if host is None:
+        return self.mcp_server
+    return replace(self.mcp_server, env={"GITHUB_HOST": host})
+```
+
+### Per-Source Manifests
+
+Connector-manager can ask for a manifest on behalf of one source. In that case, `get_manifest` gets a `source_context`. It's a `ManifestSourceContext` with the source's `id`, `source_type`, `config`, and `updated_at`. It doesn't include secrets. If the source has credentials, they're passed in `credentials`, so you can make authenticated calls during discovery. Connectors that don't need either can ignore them.
+
+Put source-specific catalogs in `ConnectorManifest.source_capabilities`, as a list of `ConnectorSourceCapabilities`. Each entry has a `source_id` plus that source's `actions`, `resources`, `prompts`, and `skills`. A source-specific action replaces a top-level action with the same name for that source. The top-level `actions` list still works, but new connectors should use `source_capabilities`. The Snowflake connector is an example: it returns each source's MCP catalog this way.
+
 Here's a complete example of an RSS feed connector:
 
 ```python
@@ -730,6 +758,8 @@ The SDK exports the following:
 - `OAuthCredentialReadyRequest`
 - `McpResourceDefinition`, `McpPromptDefinition`
 - `StdioMcpServer`, `HttpMcpServer`
+- `ConnectorSourceCapabilities`, `ManifestSourceContext`
+- `ResourceRequest`, `PromptRequest`
 
 **Exceptions:**
 - `ConnectorError`, `SdkClientError`, `SyncCancelledError`, `ConfigurationError`

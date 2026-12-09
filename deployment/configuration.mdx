@@ -91,6 +91,8 @@ Never use the same `SESSION_SECRET` across different environments. Generate uniq
 | `DARWINBOX_CONNECTOR_PORT` | No | `4017` | Darwinbox connector port |
 | `WINDSHIFT_CONNECTOR_PORT` | No | `4018` | Windshift connector port |
 | `SALESFORCE_CONNECTOR_PORT` | No | `4019` | Salesforce connector port |
+| `SNOWFLAKE_CONNECTOR_PORT` | No | `4020` | Snowflake connector port |
+| `ZENDESK_CONNECTOR_PORT` | No | `4021` | Zendesk connector port |
 
 ### Optional Services
 
@@ -152,7 +154,7 @@ Omni supports seven LLM provider types:
 | **Google Gemini** | API Key | Direct access to Gemini models via the Google AI Studio API |
 | **AWS Bedrock** | AWS Region (+ optional credentials) | Claude and other models via AWS Bedrock |
 | **Vertex AI** | GCP Region + Project ID | Claude and Gemini models via Google Cloud Vertex AI |
-| **Azure AI Foundry** | Endpoint URL | Claude and GPT models via Azure AI Foundry |
+| **Azure AI Foundry** | Endpoint URL (+ optional API key) | Claude and GPT models via Azure AI Foundry |
 | **OpenAI-compatible** | API URL (+ optional API key) | Any OpenAI-compatible endpoint — use this for self-hosted models via llama.cpp, vLLM, Ollama, LM Studio, etc. |
 
 ### Predefined Models
@@ -225,7 +227,7 @@ When running on GKE, Cloud Run, or Compute Engine with an attached service accou
 
 ### Azure AI Foundry Environment Variables
 
-Azure AI Foundry uses `DefaultAzureCredential` (Managed Identity). Configure the `endpoint_url` in the admin panel.
+Configure the endpoint URL in the admin panel. If you also enter an API key, Omni uses it for both Claude and GPT deployments. Without a key, Omni falls back to `DefaultAzureCredential` (Managed Identity).
 
 <Note>
 When running on Azure (AKS, Container Apps, VMs) with Managed Identity configured, authentication is automatic. No additional environment variables are needed.

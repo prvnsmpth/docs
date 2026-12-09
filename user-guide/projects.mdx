@@ -19,12 +19,14 @@ Projects are personal to your Omni account. They are not shared with other users
 ## Creating a Project
 
 1. Open **Projects** in the sidebar.
-2. Click **New Project** (or **Create your first project** on the empty state).
+2. Click **New project**.
 3. Fill in:
    - **Name** — required, and unique among your live projects (case-insensitive).
    - **Description** — optional summary shown on the project card.
    - **Instructions** — optional standing instructions applied to every chat in the project.
 4. Click **Create project**.
+
+To find a project later, use the search box on the Projects page.
 
 ## Project Instructions
 
@@ -34,11 +36,11 @@ Instructions are included automatically in the system prompt of every chat in th
 This project is about the Q3 launch. Prefer German responses and reference the roadmap.
 ```
 
-You can edit instructions any time from the project detail page and save them with **Save instructions**.
+To change them later, open the project and click the edit button in the **Instructions** panel, then click **Save instructions**.
 
 ## Context Documents
 
-The project detail page has a **Context documents** card. Search for an indexed document and attach it to make it available as standing context in every chat in the project.
+The project page has a **Documents** panel. Click **Add documents**, search for an indexed document, and select it. It's then available as standing context in every chat in the project. On small screens, the Instructions and Documents panels open in a dialog.
 
 Attached documents are provided to the model as pointers rather than pasted into every prompt — the assistant reads the full content on demand with `read_document` when it's relevant. Detach a document at any time with the remove control next to it.
 
@@ -48,7 +50,7 @@ Only documents you already have permission to read can be attached, and project 
 
 ### Starting a chat
 
-Open a project and click **New chat** to start a conversation inside it. The chat inherits the project's instructions and context documents.
+Open a project and type your first message in the **Start a conversation** box. You can attach files and mention documents there, just like on the home page. The new chat inherits the project's instructions and context documents, and it appears in the project's **Chats** list.
 
 ### Moving an existing chat
 
@@ -60,7 +62,7 @@ Deleting a project is permanent, but it does **not** delete its chats. The chats
 
 ## Archiving a Project
 
-Archiving hides a project from the main list without deleting anything. Toggle **Show archived** on the Projects page to see archived projects, and use **Unarchive** to bring one back. Archived projects are read-only: you can't start new chats or edit instructions and attachments until you unarchive them.
+Archiving moves a project from the **Active** tab to the **Archived** tab on the Projects page without deleting anything. Use **Unarchive** from the project's menu to bring it back. Archived projects are read-only: you can't start new chats or edit instructions and attachments until you unarchive them.
 
 ## Permissions
 

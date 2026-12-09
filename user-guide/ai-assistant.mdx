@@ -32,11 +32,17 @@ Every AI response includes links to source documents with inline citation marker
 - Read the full context
 - Access the original document in its native application
 
+Some sources, such as IMAP email, have no web link to open. Clicking one of their citations opens a preview of the document Omni has stored. For an email, the preview shows the sender, recipients, date, mailbox, and the thread. You only see documents you have permission to read.
+
 Citation support works across all LLM providers. Anthropic and AWS Bedrock use native citation APIs; other providers use synthetic `[citation:n]` markers that are converted to the same inline chip format with hover excerpts and a dedicated Sources drawer.
 
 ## Conversation Branching
 
 You can edit a previous message to explore a different direction. This creates a new **branch** in the conversation, preserving the original thread while letting you take a different path. Use the navigation arrows on messages to switch between branches.
+
+## Sending Messages While the Assistant Works
+
+You can keep typing while a response is streaming. Messages you send appear in the conversation marked **Queued**. The assistant reads them between its steps, so you can correct or redirect it without waiting for it to finish. Press **Escape** to stop the response.
 
 ## Retry Responses
 
@@ -82,6 +88,12 @@ You can attach ad-hoc files directly to a chat message by clicking the attach bu
 Attachments are stored using the same content-storage backend as indexed documents (Postgres by default, or S3 if configured). They remain available until you delete them.
 </Note>
 
+### Images
+
+You can also paste an image straight into the message box. PNG, JPEG, GIF, and WebP images up to 3.5 MB are sent to the model as images, so it can see them. This works with Anthropic, Gemini, and other models that accept image input.
+
+If the selected model doesn't accept images, or the image is larger than 3.5 MB, Omni copies the image into the chat's sandbox workspace instead, like any other large file. Admins can set whether each model accepts images in **Settings** → **LLM Providers**.
+
 ## Artifacts
 
 When the assistant creates a file in the sandbox — a spreadsheet, document, PDF, or chart — it can present it to you as an **artifact**. Artifacts appear as chips in the chat:
@@ -91,6 +103,8 @@ When the assistant creates a file in the sandbox — a spreadsheet, document, PD
 - Each artifact is pinned to the **version** that was presented, so later edits to the same file do not change what you're viewing. The version you saw when the card was created stays available.
 
 You can download any artifact from the pane header.
+
+If you ask for something interactive, such as a chart or a small calculator, the assistant can build it as a component and show it inline in the chat. Components run in an isolated frame. Like other artifacts, they always show the version the assistant first showed you.
 
 ## Document References
 

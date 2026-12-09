@@ -31,12 +31,12 @@ Full sync walks the workspaces visible to the connecting user while capturing ea
 3. Each user connects Windshift from **My Integrations**. The initial authorization grants read access for that user's sync and read-only MCP tools; write and destructive tools request expanded authorization the first time they are used.
 
 <Note>
-Windshift 0.8.4 or newer is required, with Windshift's MCP server enabled (`MCP_ENABLED=true`).
+Windshift 0.8.9 or newer is required, with Windshift's MCP server enabled (`MCP_ENABLED=true`).
 </Note>
 
 ## Prerequisites
 
-- **Windshift 0.8.4+** with the MCP server enabled
+- **Windshift 0.8.9+** with the MCP server enabled. The connector syncs through Windshift's v2 REST API, and 0.8.9 is the first release with every endpoint it needs
 - **Admin access** to Omni to set the Windshift server URL
 - **A user account in Windshift** for each person who wants to search Windshift content
 - Omni deployment with the Windshift connector service running (profile: `windshift`)
@@ -117,7 +117,7 @@ Removing the connection stops syncing and removes that user's indexed Windshift 
   </Accordion>
 
   <Accordion title="No MCP actions appear">
-    Confirm the Windshift version is 0.8.4 or newer and that Windshift's MCP server is enabled. Omni discovers tools after the connector's first successful sync.
+    Confirm the Windshift version is 0.8.9 or newer and that Windshift's MCP server is enabled. Omni discovers tools after the connector's first successful sync.
   </Accordion>
 
   <Accordion title="A user sees no Windshift content">

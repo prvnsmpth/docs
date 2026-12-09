@@ -51,7 +51,8 @@
           "connectors/paperless",
           "connectors/filesystem",
           "connectors/web",
-          "connectors/windshift"
+          "connectors/windshift",
+          "connectors/zendesk"
         ]
       },
       {

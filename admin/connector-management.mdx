@@ -37,6 +37,9 @@ Key connector-manager settings (via environment variables):
 | `STALE_SYNC_TIMEOUT_MINUTES` | `60` | Timeout to mark a sync as stale/failed |
 | `EXTRACTION_CONCURRENCY` | `2` | Maximum concurrent document extraction requests handled by connector-manager |
 | `EXTRACTION_RETRY_AFTER_SECONDS` | `30` | Retry delay advertised when extraction capacity is saturated |
+| `SYNC_MAX_CONSECUTIVE_FAILURES` | `10` | Failed scheduled syncs in a row before a source is marked unhealthy |
+| `SYNC_BACKOFF_BASE_SECONDS` | `30` | First retry delay after a failed scheduled sync. The delay grows with each failure |
+| `SYNC_BACKOFF_MAX_SECONDS` | `3600` | Longest retry delay. An unhealthy source gets another scheduled sync after this long |
 
 See [Configuration Reference](/deployment/configuration) for all options.
 
@@ -62,7 +65,7 @@ Navigate to **Settings** → **Integrations** to manage data sources, OAuth app 
 
 The OAuth Apps tab also shows the shared redirect URI to register with providers that use Omni's generic OAuth flow.
 
-Some native connectors expose MCP tools as source-scoped actions. Atlassian (Rovo MCP) and Salesforce both configure their per-user OAuth client on the source's own settings page — for example, **Configure MCP OAuth client** on the Salesforce source — rather than on the OAuth Apps tab. Each user then authorizes the provider individually before the MCP tools become available to them.
+Some native connectors offer actions that run with each user's own account. Atlassian (Rovo MCP) and Salesforce configure their per-user OAuth client on the source's own settings page, not on the OAuth Apps tab. For Salesforce, that's **Configure user OAuth client** in the **User OAuth** card. Each user then authorizes the provider before the actions become available to them.
 
 <Frame caption="The Integrations page shows connected sources and available connectors">
   <img src="/images/omni-connectors-1.png" alt="Omni Integrations" />
@@ -116,7 +119,7 @@ To trigger a manual sync:
 3. Click **Sync**
 
 <Warning>
-You can only trigger a manual sync if no sync is currently running. If a sync is in progress, the button will be disabled.
+You can only trigger a manual sync if no sync is currently running. If a sync is in progress, the button will be disabled. Only admins can sync org sources. A personal source can be synced by its owner or an admin.
 </Warning>
 
 ## Removing a Connector
@@ -157,7 +160,7 @@ Common issues:
 
 ### Source shows unhealthy or sync seems stuck
 
-If a source is marked **Unhealthy**, scheduled syncs have been paused after repeated scheduled failures. Manual sync failures are treated as user-initiated probes and do not trip the scheduled-sync circuit breaker.
+If a source is marked **Unhealthy**, its last `SYNC_MAX_CONSECUTIVE_FAILURES` scheduled syncs failed (10 by default), and Omni has paused scheduled syncs. After `SYNC_BACKOFF_MAX_SECONDS` (one hour by default), Omni tries one scheduled sync again. If it succeeds, the source goes back to normal. If it fails, Omni waits again. You can also run a manual sync at any time. Manual sync failures don't count toward the limit.
 
 The source settings page includes a **Sync history** panel with the latest 10 scheduled runs, their type, duration, scanned/processed/updated counts, and errors.
 

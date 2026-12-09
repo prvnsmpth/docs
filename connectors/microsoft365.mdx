@@ -47,7 +47,7 @@ Before setting up the Microsoft 365 connector, ensure you have:
 3. Click **New registration**
 4. Set the name: **Omni MS365 Connector**
 5. Supported account types: Single-tenant (this directory only)
-6. Leave **Redirect URI** blank 
+6. Under **Redirect URI**, choose **Web** and enter `https://<your-omni-domain>/api/oauth/callback`. The Omni setup dialog shows the exact URL for your instance. Without it, users who connect their own account get error `AADSTS500113`. You can also add it later under **Authentication → Add a platform → Web**.
 7. Click **Register**
 8. Note the **Application (client) ID** and **Directory (tenant) ID**
 
@@ -72,11 +72,17 @@ Before setting up the Microsoft 365 connector, ensure you have:
 | `User.Read.All` | Application | Read user profiles (for permission mapping) |
 | `Group.Read.All` | Application | Read groups (for permission resolution) |
 | `GroupMember.Read.All` | Application | Read group memberships (for permission inheritance) |
-4. Add delegated permissions for user-authorized tool calls. At minimum, include `User.Read`; add any additional delegated scopes your enabled Microsoft tools require.
+4. Add these **Delegated permissions**. They're only used when a user connects their own account to run agent actions:
+
+| Permission | Type | Purpose |
+|------------|------|---------|
+| `User.Read` | Delegated | Sign in and read the user's identity |
+| `Calendars.Read` | Delegated | `list_events` action |
+| `Calendars.ReadWrite` | Delegated | `create_event` action |
 5. Click **Grant admin consent** and confirm
 
 <Warning>
-Admin consent is required. Application permissions apply across the entire tenant; delegated permissions are used only when an individual user connects their Microsoft account for tools.
+Admin consent is required. Without it, the credentials still authenticate, but every sync fails with `Authorization_RequestDenied` ("Insufficient privileges to complete the operation"). Application permissions apply across the whole tenant. Delegated permissions are only used when a user connects their own Microsoft account.
 </Warning>
 
 ### Step 3: Create a Client Secret
@@ -105,6 +111,17 @@ All five source types (OneDrive, SharePoint, Outlook Mail, Calendar, Teams Chats
 <Check>
 Your Microsoft 365 connector is now configured. Initial indexing may take a while depending on the amount of content in your tenant.
 </Check>
+
+## Agent Actions
+
+The connector adds two Outlook Calendar actions for the assistant:
+
+| Action | Type | What it does |
+|--------|------|--------------|
+| `list_events` | read | Lists events on the user's calendar in a time range. It defaults to the next 7 days and returns at most 50 events |
+| `create_event` | write | Creates an event on the user's calendar, with optional attendees, location, body, and a Teams meeting link |
+
+Both actions run with the user's own delegated token, so each user connects their Microsoft account the first time they use one. Write actions ask for confirmation in chat.
 
 ## Managing the Integration
 
@@ -173,8 +190,8 @@ Org-wide sync uses application credentials. Interactive AI tool calls run as the
 
 ## Security Considerations
 
-- **Read-only access**: The connector only has read permissions
-- **Application permissions**: Uses app-level access (not delegated), requiring admin consent
+- **Read-only sync**: Sync uses read-only application permissions, which need admin consent
+- **Per-user actions**: Calendar actions use each user's own delegated token, so a user can only read or change their own calendar
 - **Group-based permissions**: Users only see content based on their Microsoft 365 group memberships
 - **Secret rotation**: Monitor client secret expiry and rotate before it expires
 - **Encrypted storage**: Credentials are encrypted at rest in Omni

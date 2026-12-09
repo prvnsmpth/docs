@@ -20,10 +20,15 @@ LLM providers are configured through the admin panel at **Settings > LLM Provide
 ### Add a Provider
 
 1. Go to **Settings > LLM Providers**
-2. Click **Connect** against the provider you wish to, well, connect
-3. Enter the API key/credentials
-4. Omni validates the provider by making a lightweight test call before saving
-5. Click **Connect** to save; the provider's predefined or discovered models become available automatically
+2. Click **Connect provider** and choose a provider
+3. Enter the API key or other credentials
+4. Click **Connect**. Omni makes a quick test call, then saves the provider. Its predefined or discovered models become available right away
+5. Click a model to set its role:
+   - **Default**: used for chat and agent responses
+   - **Secondary**: used for quick, lightweight tasks
+   - **Unassigned**: available when users pick a model in chat
+
+The same panel shows whether the model accepts image input. Leave it on **Auto-detect**, or choose **Always allow image input** or **Never allow image input** if detection gets it wrong, for example for a vision model served by vLLM.
 
 <Tip>
 You can add multiple providers simultaneously. For example, use Anthropic for complex reasoning and a local `llama.cpp` model (via the OpenAI-compatible provider) for sensitive queries.
@@ -66,7 +71,7 @@ Vertex AI uses Google Cloud Application Default Credentials (ADC). In the admin 
 
 ### Azure AI Foundry Notes
 
-Azure AI Foundry uses `DefaultAzureCredential` (Managed Identity). In the admin panel, configure the `endpoint_url` of your Azure AI Foundry deployment. When running on Azure (AKS, Container Apps) with Managed Identity, authentication is automatic.
+In the admin panel, enter the endpoint URL of your Azure AI Foundry deployment. You can also enter an API key, which Omni uses for both Claude and GPT deployments. If you leave the key blank, Omni authenticates with `DefaultAzureCredential` (Managed Identity). When running on Azure (AKS, Container Apps) with Managed Identity, that's automatic.
 
 ### Self-hosted Models (OpenAI-compatible)
 
@@ -106,7 +111,7 @@ If you want the AI assistant and background agents to search or fetch public web
 
 | Provider kind | Supported providers | Used by |
 |---------------|---------------------|---------|
-| **Search** | Exa, Serper, Brave Search | `web_search` agent tool |
+| **Search** | Exa, Serper, Brave Search, Keenable | `web_search` agent tool |
 | **Fetch** | Exa, Firecrawl | `fetch_web_page` agent tool |
 
 You can connect multiple providers and mark one search provider and one fetch provider as current. The same page includes a URL blocklist for domains or URL prefixes that agents should never fetch.
@@ -128,7 +133,7 @@ Set the `ENABLED_CONNECTORS` environment variable to a comma-separated list of t
 ENABLED_CONNECTORS=google,slack,atlassian
 ```
 
-Available connector names: `google`, `google_ads`, `slack`, `atlassian`, `github`, `hubspot`, `notion`, `filesystem`, `fireflies`, `web`, `microsoft`, `imap`, `clickup`, `linear`, `nextcloud`, `paperless`, `darwinbox`, `windshift`, `salesforce`
+Available connector names: `google`, `google_ads`, `slack`, `atlassian`, `github`, `hubspot`, `notion`, `filesystem`, `fireflies`, `web`, `microsoft`, `imap`, `clickup`, `linear`, `nextcloud`, `paperless`, `darwinbox`, `windshift`, `salesforce`, `snowflake`, `zendesk`
 
 Restart services after changing this variable (`omni-compose up -d`).
 

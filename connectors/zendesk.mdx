@@ -1,0 +1,121 @@
+---
+title: "Zendesk connector for AI search"
+sidebarTitle: "Zendesk"
+description: "Connect Zendesk to Omni to search support tickets and Help Center articles"
+---
+
+The Zendesk connector indexes Zendesk Support tickets and published Help Center articles. It's read-only: Omni can't create or change anything in Zendesk.
+
+## Overview
+
+### What Gets Indexed
+
+| Source | Content |
+|--------|---------|
+| Tickets | Subject, description, every comment (internal notes are marked `[internal note]`), requester, assignee, group, organization, tags, and attachment file names |
+| Help Center articles | Published articles only. Drafts are skipped, and an article that goes back to draft is removed on the next sync |
+
+Closed and archived tickets are included. Soft-deleted tickets are removed from the index. Attachment contents aren't indexed, only their file names.
+
+Indexed tickets support these search operators: `status:`, `priority:`, `type:`, `tag:`, `assignee:`, and `requester:`.
+
+### Permissions
+
+Omni creates two kinds of groups for each Zendesk source and matches members by email address:
+
+- **Agents:** active admins and agents with no ticket restriction.
+- **Zendesk groups:** active agents restricted to their groups, one Omni group per Zendesk group.
+
+A ticket is visible to the agents group and to the Omni group for the ticket's Zendesk group. An article is public in Omni only if it has no user segment. Otherwise only the agents group can see it.
+
+These limits apply:
+
+- Agents restricted to assigned, requested, or organization tickets see no tickets in Omni.
+- End users never get access.
+- Zendesk users without an email address are skipped.
+
+## Prerequisites
+
+- **Zendesk admin account.** The credential must belong to an admin, because the incremental ticket export API is admin-only.
+- **Omni deployment** with the Zendesk connector running (`zendesk` in `ENABLED_CONNECTORS`).
+
+## Setup
+
+### Step 1: Create an API token
+
+1. In Zendesk, open **Admin Center → Apps and integrations → APIs → Zendesk API**.
+2. Turn on **Token access**.
+3. Select **Add API token** and copy the token.
+
+### Step 2: Connect in Omni
+
+1. Open **Admin Settings → Integrations** and select **Connect** on Zendesk.
+2. Enter a **Connection name** and your **Zendesk subdomain**. For `https://acme.zendesk.com`, the subdomain is `acme`. You can't change it later.
+3. Leave **Credential type** set to **API token**, and enter the **Admin email** and **API token**.
+4. Choose whether to **Sync tickets** and **Sync Help Center articles**.
+5. Select **Connect**.
+
+Omni checks the credential by calling Zendesk's `/api/v2/users/me.json` and rejects it if the user isn't an admin.
+
+<Note>
+You can choose **OAuth access token (advanced)** instead of an API token. The token must belong to an admin. The connector can't refresh it, so syncs fail with HTTP 401 once it expires. Save a new token on the source's settings page when that happens.
+</Note>
+
+## Managing the Integration
+
+### Sync Modes
+
+| Mode | Description |
+|------|-------------|
+| **Full** | Restarts the ticket export from the beginning and removes deleted articles |
+| **Incremental** | Continues from the last saved cursor and fetches only changed tickets and articles |
+
+There's no real-time sync. Users and group memberships are read again on every run. If a sync is interrupted, the next run resumes from the last completed page of tickets.
+
+### First Sync Duration
+
+The connector sends about 5 requests per second and fetches comments with one request per ticket. A first sync takes roughly one second for every five tickets, so 50,000 tickets take about three hours. Later syncs only fetch changed tickets.
+
+Some Zendesk plans allow fewer API requests than that, for example 200 per minute on Team plans. The connector retries rate-limited requests, so the first sync is just slower.
+
+### Rotating the Token
+
+Create a new token in Zendesk, update the source's credentials in Omni, then revoke the old token.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="The credential check fails">
+    The email and token don't match, token access is turned off in Zendesk, or the user isn't an admin.
+  </Accordion>
+  <Accordion title="Sync fails with HTTP 403">
+    A 403 on `/incremental/tickets/cursor.json` means the credential doesn't belong to an admin.
+  </Accordion>
+  <Accordion title="Sync fails with HTTP 401 on an OAuth access token">
+    The token expired or was revoked. Save a new token on the source's settings page.
+  </Accordion>
+  <Accordion title="Sync fails with a repeated cursor">
+    Zendesk returned the same page cursor twice. Run the sync again, and report it if it keeps happening.
+  </Accordion>
+  <Accordion title="A ticket shows only its description">
+    If Zendesk answers 404, 410, or 422 when Omni reads a ticket's comments, Omni indexes the ticket without them.
+  </Accordion>
+</AccordionGroup>
+
+## Limitations
+
+- Attachment contents aren't indexed.
+- There are no write actions or MCP tools.
+- Turning off **Sync tickets** doesn't remove tickets that are already indexed. Turning off **Sync Help Center articles** removes articles on the next full sync.
+- Tickets purged from Zendesk without a deletion record stay in the index.
+
+## What's Next
+
+<CardGroup cols={2}>
+  <Card title="Search Your Data" icon="magnifying-glass" href="/user-guide/search">
+    Search tickets and articles alongside your other sources
+  </Card>
+  <Card title="Connector Management" icon="gear" href="/admin/connector-management">
+    Monitor sync status and manage integrations
+  </Card>
+</CardGroup>

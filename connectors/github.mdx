@@ -70,6 +70,17 @@ Store your Personal Access Token securely. Anyone with access to this token can 
 Your GitHub connector is now configured. Initial indexing may take a while depending on the number of repositories and issues in your organization.
 </Check>
 
+### GitHub Enterprise Server
+
+To connect GitHub Enterprise Server (GHES), create the token on your own server at `https://<host>/settings/tokens`, with the `repo` and `read:org` scopes. Then enter your server in **API URL**. Omni accepts `https://<host>`, `https://<host>/`, or `https://<host>/api/v3`, and stores all three as `https://<host>/api/v3`.
+
+Some things work differently on GHES:
+
+- **REST API version:** GHES 3.18 to 3.20 only accept REST API version `2022-11-28`, so Omni sends that version whenever an API URL is set. On GHES 3.21 or newer, you can set the source's `api_version` setting to `2026-03-10`.
+- **Discussions:** these use GraphQL at `https://<host>/api/graphql` and need GHES 3.6 or newer. If your server rejects the query, Omni skips discussions and logs a warning.
+- **User OAuth:** per-user OAuth only works with github.com. GHES sources use the Personal Access Token for everything.
+- **GitHub Enterprise Cloud with data residency:** enter `https://api.<subdomain>.ghe.com` as the API URL. Omni indexes it, but AI actions don't work with `ghe.com` yet.
+
 ## Managing the Integration
 
 ### Viewing Sync Status
