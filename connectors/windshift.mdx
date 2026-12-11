@@ -47,7 +47,7 @@ Windshift 0.8.9 or newer is required, with Windshift's MCP server enabled (`MCP_
 
 Windshift is configured in the admin UI, not through environment variables:
 
-1. Open **Settings** → **Integrations**.
+1. Open **Settings** → **Sources**.
 2. Find the **Windshift server** card on the **Sources** tab and click **Configure**.
 3. Enter the externally reachable Windshift base URL, e.g. `https://windshift.example.com`. If Windshift uses a context path, include it.
 4. Save.
@@ -109,7 +109,7 @@ Removing the connection stops syncing and removes that user's indexed Windshift 
 
 <AccordionGroup>
   <Accordion title="Sync fails with Windshift base URL is not configured">
-    An administrator must set the Windshift URL in **Settings** → **Integrations** → **Windshift server** (or set `WINDSHIFT_BASE_URL` as a fallback on the connector container).
+    An administrator must set the Windshift URL in **Settings** → **Sources** → **Windshift server** (or set `WINDSHIFT_BASE_URL` as a fallback on the connector container).
   </Accordion>
 
   <Accordion title="Connection or token exchange fails behind a private network">

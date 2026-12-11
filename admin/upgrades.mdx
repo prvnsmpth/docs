@@ -43,6 +43,20 @@ When `OMNI_VERSION` is unset, all services default to `latest`.
 Pinning a version is recommended for production deployments to avoid unexpected changes during restarts.
 </Tip>
 
+## Kubernetes (Helm)
+
+Upgrade with the chart for the new release. Pass the same encryption key and salt you used at install, or reuse your values:
+
+```bash
+helm upgrade omni oci://ghcr.io/getomnico/omni/charts/omni --version <release> --reuse-values
+```
+
+Each upgrade runs the database migrations again as a Job. Rolling back across a migration needs a database restore. See [Kubernetes Deployment](/deployment/kubernetes).
+
+## Upgrading the searcher and AI service
+
+From v0.1.31, the searcher and the AI service must run the same release. The searcher now sends extra fields to the AI service when it requests search summaries and suggested questions, and an older AI service rejects them. Upgrade both together, which happens automatically with Docker Compose or Helm when you move all services to one version.
+
 ## AWS (Terraform)
 
 Force a redeployment of the ECS tasks to pull the latest images:

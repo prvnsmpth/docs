@@ -24,6 +24,7 @@
           "deployment/docker-compose",
           "deployment/cli",
           "deployment/aws-terraform",
+          "deployment/kubernetes",
           "deployment/initial-setup",
           "deployment/configuration",
           "observability"

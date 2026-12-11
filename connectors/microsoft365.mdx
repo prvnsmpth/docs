@@ -98,7 +98,7 @@ Store the client secret securely. Rotate it before expiry to avoid service disru
 
 ### Step 4: Connect in Omni
 
-1. Navigate to **Settings** → **Integrations** in Omni
+1. Navigate to **Settings** → **Sources** in Omni
 2. Find **Microsoft 365** and click **Connect**
 3. Enter your **Tenant ID**, **Client ID**, and **Client Secret**
 4. Click **Connect**
@@ -127,7 +127,7 @@ Both actions run with the user's own delegated token, so each user connects thei
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view:
+Navigate to **Settings** → **Sources** to view:
 
 - Last sync time for each Microsoft source type
 - Number of indexed items per source
@@ -151,7 +151,7 @@ Org-wide sync uses application credentials. Interactive AI tool calls run as the
 
 ### Removing the Integration
 
-1. Navigate to **Settings** → **Integrations** and click **Settings** against the source you wish to remove
+1. Navigate to **Settings** → **Sources** and click **Settings** against the source you wish to remove
 2. Click **Delete Permanently**
 3. Optionally, delete the app registration from Entra ID
 
@@ -163,7 +163,7 @@ Org-wide sync uses application credentials. Interactive AI tool calls run as the
     - Admin consent was not granted for all required permissions
     - Sync has not completed yet for the relevant source type
 
-    **Solution**: Verify admin consent was granted in Entra ID, then check the sync status for each source type in **Settings** → **Integrations** → **Microsoft 365**.
+    **Solution**: Verify admin consent was granted in Entra ID, then check the sync status for each source type in **Settings** → **Sources** → **Microsoft 365**.
   </Accordion>
 
   <Accordion title="Authentication failed">

@@ -45,11 +45,11 @@ Before setting up the IMAP connector, ensure you have:
 
 Common IMAP settings for popular providers:
 
-| Provider | Host | Port | Encryption |
-|----------|------|------|------------|
-| Gmail | `imap.gmail.com` | 993 | TLS |
-| Outlook/Office 365 | `outlook.office365.com` | 993 | TLS |
-| Yahoo | `imap.mail.yahoo.com` | 993 | TLS |
+| Provider | Host | Port |
+|----------|------|------|
+| Gmail | `imap.gmail.com` | 993 |
+| Outlook/Office 365 | `outlook.office365.com` | 993 |
+| Yahoo | `imap.mail.yahoo.com` | 993 |
 
 <Tip>
 For Gmail, you'll need to create an App Password at [https://myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
@@ -57,13 +57,12 @@ For Gmail, you'll need to create an App Password at [https://myaccount.google.co
 
 ### Step 2: Connect in Omni
 
-1. Navigate to **Settings** → **Integrations** in Omni
+1. Navigate to **Settings** → **Sources** in Omni
 2. Find **IMAP Email** and click **Connect**
 3. Enter connection details:
    - **Display name** (optional): A label for this account
    - **Host**: IMAP server hostname
-   - **Port**: Server port (default 993 for TLS)
-   - **Encryption**: TLS (recommended), STARTTLS, or None
+   - **Port**: Server port (default 993). The connector uses TLS, the only mode it supports
    - **Username**: Your email address
    - **Password**: Your password or app-specific password
 4. Optionally configure advanced settings:
@@ -74,10 +73,6 @@ For Gmail, you'll need to create an App Password at [https://myaccount.google.co
 5. Click **Connect**
 6. Click **Sync** to start the initial sync
 
-<Warning>
-Using "None" for encryption sends credentials in plaintext. Only use this for trusted local networks.
-</Warning>
-
 <Check>
 Your IMAP connector is now configured. Initial indexing may take a while depending on the number of emails in your mailbox.
 </Check>
@@ -86,7 +81,7 @@ Your IMAP connector is now configured. Initial indexing may take a while dependi
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
+Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Sync Modes
 
@@ -107,7 +102,7 @@ You can override this behavior by configuring the folder denylist in the connect
 
 ### Removing the Integration
 
-1. Navigate to **Settings** → **Integrations**
+1. Navigate to **Settings** → **Sources**
 2. Click **Settings** against the IMAP source
 3. Click **Delete Permanently**
 
@@ -119,7 +114,7 @@ You can override this behavior by configuring the folder denylist in the connect
     - Folder allow/deny lists may be excluding the target folder
     - Sync has not completed yet
 
-    **Solution**: Check your folder allow/deny list configuration and verify the sync has completed in **Settings** → **Integrations** → **IMAP Email**.
+    **Solution**: Check your folder allow/deny list configuration and verify the sync has completed in **Settings** → **Sources** → **IMAP Email**.
   </Accordion>
 
   <Accordion title="Authentication failed">

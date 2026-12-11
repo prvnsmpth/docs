@@ -51,7 +51,7 @@ Keep your API token secure. Anyone with access to this token can read tasks and 
 
 ### Step 2: Connect in Omni
 
-1. Navigate to **Settings** → **Integrations** in Omni
+1. Navigate to **Settings** → **Sources** in Omni
 2. Find **ClickUp** and click **Connect**
 3. Enter your API token
 4. Optionally enable **Include Docs** to sync ClickUp documents alongside tasks
@@ -66,7 +66,7 @@ Your ClickUp connector is now configured. Initial indexing may take a while depe
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
+Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
 
 ### Space Filters
 
@@ -87,7 +87,7 @@ After the initial full sync, the connector automatically performs incremental sy
 
 The ClickUp connector can also serve as an MCP bridge, exposing ClickUp as a set of Omni agent tools for reading and writing tasks and documents. This requires per-user OAuth authorization:
 
-1. Navigate to **Settings** → **Integrations** → **ClickUp**
+1. Navigate to **Settings** → **Sources** → **ClickUp**
 2. Under the **MCP OAuth** section, click **Connect**
 3. You'll be guided through a ClickUp OAuth flow with PKCE — no admin-created OAuth app is needed
 4. Once connected, Omni gains access to ClickUp actions scoped to your OAuth grant
@@ -123,7 +123,7 @@ MCP tools are layered on top of the existing REST-based sync — the search inde
   <Accordion title="Documents not being indexed">
     Document syncing is an optional feature that must be explicitly enabled.
 
-    **Solution**: Ensure **Include Docs** is enabled during setup. You can update this setting in **Settings** → **Integrations** → **ClickUp**.
+    **Solution**: Ensure **Include Docs** is enabled during setup. You can update this setting in **Settings** → **Sources** → **ClickUp**.
   </Accordion>
 </AccordionGroup>
 

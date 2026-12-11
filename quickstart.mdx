@@ -53,7 +53,7 @@ You should see the Omni login page. Create your first admin account:
 
 In our deployment, we've only enabled the [Web Connector](/connectors/web), so we'll set it up to get some data into Omni. 
 
-1. Navigate to **Settings** → **Integrations**
+1. Navigate to **Settings** → **Sources**
 2. Under **Available Integrations**, find the **Web** connector and click **Connect**
 3. Enter the root URL of the website you want to index (e.g., `https://docs.example.com`)
 4. Click **Connect** and wait for initial sync to complete
@@ -66,10 +66,10 @@ Start with a low **Max Pages** value (e.g., 100) to test the crawler before doin
 
 While Omni is busy indexing, let's configure LLM providers for AI chat.
 
-1. Navigate to **Settings** → **LLM Providers**.
+1. Navigate to **Settings** → **AI Providers**.
 2. Click **Connect** against the provider you want to connect. You can have more than one connected, users will be able to switch between all available models.
 3. Add your API key and hit **Connect**.
-4. (Optional) Navigate to **Embedding Providers** and setup a provider of your choice, this will enable semantic search in Omni. Without a provider configured, search will still work but it will be limited to keyword-based search.
+4. (Optional) Navigate to **Embeddings** and setup a provider of your choice, this will enable semantic search in Omni. Without a provider configured, search will still work but it will be limited to keyword-based search.
 
 <Check>
 Congratulations! You have a working deployment of Omni up and running on your local machine.

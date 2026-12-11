@@ -48,6 +48,14 @@ You can keep typing while a response is streaming. Messages you send appear in t
 
 If you're not satisfied with an AI response, click the **retry button** to regenerate it. The assistant will produce a new answer using the same context.
 
+## Long Responses and Continue
+
+A single turn stops when the assistant reaches its step limit or the model's output limit. Omni keeps what it produced so far and shows a **Continue** button under the last message. Click it to let the assistant pick up where it left off. Reloading the page doesn't restart a turn that stopped at a limit.
+
+## Token Usage
+
+Open **My Usage** from **Settings** to see your own token usage over the last 7, 30 or 90 days: input, output and cached tokens, a daily chart, a breakdown by model, and your cache hit rate. Other users' usage isn't shown.
+
 ## Agent Tools
 
 When you ask a question, the assistant may invoke one or more tools to gather information or take action. The current toolset is:
@@ -69,7 +77,7 @@ When you ask a question, the assistant may invoke one or more tools to gather in
 
 Any tool call that touches the outside world (running code, sending email, or a write-capable connector action) is gated by an **approval prompt** in the chat UI. You can approve or reject each request before it runs.
 
-Web tools are available only after an admin configures providers in **Settings** → **Web Providers**. Web fetches are limited to public HTTP(S) URLs and respect the admin URL blocklist.
+Web tools are available only after an admin configures providers in **Settings** → **Web search**. Web fetches are limited to public HTTP(S) URLs and respect the admin URL blocklist.
 
 Some connector actions require your own OAuth authorization for the connected app. When that happens, Omni pauses the assistant loop and shows a **Connection required** card in chat. Click **Connect** to authorize the provider, then the assistant can continue with the action. If the admin has not configured the provider's OAuth app yet, the card explains that setup is required first.
 
@@ -92,7 +100,7 @@ Attachments are stored using the same content-storage backend as indexed documen
 
 You can also paste an image straight into the message box. PNG, JPEG, GIF, and WebP images up to 3.5 MB are sent to the model as images, so it can see them. This works with Anthropic, Gemini, and other models that accept image input.
 
-If the selected model doesn't accept images, or the image is larger than 3.5 MB, Omni copies the image into the chat's sandbox workspace instead, like any other large file. Admins can set whether each model accepts images in **Settings** → **LLM Providers**.
+If the selected model doesn't accept images, or the image is larger than 3.5 MB, Omni copies the image into the chat's sandbox workspace instead, like any other large file. Admins can set whether each model accepts images in **Settings** → **AI Providers**.
 
 ## Artifacts
 

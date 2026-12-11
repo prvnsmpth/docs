@@ -15,7 +15,7 @@ Omni supports **Google OAuth** out of the box, and optional enterprise [Single S
 
 ### Creating Users
 
-1. Navigate to **Admin** → **Users**
+1. Navigate to **Settings** → **Users**
 2. Click **Add User**
 3. Enter the user's email and name
 4. Set a temporary password
@@ -28,7 +28,9 @@ The user will be able to log in immediately with the temporary password.
 Select a user from the list to:
 - Update their name or email
 - Change their role (Admin or User)
-- Disable or re-enable their account
+- Disable or re-enable their account. Disabling an account signs the user out of all their sessions right away, and their API keys stop working
+
+The user list has a **Last active** column showing when each person last used Omni. It updates at most once every five minutes per user.
 
 ### Resetting Passwords
 

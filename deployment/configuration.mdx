@@ -141,7 +141,7 @@ These URLs are used for internal communication between services. In Docker Compo
 
 ## LLM Provider Configuration
 
-LLM providers and models are configured through the **Admin Panel** (Settings > LLM Providers). API keys and other secrets are **encrypted at rest** in the database using `ENCRYPTION_KEY` and `ENCRYPTION_SALT` — they are never read from environment variables. Multiple providers can be active simultaneously, and users can select which model to use on a per-chat basis. Omni validates provider settings with a lightweight test call before saving them.
+LLM providers and models are configured through the **Admin Panel** (Settings > AI Providers). API keys and other secrets are **encrypted at rest** in the database using `ENCRYPTION_KEY` and `ENCRYPTION_SALT` — they are never read from environment variables. Multiple providers can be active simultaneously, and users can select which model to use on a per-chat basis. Omni validates provider settings with a lightweight test call before saving them.
 
 ### Supported Providers
 
@@ -250,7 +250,7 @@ The local LLM and embedding containers can be enabled independently — for exam
 
 ## Web Search and Fetch Providers
 
-Public web providers are configured through **Settings** → **Web Providers** and stored encrypted in the database. They are optional and only affect agent tools; the [Web Connector](/connectors/web) is configured separately as a connector source.
+Public web providers are configured through **Settings** → **Web search** and stored encrypted in the database. They are optional and only affect agent tools; the [Web Connector](/connectors/web) is configured separately as a connector source.
 
 | Provider kind | Supported providers | Agent tool |
 |---------------|---------------------|------------|
@@ -288,13 +288,14 @@ Controls the background agent scheduler and execution limits. Requires `AGENTS_E
 |----------|----------|---------|-------------|
 | `AGENT_SCHEDULER_POLL_INTERVAL` | No | `30` | Seconds between scheduler poll checks |
 | `AGENT_MAX_CONCURRENT_RUNS` | No | `3` | Maximum concurrent agent executions |
-| `AGENT_MAX_ITERATIONS` | No | `15` | Maximum tool calls per agent run |
+| `AGENT_MAX_ITERATIONS` | No | `50` | Maximum steps (model calls) per chat turn or agent run. When a chat turn hits the limit, the user can click **Continue** to resume it |
 
 ## AI Service Configuration
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `AI_WORKERS` | No | `2` | Number of uvicorn worker processes |
+| `DEFAULT_MAX_TOKENS` | No | `32768` | Maximum output tokens for a model reply. Only sent to models that require a limit, such as Anthropic models; other models use their own limit. In long chats it shrinks to fit the context window |
 | `MODEL_PATH` | No | `/models` | Directory for model storage |
 | `APPROVAL_TIMEOUT_SECONDS` | No | `600` | How long interactive-chat tool approval prompts wait for a user decision before expiring (background agents don't use approval prompts) |
 
@@ -394,6 +395,7 @@ S3_REGION=us-east-1
 | `GOOGLE_DRIVE_MAX_DOWNLOAD_BYTES` | No | `52428800` | Maximum bytes downloaded for a single Drive file |
 | `GOOGLE_DRIVE_PARALLEL_USERS` | No | `3` | Number of Drive users processed concurrently during sync |
 | `GOOGLE_WEBHOOK_DEBOUNCE_SECONDS` | No | `14400` | Debounce window for repeated Google webhook notifications |
+| `GOOGLE_DWD_ENABLED` | No | `true` | Set to `false` to turn off domain-wide delegation. Admins can then only set up a Google OAuth app, and each user connects their own Drive and Gmail |
 
 <Note>
 Google Drive webhook URLs are derived from `OMNI_DOMAIN` as `https://<domain>/google-webhook`. Webhooks are disabled automatically when `OMNI_DOMAIN=localhost`.

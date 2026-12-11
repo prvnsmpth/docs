@@ -41,21 +41,21 @@ Before setting up the Google Ads connector, ensure you have:
 - **Google Ads API access** and a developer token from Google Ads API Center
 - **Customer IDs** for the accounts you want to index, without hyphens
 - Optional **manager/login customer ID** if you access client accounts through an MCC/manager account
-- A Google OAuth client configured in **Settings** → **Integrations** → **OAuth Apps** for the Google Ads provider
+- A Google OAuth client configured in **Settings** → **Sources** → **OAuth Apps** for the Google Ads provider
 - Omni deployment with the Google Ads connector service running (profile: `google_ads`)
 
 ## Setup
 
 ### Step 1: Configure the OAuth App
 
-1. Navigate to **Settings** → **Integrations** → **OAuth Apps**
+1. Navigate to **Settings** → **Sources** → **OAuth Apps**
 2. Configure the **Google Ads** OAuth client
 3. Use the redirect URI shown in Omni when creating the OAuth client in Google Cloud
 4. Ensure the OAuth client can request the Google Ads scope: `https://www.googleapis.com/auth/adwords`
 
 ### Step 2: Connect in Omni
 
-1. Navigate to **Settings** → **Integrations**
+1. Navigate to **Settings** → **Sources**
 2. Find **Google Ads** and click **Connect**
 3. Enter:
    - **Source name**: Display name for the source
@@ -73,7 +73,7 @@ Your Google Ads connector is now configured. Initial indexing time depends on th
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Integrations** to view sync status, indexed counts, and errors. Click **Settings** on the source for sync history and source configuration.
+Navigate to **Settings** → **Sources** to view sync status, indexed counts, and errors. Click **Settings** on the source for sync history and source configuration.
 
 ### Sync Modes
 
@@ -112,7 +112,7 @@ Some actions return downloadable CSV/XLSX artifacts for deeper analysis.
 
 ## Removing the Integration
 
-1. Navigate to **Settings** → **Integrations**
+1. Navigate to **Settings** → **Sources**
 2. Click **Settings** against the Google Ads source
 3. Click **Delete Permanently**
 4. Optionally revoke the OAuth grant in your Google account or Google Workspace admin controls
@@ -121,7 +121,7 @@ Some actions return downloadable CSV/XLSX artifacts for deeper analysis.
 
 <AccordionGroup>
   <Accordion title="OAuth client is not configured">
-    Configure the Google Ads OAuth client from **Settings** → **Integrations** → **OAuth Apps** before connecting a source. The setup dialog will not proceed without it.
+    Configure the Google Ads OAuth client from **Settings** → **Sources** → **OAuth Apps** before connecting a source. The setup dialog will not proceed without it.
   </Accordion>
 
   <Accordion title="Authentication or authorization failed">

@@ -50,7 +50,7 @@ The indexer and connector-manager consume events from Postgres-based queues (`co
 
 Logs are written to the container's stdout (standard `docker logs`), not exported via OTLP. Rust services emit structured JSON logs through `tracing-subscriber`; Python and Node use their standard logging. No global PII scrubber is applied. Runtime logging call sites are audited to avoid sensitive and high-cardinality fields, but log content is produced by the application as-is.
 
-In Rust services, when an active trace span exists at the log call site, `trace_id`/`span_id` are attached to the log record via the tracing–OpenTelemetry layer.
+In Rust services, when an active trace span exists at the log call site, `trace_id`/`span_id` are attached to the log record via the tracing–OpenTelemetry layer. The AI service adds the trace ID to its log lines too.
 
 ## Troubleshooting
 

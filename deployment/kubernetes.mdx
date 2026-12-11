@@ -1,6 +1,63 @@
 ---
 title: "Kubernetes Deployment"
-description: "Deploy Omni to any Kubernetes cluster"
+description: "Deploy Omni to Kubernetes with the Helm chart"
 ---
 
-Documentation coming soon.
+Omni ships a Helm chart that deploys one complete install: the web app, searcher, indexer, AI service, connector manager and sandbox, plus ParadeDB and Redis. It is the Kubernetes equivalent of the Docker Compose setup.
+
+## Install
+
+You need Helm 3.8 or newer and a cluster with a default storage class. Each release publishes the chart to GitHub Container Registry with the same version as the images.
+
+```bash
+helm install omni oci://ghcr.io/getomnico/omni/charts/omni --version <release> \
+  --set config.appUrl=http://localhost:3000 \
+  --set encryption.key="$(openssl rand -base64 48)" \
+  --set encryption.salt="$(openssl rand -hex 16)" \
+  --set postgresql.auth.password="$(openssl rand -hex 16)"
+```
+
+Replace `<release>` with a version from the [releases page](https://github.com/getomnico/omni/releases), without the leading `v`. Then open the web UI:
+
+```bash
+kubectl port-forward svc/omni-web 3000:3000
+```
+
+Go to `http://localhost:3000` and sign up. The first account becomes the admin. `config.appUrl` must match the address you use in the browser.
+
+<Warning>
+`encryption.key` and `encryption.salt` encrypt the credentials your connectors store. If you lose them, those credentials can't be read again. Save them and pass the same values on every upgrade.
+</Warning>
+
+The chart installs without any `--set` flags, but then the encryption key, salt and database password are public placeholder values. Set your own before you store real data.
+
+## Common options
+
+| Goal | Values |
+|------|--------|
+| Keep credentials out of values files | `encryption.existingSecret`, `postgresql.auth.existingSecret` |
+| Use your own Postgres (needs `pg_search` and `pgvector`) | `postgresql.enabled=false`, `externalDatabase.host`, `externalDatabase.existingSecret` |
+| Use your own Redis | `redis.enabled=false`, `externalRedis.url` |
+| Turn on a connector | `connectors.<name>.enabled=true`, for example `connectors.slack.enabled=true` |
+| Run Docling for PDFs and office files | `docling.enabled=true` |
+| Run local embeddings | `embeddings.enabled=true`, then add a "Local (TEI)" embedding provider in **Settings** → **Embeddings** |
+| Expose the web app | `ingress.*` (the chart doesn't ship a reverse proxy) |
+| Use your own images | `image.registry`, or `<service>.image` and `<service>.imageOverride` per service |
+
+All connectors are off by default except web.
+
+## Hardening
+
+Omni's services trust each other and don't authenticate calls between them. If you run Omni next to other workloads, turn on both options:
+
+```bash
+helm upgrade omni oci://ghcr.io/getomnico/omni/charts/omni --version <release> --reuse-values \
+  --set networkPolicy.enabled=true \
+  --set podSecurity.restricted=true
+```
+
+`networkPolicy.enabled` denies all traffic by default and allows only the connections Omni needs. It requires a network plugin that enforces NetworkPolicy, such as Calico or Cilium. `podSecurity.restricted` runs every pod to the Kubernetes restricted standard. The sandbox is locked down in both modes, and no pod mounts a Kubernetes API token.
+
+## Upgrades and rollbacks
+
+The migrator runs as a Job on every install and upgrade. See [Upgrades](/admin/upgrades). The full list of values, with examples, is in the [chart README](https://github.com/getomnico/omni/blob/master/infra/helm/omni/README.md).

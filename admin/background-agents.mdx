@@ -62,7 +62,7 @@ Agents can use the following tools during execution:
 <Note>
 Unlike interactive chat, background agents run without a human in the loop, so **there is no per-tool approval prompt**. Instead, what an agent is allowed to do is decided at creation time: org agents have an `allowed_actions` whitelist that controls which optional actions are registered (for example, `send_email` or a connector action is only available if it was added to the whitelist), and user agents have an `allowed_sources` list that scopes connector and MCP capabilities to specific connected sources. Document search remains permission-filtered to the creator rather than restricted by this list.
 
-`search_chats` and `read_chat` use the creator's user context. They can read a user agent creator's own previous chats, but scheduled org-agent runs have no user context and cannot access an individual user's chat history. Connector actions that require per-user OAuth need the relevant user credential to exist before a background run can use them; background runs cannot pause for a connection prompt the way interactive chat can. Web tools require providers to be configured in **Settings** → **Web Providers**; fetches reject localhost, private/internal IP targets, and domains or URL prefixes on the admin blocklist.
+`search_chats` and `read_chat` use the creator's user context. They can read a user agent creator's own previous chats, but scheduled org-agent runs have no user context and cannot access an individual user's chat history. Connector actions that require per-user OAuth need the relevant user credential to exist before a background run can use them; background runs cannot pause for a connection prompt the way interactive chat can. Web tools require providers to be configured in **Settings** → **Web search**; fetches reject localhost, private/internal IP targets, and domains or URL prefixes on the admin blocklist.
 </Note>
 
 <Note>
@@ -77,7 +77,7 @@ These environment variables control agent behavior. See [Configuration Reference
 |----------|---------|-------------|
 | `AGENT_SCHEDULER_POLL_INTERVAL` | `30` | Seconds between scheduler checks for due agents |
 | `AGENT_MAX_CONCURRENT_RUNS` | `3` | Maximum agents running simultaneously |
-| `AGENT_MAX_ITERATIONS` | `15` | Maximum tool calls per agent run |
+| `AGENT_MAX_ITERATIONS` | `50` | Maximum steps per agent run |
 
 ## Memory
 

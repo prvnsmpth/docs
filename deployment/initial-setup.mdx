@@ -15,11 +15,11 @@ Admin users have access to **Settings** in the sidebar, where you can configure 
 
 ## Step 2: Configure an LLM Provider
 
-LLM providers are configured through the admin panel at **Settings > LLM Providers**. You can add multiple providers and users can select which model to use per chat.
+LLM providers are configured through the admin panel at **Settings > AI Providers**. You can add multiple providers and users can select which model to use per chat.
 
 ### Add a Provider
 
-1. Go to **Settings > LLM Providers**
+1. Go to **Settings > AI Providers**
 2. Click **Connect provider** and choose a provider
 3. Enter the API key or other credentials
 4. Click **Connect**. Omni makes a quick test call, then saves the provider. Its predefined or discovered models become available right away
@@ -45,7 +45,7 @@ AWS_REGION=us-east-1
 AWS_DEFAULT_REGION=us-east-1
 ```
 
-EC2 instance metadata provides IAM role credentials, but it does not automatically export `AWS_REGION` inside your host or containers. `AWS_REGION` is required for Bedrock embeddings and is used as the fallback LLM region when the provider's AWS Region field is left blank in **Settings > LLM Providers**.
+EC2 instance metadata provides IAM role credentials, but it does not automatically export `AWS_REGION` inside your host or containers. `AWS_REGION` is required for Bedrock embeddings and is used as the fallback LLM region when the provider's AWS Region field is left blank in **Settings > AI Providers**.
 
 The `omni-ai` role needs permission to use the models you configure:
 
@@ -96,7 +96,7 @@ Embeddings power Omni's semantic search. Like LLM providers, embedding providers
 
 ### Add a Provider
 
-1. Go to **Settings > Embedding Providers**
+1. Go to **Settings > Embeddings**
 2. Click **Connect** against the provider you wish to use
 3. Enter the API key/credentials
 4. Click **Connect** to save
@@ -107,7 +107,7 @@ Changing the embedding provider after documents have been indexed will require a
 
 ## Step 4: Configure Web Providers (Optional)
 
-If you want the AI assistant and background agents to search or fetch public web pages, configure web providers from **Settings > Web Providers**.
+If you want the AI assistant and background agents to search or fetch public web pages, configure web providers from **Settings > Web search**.
 
 | Provider kind | Supported providers | Used by |
 |---------------|---------------------|---------|
@@ -141,7 +141,7 @@ Restart services after changing this variable (`omni-compose up -d`).
 
 Once enabled, connectors are configured in the admin panel:
 
-1. Go to **Settings > Integrations**
+1. Go to **Settings > Sources**
 2. Select the connector you want to configure
 3. Follow the setup instructions (typically involves providing service credentials or API keys)
 4. Start the initial sync
@@ -173,7 +173,7 @@ Once you've configured at least one LLM provider, an embedding provider, and a c
 
 ### Check Connector Sync Status
 
-Go to **Settings > Integrations** and confirm your connectors show a successful sync status. The initial sync may take a few minutes depending on the volume of data.
+Go to **Settings > Sources** and confirm your connectors show a successful sync status. The initial sync may take a few minutes depending on the volume of data.
 
 ### Test Search
 
@@ -188,7 +188,7 @@ Go to **Settings > Integrations** and confirm your connectors show a successful 
 3. Verify the assistant responds with an answer that cites your documents
 
 <Tip>
-If search returns results but the AI assistant doesn't work, double-check your LLM provider configuration in **Settings > LLM Providers**.
+If search returns results but the AI assistant doesn't work, double-check your LLM provider configuration in **Settings > AI Providers**.
 </Tip>
 
 ## Next Steps
