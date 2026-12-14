@@ -1,0 +1,50 @@
+---
+title: "Sub-agents"
+description: "Let the assistant split a large request into independent tasks that run in parallel"
+---
+
+For a request with several independent parts, the assistant can hand each part to a **sub-agent**. For example, you might ask it to compare the renewal status of five customers, or to summarize several long documents. Each sub-agent works on one task in the background while the assistant starts the others.
+
+You don't turn this on. The assistant decides when it's worth it. It doesn't use sub-agents for a single lookup, or for steps that depend on each other's results.
+
+## How It Works
+
+1. The assistant starts up to four sub-agents with the `delegate` tool. Each gets a written brief with the goal and every detail it needs, because a sub-agent can't see your conversation.
+2. Each sub-agent searches and reads on its own, using the same tools the assistant has. The assistant can choose a different model for a task, and can limit which tools a sub-agent may use.
+3. The assistant collects the results with the `wait` tool. It returns each time a sub-agent finishes or sends a message, so the assistant can act on a report while the others keep running.
+4. The assistant can message a running sub-agent with `send_message`, for example to answer its question or change its direction.
+5. When every sub-agent has finished, the assistant writes the final answer. It can cite the sources the sub-agents found as if it had found them itself.
+
+Sub-agents don't use your memories or your project's instructions. They can't start sub-agents of their own.
+
+## Progress in the Chat
+
+The chat shows a row for each sub-agent with its title and status. Click a row to see the sub-agent's steps, the messages it exchanged with the assistant, and its final report.
+
+A sub-agent can fail or stop with a partial result. When that happens, the assistant decides whether to retry it, do the work itself, or tell you.
+
+## Approvals and Connections
+
+Sub-agents follow the same rules as the assistant. If a sub-agent wants to run code, send an email, or use a write-capable connector action, you get the usual [approval prompt](/user-guide/ai-assistant#agent-tools). The prompt says the sub-agent is asking. The sub-agent waits until you answer. If you deny the request, it doesn't retry and says so in its report.
+
+A sub-agent can also stop at a **Connection required** card when it needs you to sign in to an app. Connect, and it continues.
+
+## Limits
+
+Admins can change these limits with environment variables on the `omni-ai` service. See [AI Service Configuration](/deployment/configuration#sub-agents).
+
+| Limit | Default |
+|-------|---------|
+| Sub-agents started in one `delegate` call | 4 |
+| `delegate` calls in one reply | 3 |
+| Sub-agents running at the same time in one chat | 4 |
+| Sub-agents running at the same time across the whole service | 12 |
+| Steps per sub-agent | 15 |
+| Time per sub-agent | 5 minutes |
+| Length of a sub-agent's report | 2,000 words |
+
+The time a sub-agent spends waiting for your approval or for the assistant's reply doesn't count toward its time limit.
+
+<Note>
+Every sub-agent makes its own model calls, so a request that fans out into several sub-agents uses more tokens than the same request answered directly. Their usage appears in **My Usage** like any other chat usage.
+</Note>

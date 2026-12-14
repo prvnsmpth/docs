@@ -42,7 +42,7 @@ The chart installs without any `--set` flags, but then the encryption key, salt 
 | Run Docling for PDFs and office files | `docling.enabled=true` |
 | Run local embeddings | `embeddings.enabled=true`, then add a "Local (TEI)" embedding provider in **Settings** → **Embeddings** |
 | Expose the web app | `ingress.*` (the chart doesn't ship a reverse proxy) |
-| Use your own images | `image.registry`, or `<service>.image` and `<service>.imageOverride` per service |
+| Use your own images | `image.registry`, or `<service>.image` and `<service>.imageOverride` per service. Connectors take `imageOverride` too, as a full image reference, so you can pin every image to a digest |
 
 All connectors are off by default except web.
 

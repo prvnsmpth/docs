@@ -325,6 +325,29 @@ class MyConnector extends Connector {
 }
 ```
 
+### MCP Tool Policy
+
+If your connector exposes an MCP server, override the `mcpToolPolicy` getter to choose which tools Omni exposes and whether each is a read or write tool. By default, tools marked `destructiveHint: true` are hidden, and tools without `readOnlyHint: true` need user approval.
+
+```typescript
+import type { McpToolPolicy } from '@getomnico/connector';
+
+class MyConnector extends Connector {
+  get mcpToolPolicy(): McpToolPolicy {
+    return {
+      allowedTools: ['search_issues', 'get_issue', 'create_issue'],
+      modeOverrides: { search_issues: 'read', get_issue: 'read' },
+    };
+  }
+
+  validateMcpAction(action: string, params: Record<string, unknown>) {
+    // Throw to refuse the call. Omni returns the message as a 400 error.
+  }
+}
+```
+
+The policy has the same fields as in the [Python SDK](/developers/python-sdk#mcp-tool-policy): `allowedTools`, `hiddenTools`, `allowedDestructiveTools` and `modeOverrides`. Set `sourceTypeAliases` to give people shorter names for your source types in search. Person records can carry a `directory_tier` of `identity_provider`, `hr` or `app`, which decides which source wins when several describe the same person.
+
 ## RSS Connector Example
 
 Here's a complete example of an RSS feed connector:

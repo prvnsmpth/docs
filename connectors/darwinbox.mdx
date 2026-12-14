@@ -42,7 +42,7 @@ Records with a status other than `Active` remain indexed for reconciliation but 
 
 1. You provide your Darwinbox base URL, tenant credentials, and dataset key
 2. The connector syncs the employee directory, org masters, job levels, employee-scoped org masters, positions, holidays, and ATS jobs, storing a checkpoint for resumable syncs
-3. Employees become searchable person records in Omni; org-master, position, holiday, and ATS data becomes searchable documents
+3. Employees become searchable person records in Omni; org-master, position, holiday, and ATS data becomes searchable documents. Darwinbox counts as an HR source: when it and another app describe the same person, Darwinbox's values win over the app's, but an identity provider such as Google Workspace or Entra ID still wins over Darwinbox
 4. Interactive self-service and manager actions resolve the authenticated Omni user to their Darwinbox employee record and operate within the permitted audience
 
 ## Prerequisites

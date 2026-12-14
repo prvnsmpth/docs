@@ -63,6 +63,8 @@ Navigate to **Settings** → **Sources** to manage data sources, OAuth app clien
 | **OAuth Apps** | Configure OAuth clients for connector actions that need per-user authorization |
 | **MCP** | Connect to remote MCP servers and manage them as Omni sources |
 
+Under the tabs, the **Sources** tab lists connected sources and a **Connectors** list for adding new ones. Connectors added here are organization-wide. Members add individual connections themselves from **Settings** → **Integrations**; see [Organization and Individual Setup](/connectors/overview#organization-and-individual-setup).
+
 The OAuth Apps tab also shows the shared redirect URI to register with providers that use Omni's generic OAuth flow.
 
 Some native connectors offer actions that run with each user's own account. Atlassian (Rovo MCP) and Salesforce configure their per-user OAuth client on the source's own settings page, not on the OAuth Apps tab. For Salesforce, that's **Configure user OAuth client** in the **User OAuth** card. Each user then authorizes the provider before the actions become available to them.

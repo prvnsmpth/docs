@@ -89,6 +89,21 @@ All Omni connectors follow the same pattern:
 
 4. **Permission Inheritance**: Users only see search results for content they have access to in the original data source.
 
+## Organization and Individual Setup
+
+A connector can be set up in two ways, and some connectors support both at once:
+
+| Setup | Who does it | Who can search it |
+|-------|-------------|-------------------|
+| **Organization** | An admin, from **Settings** → **Sources** | Everyone in the organization, with each person's source permissions applied |
+| **Individual** | Each person, from **Settings** → **Integrations** | Only the person who connected it |
+
+Admins connect an app once under **Settings** → **Sources**, in the **Connectors** list on the **Sources** tab. Everyone in the organization can then search it.
+
+Individual setup is for apps where each person signs in with their own account, such as Google Drive or Microsoft 365. It's available only for connectors that support it, and only after an admin has configured the connector's OAuth app under **Settings** → **Sources** → **OAuth Apps**. People then find the app under **Available to connect** on their **Integrations** page. Their own sync uses their own credential, and the documents are visible only to them.
+
+If an organization source already covers a person, the app shows under **From your organization** instead, and they don't need to connect it again. A few connectors support only one of the two setups, and Omni disables the other option for them with a note explaining why.
+
 ## Security
 
 - **Read-only indexing**: Connector syncs read data from your source systems. Some connectors can additionally expose approved, user-authorized write actions to the AI assistant.

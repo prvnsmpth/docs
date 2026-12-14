@@ -28,7 +28,20 @@ LLM providers are configured through the admin panel at **Settings > AI Provider
    - **Secondary**: used for quick, lightweight tasks
    - **Unassigned**: available when users pick a model in chat
 
+The page has two views, **Providers** and **Models**, with a search box to find either. Each provider shows whether Omni could reach it. If a provider shows **Can't connect**, hover over the badge to see why.
+
 The same panel shows whether the model accepts image input. Leave it on **Auto-detect**, or choose **Always allow image input** or **Never allow image input** if detection gets it wrong, for example for a vision model served by vLLM.
+
+### Model Tiers and Auto
+
+Each model has a **tier**: **Fast**, **Balanced** or **Frontier**. Omni uses the tiers when a user picks **Auto** in the model picker, so that each new chat gets a model that fits its first message. See [Choosing a Model](/user-guide/ai-assistant#choosing-a-model) for how users see this.
+
+- Omni ships with a tier list that covers common models from Anthropic, OpenAI, Google, Amazon, DeepSeek and others. Models on the list are rated automatically.
+- A model that isn't on the list shows **Not rated**. Auto never picks it until you set its tier. Click the tier, or open the model and choose a **Model tier**.
+- Auto appears in the model picker once at least one model is rated.
+- If a tier has no usable model, Auto uses the nearest tier. Within a tier, it picks the model you marked **Default**, or otherwise the highest-ranked rated model.
+- Auto skips providers that aren't answering, and models that can't take the message, for example a model without image input when the first message has an image.
+- The quick check on the first message uses your **Secondary** model. Without one, Omni uses the default model for the check. If the check times out or fails, Omni picks a Balanced model.
 
 <Tip>
 You can add multiple providers simultaneously. For example, use Anthropic for complex reasoning and a local `llama.cpp` model (via the OpenAI-compatible provider) for sensitive queries.

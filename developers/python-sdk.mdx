@@ -116,6 +116,8 @@ The `Connector` abstract base class defines the interface for all connectors.
 | `actions` | `list[ActionDefinition]` | `[]` | Custom actions the connector supports. Set `hidden=True` on an action definition to keep internal/setup actions out of chat tools. |
 | `skills` | `list[ConnectorSkillDefinition]` | `[]` | Connector-owned skills that guide the Omni agent through connector-specific workflows |
 | `mcp_server` | `StdioMcpServer \| HttpMcpServer \| None` | `None` | MCP server that exposes tools to Omni |
+| `mcp_tool_policy` | `McpToolPolicy` | `McpToolPolicy()` | Which of the MCP server's tools Omni exposes, and whether each is a read or write tool. See [MCP Tool Policy](#mcp-tool-policy) |
+| `source_type_aliases` | `list[SourceTypeAliases]` | `[]` | Names people can type in place of a source type, such as `drive` for `google_drive`. Each `source_type` must be one of `source_types`. Search uses them for `in:` filters and phrases like "in slack" |
 
 **Required Methods:**
 
@@ -195,6 +197,12 @@ await ctx.emit_group_membership(
     member_emails: list[str],
     group_name: str | None = None,
 )
+
+# Report a person for Omni's people directory (see "People Directory" below)
+await ctx.emit_person_sync(person: PersonSyncRecord)
+
+# Remove this source's entry for a person, by email
+await ctx.emit_person_deleted(email: str)
 
 # Report a non-fatal error for a document
 await ctx.emit_error(external_id: str, error: str)
@@ -452,6 +460,47 @@ def mcp_server_for_source(self, source: Source | None) -> StdioMcpServer:
         return self.mcp_server
     return replace(self.mcp_server, env={"GITHUB_HOST": host})
 ```
+
+### MCP Tool Policy
+
+By default, Omni exposes every tool an MCP server lists. Tools the server marks `destructiveHint: true` are hidden, and tools without `readOnlyHint: true` are treated as write tools, so the user has to approve each call. Override `mcp_tool_policy` to change that:
+
+```python
+from omni_connector import McpToolPolicy
+
+class MyConnector(Connector):
+    @property
+    def mcp_tool_policy(self) -> McpToolPolicy:
+        return McpToolPolicy(
+            allowed_tools=frozenset({"search_issues", "get_issue", "create_issue"}),
+            mode_overrides={"search_issues": "read", "get_issue": "read"},
+        )
+```
+
+| Field | Description |
+|-------|-------------|
+| `allowed_tools` | When set, only these tools are exposed. Naming a destructive tool here also allows it |
+| `hidden_tools` | Tools to leave out |
+| `allowed_destructive_tools` | Destructive tools to allow without listing them in `allowed_tools` |
+| `mode_overrides` | Maps a tool name to `"read"` or `"write"`. Use it when a vendor marks a tool wrong |
+
+A hidden tool isn't in the connector's manifest, and Omni refuses calls to it by name. The Atlassian connector uses an allowlist to expose everyday Jira and Confluence tools and hide delete and admin ones.
+
+To refuse a call based on its arguments, override `validate_mcp_action(action, params, source)`. It runs before every MCP tool call. Raise `ValueError` to refuse. Omni returns the message to the caller as a 400 error.
+
+### People Directory
+
+A connector that knows who works at a company, such as an identity provider or HR system, can add people to Omni's directory. Call `ctx.emit_person_sync` with a `PersonSyncRecord` for each active person, and `ctx.emit_person_deleted` when someone leaves. A record needs an `external_id` and `email`. It can also carry a name, job title, department, office, employee ID, cost center, and `manager_external_id`, among other fields.
+
+When several sources report the same person, Omni ranks them by the record's `directory_tier`:
+
+| `directory_tier` | Use it for | Rank |
+|------------------|------------|------|
+| `DirectoryTier.IDENTITY_PROVIDER` | Google Workspace, Entra ID, and other identity providers | 1 (wins) |
+| `DirectoryTier.HR` | HR systems such as Darwinbox | 2 |
+| `DirectoryTier.APP` (or not set) | Every other app | 3 |
+
+For each field, the highest-ranked source that has a value wins.
 
 ### Per-Source Manifests
 

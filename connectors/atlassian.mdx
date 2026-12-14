@@ -27,7 +27,7 @@ Confluence and Jira hold your team's documentation and work tracking. With them 
 4. Optional Atlassian organization-admin credentials improve account and group resolution when Atlassian Guard is available
 
 <Note>
-The connector uses read-only access. Omni cannot modify any content in your Atlassian instance.
+Indexing is read-only. Omni changes content in Atlassian only when a user asks the assistant to create or update a Jira issue or Confluence page, and it does that as the user, after the user approves it. See [Rovo MCP Actions](#rovo-mcp-actions).
 </Note>
 
 ## Prerequisites
@@ -108,11 +108,26 @@ Navigate to **Settings** → **Sources** to view the sync status for each source
 
 ### Rovo MCP Actions
 
-The connector includes a native integration with Atlassian's Rovo MCP server. After a user authorizes their own Atlassian account, Rovo's tools become source-scoped Omni actions that run with **that user's** Atlassian identity rather than the indexing service account.
+The connector includes a native integration with Atlassian's Rovo MCP server (version 2). After a user authorizes their own Atlassian account, Rovo's tools become source-scoped Omni actions that run with **that user's** Atlassian identity rather than the indexing service account. Indexing still uses the service account token.
 
-- Omni registers itself as a public OAuth client with Rovo, uses S256 PKCE, and binds every token to the Rovo MCP resource — there is no client secret to configure. Because Rovo's OAuth flow has no userinfo endpoint, Omni binds the authorization to the signed-in Omni session.
-- Read tools request `read:confluence-content.all` and `read:jira-work`. Write tools request the matching `write:confluence-content` / `write:jira-work` scope and require explicit confirmation in chat.
-- Write and destructive tools are withheld when the source is read-only, and every MCP-backed action is validated against the live tool catalog before it runs.
+- Omni registers itself as a public OAuth client with Rovo, uses S256 PKCE, and binds every token to the Rovo MCP resource. There is no client secret to configure. Because Rovo's OAuth flow has no userinfo endpoint, Omni binds the authorization to the signed-in Omni session.
+- Omni requests read, search and write scopes for Jira and Confluence (for example `read:jira:agent-interface` and `write:jira:agent-interface`). It never requests delete or manage scopes.
+- Write tools require explicit approval in chat. They're withheld when the source is read-only, and every MCP-backed action is validated against the live tool catalog before it runs.
+
+Omni exposes a fixed set of everyday tools and hides the rest:
+
+| Product | Read tools | Write tools |
+|---------|-----------|-------------|
+| Jira | Get and search issues with JQL, list projects, issue types, fields, transitions, comments, changelogs, boards and sprints, look up users | Create and edit issues, change an issue's status, add or edit comments, link issues |
+| Confluence | Get, search and list pages, spaces, comments, labels, versions and templates | Create and update pages, add and update comments, add labels |
+
+Deleting content, project admin and permission tools, and Rovo's credit-billed search are never available.
+
+Omni also ships a Jira skill and a Confluence skill. They tell the assistant to look up your site's cloud ID, project, and issue types before writing, to check for an existing issue before filing a duplicate, and to show you what it's about to change.
+
+<Note>
+If you connected Atlassian before Omni moved to Rovo MCP v2, your old token stops working. Omni drops it, and you see the usual **Connection required** card the next time you use an action. Click **Connect** to authorize again.
+</Note>
 
 <Note>
 Rovo MCP requires each user to authorize Atlassian separately. If a user has no per-user credential, the MCP actions are unavailable to them until they connect.

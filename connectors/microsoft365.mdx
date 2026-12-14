@@ -17,6 +17,7 @@ The Microsoft 365 connector enables Omni to index and search content from your M
 | Outlook Mail | Email subjects, bodies, senders, and recipients |
 | Outlook Calendar | Calendar events with titles, descriptions, and attendees |
 | Teams | Channel messages plus 1:1, group, and meeting chats, with attachment metadata |
+| Entra ID directory | Enabled users, added to Omni's people directory with their job details and manager |
 
 ### How It Works
 
@@ -144,6 +145,12 @@ The Microsoft 365 connector supports two sync modes:
 | **Incremental** | Syncs only items modified since last sync (used for updates) |
 
 After the initial full sync, the connector automatically performs incremental syncs to capture new and updated content.
+
+### People Directory
+
+Each sync also adds your enabled Entra ID users to Omni's [people directory](/user-guide/ai-assistant#people-search), with job title, department, office, and manager. A full sync sends everyone, and later syncs send only the changes. Disabled and deleted users are removed from the directory.
+
+Entra ID counts as an identity provider, so its values for a person win over other apps. People sync uses the `User.Read.All` permission you already granted, so it needs no new permissions.
 
 ### Per-User Tool Authorization
 

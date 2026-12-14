@@ -22,6 +22,7 @@ Drive, Docs, Sheets, Slides, Gmail, and Google Chat hold much of your company's 
 | Google Slides | Slide text and speaker notes |
 | Gmail (optional) | Email subjects, bodies, and supported attachments |
 | Google Chat (optional) | Spaces, messages, threads, membership metadata, and linked Drive attachments |
+| Workspace directory | Active users, added to Omni's people directory with name, title, department, cost center, office, employee ID, and manager. Needs domain-wide delegation |
 
 ### How It Works
 
@@ -171,6 +172,14 @@ The setup dialog has two tabs: **Domain-wide delegation** (the flow above) and *
 The setup dialog validates Workspace group/member access and the service account's role on every selected drive before the source is created, and the drive settings page repeats the shared-drive access validation before Save.
 
 ## Managing the Integration
+
+### People Directory
+
+Each sync of a domain-wide delegation source also reads your Workspace directory and adds people to Omni's [people directory](/user-guide/ai-assistant#people-search), so the assistant can answer questions like "who reports to Priya Sharma?". The first sync sends every active user. Later syncs send only what changed. Suspended, archived and deleted users are removed from the directory.
+
+Google counts as an identity provider, so its values for a person win over other apps. The connector uses the `admin.directory.user.readonly` scope you already granted for domain-wide delegation, and no extra setup is needed.
+
+Sources that use a plain service account without domain-wide delegation don't have access to the directory. Omni logs a warning for them and skips people sync.
 
 ### Gmail Attachments
 

@@ -141,7 +141,7 @@ These URLs are used for internal communication between services. In Docker Compo
 
 ## LLM Provider Configuration
 
-LLM providers and models are configured through the **Admin Panel** (Settings > AI Providers). API keys and other secrets are **encrypted at rest** in the database using `ENCRYPTION_KEY` and `ENCRYPTION_SALT` — they are never read from environment variables. Multiple providers can be active simultaneously, and users can select which model to use on a per-chat basis. Omni validates provider settings with a lightweight test call before saving them.
+LLM providers and models are configured through the **Admin Panel** (Settings > AI Providers, titled **Model providers** on the page). API keys and other secrets are **encrypted at rest** in the database using `ENCRYPTION_KEY` and `ENCRYPTION_SALT` — they are never read from environment variables. Multiple providers can be active simultaneously, and users can select which model to use on a per-chat basis. Omni validates provider settings with a lightweight test call before saving them.
 
 ### Supported Providers
 
@@ -302,6 +302,31 @@ Controls the background agent scheduler and execution limits. Requires `AGENTS_E
 <Note>
 Token usage for every LLM call (chat, agent run, compaction, title generation) is recorded in the `model_usage` table in Postgres, broken down by user, provider, and model. No additional configuration is required.
 </Note>
+
+## Model Routing
+
+Auto lets users leave the model choice to Omni. Admins rate their models in **Settings** > **AI Providers**; see [Model tiers and Auto](/deployment/initial-setup#model-tiers-and-auto).
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `MODEL_ROUTING_SHADOW_MODE` | No | `false` | Also run Auto's model choice on the first message of chats where the user picked a model, and only write the result to the logs. Each check makes one call to the secondary model. Use it to see what Auto would do before people switch to it |
+
+## Sub-agents
+
+These variables on `omni-ai` set the limits for [sub-agents](/user-guide/sub-agents).
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `SUBAGENT_MAX_TASKS` | No | `4` | Most sub-agents the assistant can start in one call |
+| `SUBAGENT_MAX_DELEGATE_CALLS` | No | `3` | Most times the assistant can start sub-agents in one reply |
+| `SUBAGENT_MAX_CONCURRENT` | No | `4` | Most sub-agents running at once in one chat |
+| `SUBAGENT_MAX_CONCURRENT_GLOBAL` | No | `12` | Most sub-agents running at once across the `omni-ai` process. Sub-agents share the database connection pool, so keep this low |
+| `SUBAGENT_MAX_ITERATIONS` | No | `15` | Most steps (model calls) one sub-agent can take |
+| `SUBAGENT_TIMEOUT_SECONDS` | No | `300` | Longest a sub-agent can run, not counting time spent waiting for an approval or a reply |
+| `SUBAGENT_MAX_REPORT_WORDS` | No | `2000` | Length limit for a sub-agent's final report |
+| `SUBAGENT_MAX_MESSAGES` | No | `10` | Most messages the assistant and a sub-agent can send each other, in each direction |
+| `SUBAGENT_MAX_MESSAGE_CHARS` | No | `4000` | Longest single message between the assistant and a sub-agent |
+| `SUBAGENT_REPLY_WAIT_SECONDS` | No | `120` | How long a sub-agent waits for the assistant to answer its question before carrying on |
 
 ## Conversation Compaction
 

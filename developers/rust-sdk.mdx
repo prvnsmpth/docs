@@ -290,6 +290,9 @@ Rust connectors can also expose:
 - `oauth_config()` for Omni's generic OAuth flow, including optional Dynamic Client Registration via `registration_endpoint` and RFC 8707 resource indicators
 - `mcp_server()` for stdio or Streamable HTTP MCP servers
 - `prepare_mcp_env()` / `prepare_mcp_headers()` to inject credentials into MCP calls
+- `mcp_tool_policy()` to choose which MCP tools are exposed and whether each is a read or write tool, using `McpToolPolicy` (`allowed_tools`, `hidden_tools`, `allowed_destructive_tools`, `mode_overrides`). See [MCP Tool Policy](/developers/python-sdk#mcp-tool-policy) for how the fields work
+- `validate_mcp_action()` to refuse an MCP tool call before it runs. Return an error and Omni sends it back as a 400
+- `source_type_aliases()` for shorter names people can type in search in place of your source types
 - `skills()` for connector-owned skills that guide the Omni agent through connector-specific workflows
 - `serve_with_extra_routes()` for provider-specific callback/enrichment routes when the standard SDK routes are not enough
 

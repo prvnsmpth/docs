@@ -71,6 +71,7 @@
         "pages": [
           "user-guide/chat-vs-search",
           "user-guide/ai-assistant",
+          "user-guide/sub-agents",
           "user-guide/projects",
           "user-guide/search",
           "user-guide/access-control"
