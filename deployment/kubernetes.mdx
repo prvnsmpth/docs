@@ -40,7 +40,7 @@ The chart installs without any `--set` flags, but then the encryption key, salt 
 | Use your own Redis | `redis.enabled=false`, `externalRedis.url` |
 | Turn on a connector | `connectors.<name>.enabled=true`, for example `connectors.slack.enabled=true` |
 | Run Docling for PDFs and office files | `docling.enabled=true` |
-| Run local embeddings | `embeddings.enabled=true`, then add a "Local (TEI)" embedding provider in **Settings** → **Embeddings** |
+| Run local embeddings | `embeddings.enabled=true`, then add a "Local (TEI)" embedding provider in **Settings** → **AI Providers** → **Embeddings** |
 | Expose the web app | `ingress.*` (the chart doesn't ship a reverse proxy) |
 | Use your own images | `image.registry`, or `<service>.image` and `<service>.imageOverride` per service. Connectors take `imageOverride` too, as a full image reference, so you can pin every image to a digest |
 
@@ -51,7 +51,7 @@ All connectors are off by default except web.
 Omni's services trust each other and don't authenticate calls between them. If you run Omni next to other workloads, turn on both options:
 
 ```bash
-helm upgrade omni oci://ghcr.io/getomnico/omni/charts/omni --version <release> --reuse-values \
+helm upgrade omni oci://ghcr.io/getomnico/omni/charts/omni --version <release> --reset-then-reuse-values \
   --set networkPolicy.enabled=true \
   --set podSecurity.restricted=true
 ```

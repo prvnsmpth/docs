@@ -16,42 +16,44 @@ Omni supports **Google OAuth** out of the box, and optional enterprise [Single S
 ### Creating Users
 
 1. Navigate to **Settings** → **Users**
-2. Click **Add User**
-3. Enter the user's email and name
-4. Set a temporary password
-5. Click **Create**
+2. Click **Add user**
+3. Enter the user's email and pick a role
+4. Click **Add user**
 
-The user will be able to log in immediately with the temporary password.
+If [email is set up](/admin/email-provider), Omni emails the user an invite with a one-time link to choose a password. The link expires in 7 days. The user list shows them as **Invited** until they sign in, and you can use **Resend invite**. With password sign-in turned off, the invite links to the sign-in page instead.
+
+If email isn't set up, or the invite can't be sent, Omni shows a temporary password for you to share. The user changes it when they first sign in.
+
+After the first admin account exists, the sign-up page is closed. New users are added by an admin or join through single sign-on.
 
 ### Editing Users
 
-Select a user from the list to:
-- Update their name or email
-- Change their role (Admin or User)
-- Disable or re-enable their account. Disabling an account signs the user out of all their sessions right away, and their API keys stop working
+From a user's menu in the list you can:
+
+- Change their email or role
+- Deactivate or activate the account. Deactivating signs the user out of all sessions right away, their API keys stop working and their scheduled agents stop
+- **Reset password**, which gives you a temporary password to share
+- **Reset two-step verification**, if they've lost their second step
+- Delete them
 
 The user list has a **Last active** column showing when each person last used Omni. It updates at most once every five minutes per user.
 
-### Resetting Passwords
-
-To reset a user's password:
-
-1. Select the user from the list
-2. Click **Reset Password**
-3. Enter a new temporary password
-4. Share the temporary password with the user securely
-
-Users can change their password after logging in via their profile settings.
-
-### Deleting Users
-
-1. Select the user from the list
-2. Click **Delete**
-3. Confirm the deletion
-
 <Warning>
-Deleting a user is permanent and cannot be undone. Consider disabling the account instead if you may need to restore access later.
+Deleting a user is permanent and cannot be undone. Consider deactivating the account instead if you may need to restore access later.
 </Warning>
+
+## Sign-In Security
+
+Each user manages how they sign in from **Settings** → **Security**:
+
+- **Password**: change it
+- **Two-step verification**: an authenticator app with 10 recovery codes, or a passkey
+- **Passkeys**: can also be used to sign in without a password
+- **Sessions**: see signed-in browsers and apps, and sign out the others
+
+Users who forget their password can click **Forgot password?** on the sign-in page. Omni emails a single-use link that works for 30 minutes, so this needs a configured email provider. Resetting signs the user out everywhere.
+
+To require a second step for everyone who signs in with a password or email link, turn on **Require two-step verification** in **Settings** → **Authentication**. Users who haven't set it up can only reach the security page until they do. SSO sign-ins rely on your identity provider's own MFA.
 
 ## User Roles
 
@@ -65,7 +67,7 @@ At least one admin must exist at all times.
 
 ## API Keys
 
-Each user can create API keys for programmatic access to Omni's HTTP API. Keys are managed from the user's profile in **Settings** → **API Keys** (or via the `/api/v1/api-keys` endpoint).
+Each user can create API keys for programmatic access to Omni's HTTP API. Keys are managed through the `/api/v1/api-keys` endpoint.
 
 | Scope | Access |
 |-------|--------|
@@ -82,7 +84,7 @@ Keys are shown in full exactly once at creation time. Omni stores a SHA-256 hash
 If [SSO is configured](/admin/sso), admins can disable password-based login:
 
 1. Navigate to **Settings** → **Authentication**
-2. Toggle off **Password Authentication**
+2. Toggle off **Password** under **Sign-in methods**
 
 <Warning>
 At least one other authentication method (Google OAuth, Okta, or Entra ID) must be active before password auth can be disabled. Additionally, the admin performing this action must have signed in via the other method at least once to prevent lockout.

@@ -52,12 +52,12 @@ Use a dedicated service user with read-only permissions. See the [Paperless-ngx 
 ### Step 2: Connect in Omni
 
 1. Navigate to **Settings** → **Sources** in Omni
-2. Find **Paperless-ngx** and click **Connect**
+2. Under **Available sources**, find **Paperless-ngx** and click **Add**
 3. Enter the connection details:
    - **Base URL**: Your Paperless-ngx instance (e.g. `https://paperless.example.com`)
    - **API Key**: The token from Step 1
 4. Click **Connect**
-5. Click **Sync** to start the initial sync
+5. Click **Sync now** to start the initial sync
 
 <Check>
 Your Paperless-ngx connector is now configured. Initial indexing time depends on the number of documents in your instance.
@@ -81,8 +81,8 @@ Incremental state is checkpointed periodically so syncs can resume if interrupte
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the Paperless-ngx source
-3. Click **Delete Permanently**
+2. Open the Paperless-ngx source under **Connected sources**
+3. Click **Delete source**
 
 ## Troubleshooting
 

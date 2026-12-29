@@ -1,50 +1,55 @@
 ---
 title: "Memory"
-description: "Configure organization-wide AI memory behavior"
+description: "What Omni remembers between chats, and how admins and users control it"
 ---
 
 ## Overview
 
-Memory lets Omni retain selected context across future chats and background agent runs. It is disabled by default and must be enabled at deployment time with `MEMORY_ENABLED=true`.
+Memory lets Omni carry facts from one chat into later ones, such as your role, your team's rules or a deadline. Each entry is a short note with a subject and some text. Omni keeps them in its own Postgres database.
 
-<Note>
-Memory requires an active embedding provider. Configure one in **Settings** → **Embeddings** before enabling memory for users.
-</Note>
+Memory is on by default. It doesn't need an embedding provider or any environment variables.
 
-## Admin Settings
+## Turning it off
 
-Navigate to **Settings** → **Memory** to configure:
+An admin can turn memory off for everyone in **Settings** → **Memory** under **Admin**. When it's off, nobody's chats read or save memory.
 
-| Setting | Description |
-|---------|-------------|
-| **Default mode** | Organization-wide memory ceiling and default for users without a personal preference |
-| **Memory model** | LLM used to extract and recall memories. If unset, Omni uses the default chat model |
+Each user can also turn it off for themselves with **Use memory** in **Settings** → **Memory** under **Personal**. A user can't turn it on if the admin has turned it off.
 
-### Memory Modes
+## How Omni saves things
 
-| Mode | Behavior |
-|------|----------|
-| **Off** | Memory is disabled for all users and agents |
-| **Chat memory** | Completed chat turns can be summarized into memories and recalled in later chats |
-| **Full memory** | Chat memory plus agent run context for background agents |
+- **When you ask.** Say "remember that..." and the assistant saves it right away. It also updates an entry when you correct something it remembers. The chat shows **Saved to memory**, which links to the entry.
+- **After a chat goes quiet.** Once a chat has been quiet for 10 minutes, or you've sent 10 messages it hasn't reviewed, the secondary model reads what you wrote and saves lasting facts. It only reads your own messages, not Omni's replies. These calls show up in token usage as `memory_review`.
 
-The organization default is a ceiling. Users can choose a lower personal mode from **Settings** → **Memory**, but cannot exceed the mode selected by an admin.
+## What a chat can see
 
-## User Controls
+| Kind | Where it's used |
+|------|-----------------|
+| **Always remembered** | Shown to the assistant in every chat. For things that matter most of the time, like preferences and standing rules |
+| **Notes** | The assistant sees the subjects and looks up the text when it needs it |
 
-Users can view and delete their own memories from **Settings** → **Memory**. They can also delete all stored memories for their account.
+Entries belong either to you or to one of your [projects](/user-guide/projects):
+
+- A chat outside a project reads and saves your personal memory.
+- A chat in a project reads your personal memory and that project's memory. It saves only to the project, so project facts stay in the project.
+- If a chat has looked into another project, the assistant can't save from it with its memory tool. Facts you type yourself are still picked up by the review.
+
+An entry can have an expiry date, for things that stop being true. Omni deletes expired entries.
+
+## Managing entries
+
+Open **Settings** → **Memory** to search your entries, filter them by project, and add, edit or delete them. **History** shows earlier versions of an entry, and you can restore one. **Delete all** removes every entry. Each project also has a memory page, linked from the project.
 
 <Warning>
-Deleting memories is permanent. Omni will not be able to recall deleted context in future chats.
+Deleting is permanent. Omni doesn't save a deleted fact again from the background review.
 </Warning>
 
-## Deployment Configuration
+## Limits
 
-Set these environment variables before starting Omni:
+| Limit | Value |
+|-------|-------|
+| Always remembered, per user or project | 40 entries and 4,000 characters |
+| Notes per user | 500 |
+| Notes per project | 200 |
+| Length of one note | 2,000 characters |
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `MEMORY_ENABLED` | `false` | Enables Memory settings pages and AI-service memory initialization |
-| `MEMORY_PROVIDER` | `mem0` | Memory backend provider. `mem0` is currently supported |
-
-See [Configuration Reference](/deployment/configuration#memory-configuration) for the full environment variable reference.
+When notes are full, Omni removes the note that was used least recently. It never removes a note you wrote yourself.

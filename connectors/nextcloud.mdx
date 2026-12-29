@@ -51,7 +51,7 @@ Create a dedicated service user with read-only access to the directories you wan
 ### Step 2: Connect in Omni
 
 1. Navigate to **Settings** → **Sources** in Omni
-2. Find **Nextcloud** and click **Connect**
+2. Under **Available sources**, find **Nextcloud** and click **Add**
 3. Enter the connection details:
    - **Server URL**: Your Nextcloud instance (e.g. `https://cloud.example.com`)
    - **Username**: The Nextcloud username
@@ -67,7 +67,7 @@ Create a dedicated service user with read-only access to the directories you wan
 | `sync_enabled` | `true` | Enable scheduled sync |
 
 5. Click **Connect**
-6. Click **Sync** to start the initial sync
+6. Click **Sync now** to start the initial sync
 
 <Check>
 Your Nextcloud connector is now configured. Initial indexing may take a while depending on the size of the directory tree.
@@ -89,8 +89,8 @@ Navigate to **Settings** → **Sources** to view last sync time, the number of i
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the Nextcloud source
-3. Click **Delete Permanently**
+2. Open the Nextcloud source under **Connected sources**
+3. Click **Delete source**
 
 ## Troubleshooting
 

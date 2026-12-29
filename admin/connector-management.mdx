@@ -35,7 +35,7 @@ Key connector-manager settings (via environment variables):
 | `MAX_CONCURRENT_SYNCS_PER_TYPE` | `3` | Maximum concurrent syncs per connector type |
 | `SCHEDULER_INTERVAL_SECONDS` | `30` | How often the scheduler checks for due syncs |
 | `STALE_SYNC_TIMEOUT_MINUTES` | `60` | Timeout to mark a sync as stale/failed |
-| `EXTRACTION_CONCURRENCY` | `2` | Maximum concurrent document extraction requests handled by connector-manager |
+| `EXTRACTION_CONCURRENCY` | `2` | Most extraction requests passed on to the AI service at once |
 | `EXTRACTION_RETRY_AFTER_SECONDS` | `30` | Retry delay advertised when extraction capacity is saturated |
 | `SYNC_MAX_CONSECUTIVE_FAILURES` | `10` | Failed scheduled syncs in a row before a source is marked unhealthy |
 | `SYNC_BACKOFF_BASE_SECONDS` | `30` | First retry delay after a failed scheduled sync. The delay grows with each failure |
@@ -43,31 +43,43 @@ Key connector-manager settings (via environment variables):
 
 See [Configuration Reference](/deployment/configuration) for all options.
 
-## Document Conversion
+## Text Extraction
 
-Connectors that ingest binary files (PDFs, Office docs, images) can route their text extraction through the shared Docling service. Deploy the optional Docling container first, then toggle extraction on or off and pick a quality preset from **Settings** → **Document Conversion**:
+The AI service (`omni-ai`) turns files from your sources into searchable text. Connectors send files to the connector manager, which passes them on. The built-in readers handle:
 
-- **Fast** — text-heavy docs, basic tables, no OCR
-- **Balanced** *(default)* — accurate tables, no OCR; good tradeoff for most deployments
-- **Quality** — OCR on, higher image scale, code/formula enrichment
+- PDF
+- Word, Excel and PowerPoint, both current and legacy formats, including templates and macro-enabled files
+- OpenDocument files and RTF
+- `.eml` and `.msg` emails, with their attachments
+- HTML, Markdown, CSV and plain text
 
-The settings page is shown when `DOCLING_ENABLED=true`; Docker Compose deployments also need the `docling` profile running. Preset changes take effect immediately — no restart needed. See [Configuration Reference → Document Conversion](/deployment/configuration#document-conversion-docling) for environment-level tuning (CPU pinning, memory limits, concurrency).
+PDF pages without a text layer go through Tesseract OCR, up to 20 pages per file. OCR of image files is off by default. See [Configuration Reference → Text Extraction](/deployment/configuration#text-extraction) for the settings, including other OCR languages.
+
+### Docling
+
+Docling is an optional service that reads scans and complex layouts better, and is slower. Deploy it, then turn on **Use AI extraction** in **Settings** → **Document conversion** and pick a quality:
+
+- **Fast** — text-heavy documents
+- **Balanced** *(default)* — accurate tables, no OCR
+- **Best** — OCR on, higher image scale, code and formula enrichment
+
+The settings page is shown when `DOCLING_ENABLED=true`. Docker Compose deployments also need the `docling` profile running. Changes take effect right away. Formats Docling can't read still use the built-in readers.
 
 ## Viewing Connector Status
 
-Navigate to **Settings** → **Sources** to manage data sources, OAuth app clients, and remote MCP servers. The page has three tabs:
+Navigate to **Settings** → **Sources** to manage data sources, OAuth app clients, and remote MCP servers. The page has these tabs:
 
 | Tab | Purpose |
 |-----|---------|
-| **Sources** | View connected sources, connect new integrations, trigger manual syncs, and open source settings. Also hosts the **Windshift server** configuration card when the Windshift connector is registered |
-| **OAuth Apps** | Configure OAuth clients for connector actions that need per-user authorization |
-| **MCP** | Connect to remote MCP servers and manage them as Omni sources |
+| **Sources** | View connected sources, add new ones, sync them, and open their settings |
+| **OAuth apps** | Configure OAuth clients for connector actions that need per-user authorization |
+| **MCP servers** | Connect to remote MCP servers and manage them as Omni sources |
 
-Under the tabs, the **Sources** tab lists connected sources and a **Connectors** list for adding new ones. Connectors added here are organization-wide. Members add individual connections themselves from **Settings** → **Integrations**; see [Organization and Individual Setup](/connectors/overview#organization-and-individual-setup).
+The **Sources** tab lists **Connected sources**, then **Available sources** for adding new ones. Sources added here are organization-wide. Members add their own connections from **Settings** → **Connections**; see [Organization and Individual Setup](/connectors/overview#organization-and-individual-setup).
 
-The OAuth Apps tab also shows the shared redirect URI to register with providers that use Omni's generic OAuth flow.
+The OAuth apps tab also shows the shared redirect URI to register with providers that use Omni's generic OAuth flow.
 
-Some native connectors offer actions that run with each user's own account. Atlassian (Rovo MCP) and Salesforce configure their per-user OAuth client on the source's own settings page, not on the OAuth Apps tab. For Salesforce, that's **Configure user OAuth client** in the **User OAuth** card. Each user then authorizes the provider before the actions become available to them.
+Some native connectors offer actions that run with each user's own account. Atlassian (Rovo MCP) and Salesforce configure their per-user OAuth client on the source's own settings page, not on the OAuth apps tab. For Salesforce, that's **Configure user OAuth client** in the **User OAuth** card. Each user then authorizes the provider before the actions become available to them.
 
 <Frame caption="The Sources page lists connected sources and their sync status">
   <img src="/images/omni-connectors-1.png" alt="Omni Integrations" />
@@ -82,7 +94,7 @@ For each source, you can see:
 
 ## Remote MCP Servers
 
-The **MCP** tab lets admins connect to external MCP servers over HTTP(S) and use their tools and resources inside Omni, with no connector container required. Each server is created with a display name, an endpoint URL, an app/source slug (2-50 lowercase letters, numbers, hyphens, or underscores; cannot be changed later), and one of three auth modes:
+The **MCP servers** tab lets admins connect to external MCP servers at public addresses over HTTP(S) and use their tools and resources inside Omni, with no connector container required. Each server is created with a display name, an endpoint URL, an app/source slug (2-50 lowercase letters, numbers, hyphens, or underscores; cannot be changed later), and one of three auth modes:
 
 | Auth mode | Use case |
 |-----------|----------|
@@ -102,7 +114,7 @@ Each connector can be enabled or disabled independently. A disabled connector:
 - Retains previously indexed documents
 - Can be re-enabled at any time
 
-To toggle a connector's status, click **Settings** for that source and change the enabled setting.
+To pause a source, open it from **Connected sources** and turn on **Pause syncing**.
 
 ## Sync Operations
 
@@ -110,7 +122,7 @@ To toggle a connector's status, click **Settings** for that source and change th
 
 Connectors automatically sync on a schedule. After the initial full sync, incremental syncs run periodically to capture new and updated content.
 
-Admins can adjust a source's **Sync Interval** from the source settings page. Presets range from every 30 minutes to weekly, and custom intervals can be set between 1 minute and 365 days. The scheduler uses the source's latest successful sync plus this interval to decide when the next scheduled sync is due.
+Admins can adjust a source's sync interval under **Schedule** on the source's page. Presets range from every 30 minutes to weekly, and custom intervals can be set between 1 minute and 365 days. The scheduler uses the source's latest successful sync plus this interval to decide when the next scheduled sync is due.
 
 ### Manual Sync
 
@@ -118,7 +130,7 @@ To trigger a manual sync:
 
 1. Navigate to **Settings** → **Sources**
 2. Find the source
-3. Click **Sync**
+3. Click the **Sync now** button on its row
 
 <Warning>
 You can only trigger a manual sync if no sync is currently running. If a sync is in progress, the button will be disabled. Only admins can sync org sources. A personal source can be synced by its owner or an admin.
@@ -129,8 +141,8 @@ You can only trigger a manual sync if no sync is currently running. If a sync is
 To disconnect a data source:
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** for the source
-3. Click **Delete Permanently**
+2. Open the source
+3. Click **Delete source**
 4. Confirm the removal
 
 When you remove a source:
@@ -164,7 +176,7 @@ Common issues:
 
 If a source is marked **Unhealthy**, its last `SYNC_MAX_CONSECUTIVE_FAILURES` scheduled syncs failed (10 by default), and Omni has paused scheduled syncs. After `SYNC_BACKOFF_MAX_SECONDS` (one hour by default), Omni tries one scheduled sync again. If it succeeds, the source goes back to normal. If it fails, Omni waits again. You can also run a manual sync at any time. Manual sync failures don't count toward the limit.
 
-The source settings page includes a **Sync history** panel with the latest 10 scheduled runs, their type, duration, scanned/processed/updated counts, and errors.
+The source settings page includes a **Sync history** panel with the latest 10 sync runs, their type, duration, scanned/processed/updated counts, and errors.
 
 If a sync has been running for an unusually long time:
 

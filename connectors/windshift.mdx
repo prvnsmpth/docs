@@ -28,7 +28,7 @@ Full sync walks the workspaces visible to the connecting user while capturing ea
 
 1. An administrator sets the externally reachable Windshift base URL once for the instance.
 2. Omni dynamically registers itself as a public OAuth client (no client ID or secret to manage), uses S256 PKCE, and binds every token to the Windshift MCP resource.
-3. Each user connects Windshift from **My Integrations**. The initial authorization grants read access for that user's sync and read-only MCP tools; write and destructive tools request expanded authorization the first time they are used.
+3. Each user connects Windshift from **Settings** → **Connections**. The initial authorization grants read access for that user's sync and read-only MCP tools; write and destructive tools request expanded authorization the first time they are used.
 
 <Note>
 Windshift 0.8.9 or newer is required, with Windshift's MCP server enabled (`MCP_ENABLED=true`).
@@ -48,7 +48,7 @@ Windshift 0.8.9 or newer is required, with Windshift's MCP server enabled (`MCP_
 Windshift is configured in the admin UI, not through environment variables:
 
 1. Open **Settings** → **Sources**.
-2. Find the **Windshift server** card on the **Sources** tab and click **Configure**.
+2. Under **Available sources**, click **Add** next to **Windshift**. To change the URL later, click **Edit** on the same row.
 3. Enter the externally reachable Windshift base URL, e.g. `https://windshift.example.com`. If Windshift uses a context path, include it.
 4. Save.
 
@@ -66,7 +66,7 @@ When set, the connector advertises it in its manifest and Omni's OAuth flow allo
 
 ### Step 2: Connect Windshift (each user)
 
-1. Open **My Integrations** and select **Windshift**.
+1. Open **Settings** → **Connections** and select **Windshift**.
 2. Click **Continue to Windshift** to start the OAuth flow.
 3. Sign in to Windshift and approve the requested scopes.
 4. Return to Omni. The connector starts syncing the workspaces you can access.
@@ -100,7 +100,7 @@ Windshift is a personal source. Each user's sync is backed by their own OAuth cr
 
 ## Removing the Integration
 
-1. Open **My Integrations** and remove the Windshift connection.
+1. Open **Settings** → **Connections** and remove the Windshift connection.
 2. Revoke the Omni app in Windshift if you no longer want it authorized.
 
 Removing the connection stops syncing and removes that user's indexed Windshift documents.
@@ -121,7 +121,7 @@ Removing the connection stops syncing and removes that user's indexed Windshift 
   </Accordion>
 
   <Accordion title="A user sees no Windshift content">
-    Windshift is personal — confirm that user completed the OAuth connection from **My Integrations** and that they have access to the workspaces you expect.
+    Windshift is personal — confirm that user completed the OAuth connection from **Settings** → **Connections** and that they have access to the workspaces you expect.
   </Accordion>
 </AccordionGroup>
 

@@ -95,6 +95,24 @@ Access at `https://<your_domain_name>`. First user becomes admin.
 
 Once all services are healthy, follow the [Initial Setup](/deployment/initial-setup) guide to configure LLM providers, embeddings, and connectors.
 
+### Networks
+
+The connectors run on their own `connector-net` network, separate from Postgres, Redis and the other services. The connector manager and Caddy join both networks. If a connector needs to reach a self-hosted app by its container name, attach that app to `connector-net`. Compose puts the project name in front, so the full network name is usually `docker_connector-net`. Check with `docker network ls`.
+
+```yaml
+# In the Compose file of your self-hosted app
+services:
+  nextcloud:
+    networks:
+      - default
+      - omni-connectors
+
+networks:
+  omni-connectors:
+    external: true
+    name: docker_connector-net
+```
+
 ### Self-hosted Local Inference
 
 To run LLMs and/or embedding models locally alongside Omni, use the `docker-compose.local-inference.yml` overlay. It starts:
@@ -114,7 +132,7 @@ The two containers are independent, so you can mix a cloud LLM with a local embe
 
 ### Document Conversion (Docling)
 
-Docling is optional. It provides higher-fidelity extraction for PDFs, Office documents, HTML/Markdown, CSV, LaTeX/AsciiDoc, and common image formats. To deploy the service with Docker Compose:
+Omni [extracts text](/admin/connector-management#text-extraction) from files without any extra service. Docling is optional and reads scans and complex layouts better. To deploy the service with Docker Compose:
 
 ```bash
 # In .env
@@ -124,10 +142,10 @@ DOCLING_ENABLED=true
 omni-compose --profile docling up -d
 ```
 
-You can also add `docling` to `COMPOSE_PROFILES` in `.env` if you want the service to start with normal `omni-compose up -d` runs. Once the service is running, use **Settings** → **Document Conversion** to turn Docling extraction on or off and choose a quality preset.
+You can also add `docling` to `COMPOSE_PROFILES` in `.env` if you want the service to start with normal `omni-compose up -d` runs. Once the service is running, turn on **Use AI extraction** in **Settings** → **Document conversion** and choose a quality.
 
 <Note>
-`DOCLING_ENABLED=true` exposes the Document Conversion settings page in the admin UI. The Compose `docling` profile deploys the actual `omni-docling` container.
+`DOCLING_ENABLED=true` exposes the Document conversion settings page in the admin UI. The Compose `docling` profile deploys the actual `omni-docling` container.
 </Note>
 
 ## Stopping Services

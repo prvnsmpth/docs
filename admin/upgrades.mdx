@@ -13,7 +13,15 @@ alias omni-compose="docker compose -f docker/docker-compose.yml --env-file .env"
 
 ### Upgrade to Latest
 
-Pull the latest images and restart:
+A new release can change the Compose file as well as the images, so update both. [`omni upgrade`](/deployment/cli#upgrade) does this for you:
+
+```bash
+omni upgrade
+```
+
+If it stops because `.env` was edited locally, run `omni upgrade --force`. It keeps your `.env` values, but replaces your edits to `docker/docker-compose.yml` and `Caddyfile`. Save those edits first. Backups also go to `.omni/backups/`.
+
+To upgrade by hand, first replace `docker/docker-compose.yml` and `Caddyfile` with the ones in the new release's `omni-docker-compose.tar.gz`, and check its `.env.example` for new variables. Then pull the images and restart:
 
 ```bash
 omni-compose pull
@@ -27,7 +35,7 @@ Database migrations run automatically on startup.
 To pin all Omni services to a specific release, set `OMNI_VERSION` in your `.env` file:
 
 ```bash
-OMNI_VERSION=v0.1.9
+OMNI_VERSION=0.2.4
 ```
 
 Then pull and restart:
@@ -37,6 +45,8 @@ omni-compose pull
 omni-compose up -d
 ```
 
+Use a Compose file from the same release as the images. `omni upgrade --to <version>` changes both.
+
 When `OMNI_VERSION` is unset, all services default to `latest`.
 
 <Tip>
@@ -45,17 +55,13 @@ Pinning a version is recommended for production deployments to avoid unexpected 
 
 ## Kubernetes (Helm)
 
-Upgrade with the chart for the new release. Pass the same encryption key and salt you used at install, or reuse your values:
+Upgrade with the chart for the new release. Pass the same encryption key and salt you used at install, or keep the values you set with `--reset-then-reuse-values` (Helm 3.14 or later), which also picks up new chart defaults:
 
 ```bash
-helm upgrade omni oci://ghcr.io/getomnico/omni/charts/omni --version <release> --reuse-values
+helm upgrade omni oci://ghcr.io/getomnico/omni/charts/omni --version <release> --reset-then-reuse-values
 ```
 
 Each upgrade runs the database migrations again as a Job. Rolling back across a migration needs a database restore. See [Kubernetes Deployment](/deployment/kubernetes).
-
-## Upgrading the searcher and AI service
-
-From v0.1.31, the searcher and the AI service must run the same release. The searcher now sends extra fields to the AI service when it requests search summaries and suggested questions, and an older AI service rejects them. Upgrade both together, which happens automatically with Docker Compose or Helm when you move all services to one version.
 
 ## AWS (Terraform)
 

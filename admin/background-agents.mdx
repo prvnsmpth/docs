@@ -79,12 +79,6 @@ These environment variables control agent behavior. See [Configuration Reference
 | `AGENT_MAX_CONCURRENT_RUNS` | `3` | Maximum agents running simultaneously |
 | `AGENT_MAX_ITERATIONS` | `50` | Maximum steps per agent run |
 
-## Memory
-
-When Memory is enabled and the organization default is **Full memory**, background agents can use memory from prior runs as context for future runs. Agent memory is stored under the agent's own namespace, separate from user chat memory.
-
-Admins configure the organization default and memory model from **Settings** → **Memory**. Users can lower their own memory mode for interactive chats, but the admin default is the maximum available mode.
-
 ## Creating an Agent
 
 1. Navigate to the **Agents** section in the Omni sidebar
@@ -97,7 +91,7 @@ Admins configure the organization default and memory model from **Settings** →
    - **Model**: Optionally select a specific LLM model
 4. Click **Save**
 
-The agent will run automatically according to its schedule. You can view run history and results in the agent's detail page.
+The agent will run automatically according to its schedule. If its owner's account is deactivated, the agent stops. You can view run history and results in the agent's detail page.
 
 ## Monitoring
 

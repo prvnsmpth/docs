@@ -5,11 +5,7 @@ description: "Configure an email provider for transactional emails and AI-powere
 
 ## Overview
 
-Omni uses an email provider to send transactional emails — notifications, password resets, and AI-initiated emails. Before any emails can be sent, an admin must configure a provider.
-
-<Note>
-Email provider configuration is managed entirely through the admin UI. No environment variables are needed.
-</Note>
+Omni sends email for [user invites](/admin/user-management#creating-users), sign-in links, password resets and AI-initiated emails. An admin connects a provider in **Settings** → **Email**, or the deployment sets a default sender in the environment.
 
 ## Supported Providers
 
@@ -54,6 +50,20 @@ Only one email provider can be active at a time.
 | **Password** | SMTP authentication password |
 | **Use TLS** | Enable TLS encryption (recommended) |
 | **From Email** | The sender email address |
+
+## Default Sender from the Environment
+
+If Omni needs to send email before an admin has connected a provider, set an SMTP sender in `.env`:
+
+```bash
+EMAIL_SMTP_HOST=smtp.example.com
+EMAIL_SMTP_PORT=587
+EMAIL_SMTP_USER=omni@example.com
+EMAIL_SMTP_PASSWORD=<password>
+EMAIL_FROM="Omni <omni@example.com>"
+```
+
+`EMAIL_SMTP_HOST` and `EMAIL_FROM` turn it on. A provider connected in the admin panel replaces it. See [Email Sender](/deployment/configuration#email-sender) for all the variables.
 
 ## AI Email Sending
 

@@ -78,7 +78,7 @@ The optional organization-admin fields require Atlassian Guard. When they are ab
 ### Step 3: Connect to Omni
 
 1. Navigate to **Settings** → **Sources** in Omni
-2. Find **Atlassian** and click **Connect**
+2. Under **Available sources**, find **Atlassian** and click **Add**
 3. Enter your details:
    - **Atlassian Domain**: Your Atlassian Cloud domain (e.g., `your-company.atlassian.net`)
    - **Service Account Token**: The token you created in Step 1
@@ -92,7 +92,7 @@ After connecting, you need to configure which Atlassian products to index:
 1. Click **Settings** next to Confluence or JIRA
 2. Choose which spaces (Confluence) or projects (JIRA) to include or exclude
 3. Save the source settings
-4. Click **Sync** and wait for the initial sync to complete
+4. Click **Sync now** and wait for the initial sync to complete
 
 <Check>
 Your Atlassian connector is now configured. Initial indexing may take a while depending on the amount of content in your Confluence and JIRA instances.
@@ -104,7 +104,7 @@ Your Atlassian connector is now configured. Initial indexing may take a while de
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
+Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click a source for more details and sync history.
 
 ### Rovo MCP Actions
 
@@ -144,8 +144,8 @@ It's recommended to rotate API tokens periodically for security.
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the Atlassian source
-3. Click **Delete Permanently**
+2. Open the Atlassian source under **Connected sources**
+3. Click **Delete source**
 4. Optionally, revoke the API token in [Atlassian Account Settings](https://id.atlassian.com/manage-profile/security/api-tokens)
 
 ---

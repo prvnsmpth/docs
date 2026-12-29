@@ -56,14 +56,14 @@ Before setting up the Google Ads connector, ensure you have:
 ### Step 2: Connect in Omni
 
 1. Navigate to **Settings** → **Sources**
-2. Find **Google Ads** and click **Connect**
+2. Under **Available sources**, find **Google Ads** and click **Add**
 3. Enter:
    - **Source name**: Display name for the source
    - **Developer token**: Your Google Ads API developer token
    - **Customer IDs**: Comma- or space-separated customer IDs to index
    - **Manager/login customer ID**: Optional manager account ID used for API calls
 4. Click **Continue with Google** and complete the OAuth authorization flow
-5. Click **Sync** to start the initial sync
+5. Click **Sync now** to start the initial sync
 
 <Check>
 Your Google Ads connector is now configured. Initial indexing time depends on the number of customer accounts and enabled entity types.
@@ -73,7 +73,7 @@ Your Google Ads connector is now configured. Initial indexing time depends on th
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Sources** to view sync status, indexed counts, and errors. Click **Settings** on the source for sync history and source configuration.
+Navigate to **Settings** → **Sources** to view sync status, indexed counts, and errors. Click a source for sync history and source configuration.
 
 ### Sync Modes
 
@@ -113,8 +113,8 @@ Some actions return downloadable CSV/XLSX artifacts for deeper analysis.
 ## Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the Google Ads source
-3. Click **Delete Permanently**
+2. Open the Google Ads source under **Connected sources**
+3. Click **Delete source**
 4. Optionally revoke the OAuth grant in your Google account or Google Workspace admin controls
 
 ## Troubleshooting

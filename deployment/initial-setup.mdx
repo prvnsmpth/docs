@@ -7,10 +7,12 @@ After deploying Omni via [Docker Compose](/deployment/docker-compose) or [AWS Te
 
 ## Step 1: Access the Web UI and Create Your Admin Account
 
-Navigate to your Omni URL (e.g., `https://<your_domain_name>`) and sign up. The first user to register automatically becomes the admin.
+Navigate to your Omni URL (e.g., `https://<your_domain_name>`) and sign up. The first user to register automatically becomes the admin, and sign-up closes after that.
+
+Omni then opens a guided setup that takes you through connecting a model, adding sources and adding users. You can finish it later from the **Finish setting up Omni** reminder. The steps below cover the same ground in more detail. Members who sign in later see the sources their organization has added and can connect their own accounts.
 
 <Note>
-Admin users have access to **Settings** in the sidebar, where you can configure LLM providers, manage connectors, and invite users.
+Admin users have access to **Settings** in the sidebar, where you can configure LLM providers, manage sources, and [invite users](/admin/user-management#creating-users).
 </Note>
 
 ## Step 2: Configure an LLM Provider
@@ -23,14 +25,14 @@ LLM providers are configured through the admin panel at **Settings > AI Provider
 2. Click **Connect provider** and choose a provider
 3. Enter the API key or other credentials
 4. Click **Connect**. Omni makes a quick test call, then saves the provider. Its predefined or discovered models become available right away
-5. Click a model to set its role:
-   - **Default**: used for chat and agent responses
-   - **Secondary**: used for quick, lightweight tasks
-   - **Unassigned**: available when users pick a model in chat
 
-The page has two views, **Providers** and **Models**, with a search box to find either. Each provider shows whether Omni could reach it. If a provider shows **Can't connect**, hover over the badge to see why.
+Under **Models Omni uses**, pick:
+- **Default model**: used for chat and agent responses
+- **Secondary model**: used for quick, lightweight tasks such as chat titles and [memory](/admin/memory) reviews
 
-The same panel shows whether the model accepts image input. Leave it on **Auto-detect**, or choose **Always allow image input** or **Never allow image input** if detection gets it wrong, for example for a vision model served by vLLM.
+Each provider has a card. Click **View models** on it to edit a model, set its role or remove it, and **Add model** to add one. If Omni can't reach a provider, the page says so.
+
+The model settings also control whether it accepts image input. Leave it on **Auto-detect**, or choose **Always allow image input** or **Never allow image input** if detection gets it wrong, for example for a vision model served by vLLM.
 
 ### Model Tiers and Auto
 
@@ -109,7 +111,7 @@ Embeddings power Omni's semantic search. Like LLM providers, embedding providers
 
 ### Add a Provider
 
-1. Go to **Settings > Embeddings**
+1. Go to **Settings > AI Providers** and open the **Embeddings** tab
 2. Click **Connect** against the provider you wish to use
 3. Enter the API key/credentials
 4. Click **Connect** to save
@@ -155,7 +157,7 @@ Restart services after changing this variable (`omni-compose up -d`).
 Once enabled, connectors are configured in the admin panel:
 
 1. Go to **Settings > Sources**
-2. Select the connector you want to configure
+2. Under **Available sources**, click **Add** next to the source
 3. Follow the setup instructions (typically involves providing service credentials or API keys)
 4. Start the initial sync
 
@@ -190,13 +192,13 @@ Go to **Settings > Sources** and confirm your connectors show a successful sync 
 
 ### Test Search
 
-1. Navigate to the **Search** page
+1. On the home page, switch to **Search**
 2. Enter a query related to content from your connected sources
 3. Verify that results appear and are relevant
 
 ### Test the AI Assistant
 
-1. Navigate to the **Chat** page
+1. On the home page, switch to **Chat**
 2. Ask a question about information in your connected sources
 3. Verify the assistant responds with an answer that cites your documents
 

@@ -113,9 +113,9 @@ The SDK automatically exposes these endpoints:
 | `/resource` | POST | Reads resources from an MCP server exposed by the connector |
 | `/prompt` | POST | Fetches prompts from an MCP server exposed by the connector |
 
-### Document Conversion (Docling)
+### Text Extraction
 
-Binary documents (PDFs, Word, Excel, PowerPoint, images) are converted to text via the centralized Docling service rather than per-connector logic. The SDK exposes this through `ctx.content_storage.extract_text(data, mime_type, filename)` (and `extract_and_store_content(...)` when you want to extract and persist in one call). Under the hood the SDK calls `POST /sdk/extract-text` on connector-manager, which routes to Docling when the admin has enabled it and falls back to lightweight built-in extractors otherwise. All built-in connectors (IMAP, Gmail, Filesystem, Nextcloud, etc.) use this pathway — custom connectors should too.
+Binary documents (PDFs, Office files, emails, images) are converted to text centrally rather than by per-connector logic. The SDK exposes this through `ctx.content_storage.extract_text(data, mime_type, filename)` (and `extract_and_store_content(...)` when you want to extract and persist in one call). Under the hood the SDK calls `POST /sdk/extract-text` on connector-manager, which passes the file to the AI service. That uses Docling when the admin has enabled it and the built-in readers otherwise. When extraction is busy, unreachable or interrupted, the call returns `429` with `Retry-After` and the SDKs retry. A file that can't be read returns `422`, so don't send it again. All built-in connectors use this pathway, and custom connectors should too.
 
 ## Quick Start Example
 

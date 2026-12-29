@@ -56,7 +56,7 @@ Store your Personal Access Token securely. Anyone with access to this token can 
 ### Step 2: Connect in Omni
 
 1. Navigate to **Settings** → **Sources** in Omni
-2. Find **GitHub** and click **Connect**
+2. Under **Available sources**, find **GitHub** and click **Add**
 3. Paste your Personal Access Token into the token field
 4. Optionally set:
    - **API URL** for GitHub Enterprise (leave blank for github.com)
@@ -64,7 +64,7 @@ Store your Personal Access Token securely. Anyone with access to this token can 
    - **Include Forks** to include forked repositories
    - **Read-only mode** to expose only read operations to AI tools
 5. Click **Connect**
-6. Click **Sync** to start the initial sync
+6. Click **Sync now** to start the initial sync
 
 <Check>
 Your GitHub connector is now configured. Initial indexing may take a while depending on the number of repositories and issues in your organization.
@@ -85,7 +85,7 @@ Some things work differently on GHES:
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
+Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click a source for more details and sync history.
 
 ### Sync Modes
 
@@ -105,8 +105,8 @@ The Personal Access Token handles org-wide indexing. GitHub also declares an OAu
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the GitHub source
-3. Click **Delete Permanently**
+2. Open the GitHub source under **Connected sources**
+3. Click **Delete source**
 4. Optionally, delete the Personal Access Token in your [GitHub settings](https://github.com/settings/tokens)
 
 ## Troubleshooting
@@ -125,8 +125,8 @@ The Personal Access Token handles org-wide indexing. GitHub also declares an OAu
     The Personal Access Token may be expired or revoked.
 
     **Solution**:
-    1. Delete the existing GitHub source from **Settings** → **Sources** → **GitHub** → **Delete Permanently**
-    2. Create a new Personal Access Token and reconnect GitHub from the Integrations page
+    1. Delete the existing GitHub source from **Settings** → **Sources** → **GitHub** → **Delete source**
+    2. Create a new Personal Access Token and reconnect GitHub from the Sources page
   </Accordion>
 
   <Accordion title="Rate limiting errors">

@@ -270,7 +270,7 @@ content_id = await ctx.content_storage.extract_and_store_content(
 The returned `content_id` is a ULID that references the stored content.
 
 <Tip>
-Always prefer `extract_text` / `extract_and_store_content` over shelling out to your own PDF/Office parser. The connector-manager routes these calls through the centralized Docling service when the admin has enabled it (with the configured quality preset), and falls back to a lightweight built-in extractor otherwise — so your connector automatically honors the instance-wide document-conversion setting.
+Always prefer `extract_text` / `extract_and_store_content` over shelling out to your own PDF/Office parser. Omni extracts text centrally, using Docling when the admin has enabled it and the built-in readers otherwise, so your connector follows the instance-wide settings.
 </Tip>
 
 ### Document Model

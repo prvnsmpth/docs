@@ -63,7 +63,7 @@ Before setting up the Darwinbox connector, ensure you have:
 ### Step 1: Connect in Omni
 
 1. Navigate to **Settings** → **Sources**
-2. Find **Darwinbox** and click **Connect**
+2. Under **Available sources**, find **Darwinbox** and click **Add**
 3. Enter your **Darwinbox base URL**
 4. Choose an authentication mode:
    - **Basic auth + API key**: API username, password, API key, and dataset key
@@ -74,7 +74,7 @@ Before setting up the Darwinbox connector, ensure you have:
    - **Allowlist** — restrict actions to specific participant emails
 6. The connector starts in read-only mode. Enable write mode only after configuring participant and action authorizations.
 7. Click **Connect**
-8. Click **Sync** to start the initial sync
+8. Click **Sync now** to start the initial sync
 
 <Check>
 Your Darwinbox connector is now configured. Initial indexing time depends on the number of employees and enabled modules.
@@ -84,7 +84,7 @@ Your Darwinbox connector is now configured. Initial indexing time depends on the
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Sources** to view sync status, indexed counts, and errors. Click **Settings** on the source for sync history and source configuration.
+Navigate to **Settings** → **Sources** to view sync status, indexed counts, and errors. Click a source for sync history and source configuration.
 
 ### Sync Modes
 
@@ -146,8 +146,8 @@ The following registered actions remain disabled. They are not included in the c
 ## Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the Darwinbox source
-3. Click **Delete Permanently**
+2. Open the Darwinbox source under **Connected sources**
+3. Click **Delete source**
 4. Revoke or rotate the Darwinbox API credentials if needed
 
 ## Troubleshooting

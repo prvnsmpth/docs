@@ -148,7 +148,7 @@ Use `serde_json::Value` for any associated type when you want to opt out of type
 | `is_resume()` | Whether this run resumed after interruption |
 | `is_cancelled()` | Whether cancellation was requested |
 | `store_content(content)` | Store extracted text and return a content ID |
-| `extract_and_store_content(data, mime_type, filename)` | Extract text from binary content through connector-manager/Docling and store it |
+| `extract_and_store_content(data, mime_type, filename)` | Extract text from binary content through connector-manager and store it |
 | `emit_event(event)` | Emit document or permission events |
 | `increment_scanned(count)` / `increment_updated(count)` | Update sync progress counters |
 | `save_checkpoint(value)` | Persist a run checkpoint for safe resume |

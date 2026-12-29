@@ -13,7 +13,7 @@ The IMAP connector enables Omni to index and search content from any IMAP-compat
 | Source | Content |
 |--------|---------|
 | Emails | Subject, body, sender, recipients, and dates |
-| Attachments | Text-based file attachments |
+| Attachments | Text from PDF, Word, Excel, PowerPoint, OpenDocument, RTF, Outlook `.msg`, text, HTML, CSV and Markdown files. Images too, when [image OCR](/deployment/configuration#text-extraction) is on |
 | Threads | Grouped email conversations via message threading |
 
 ### How It Works
@@ -58,7 +58,7 @@ For Gmail, you'll need to create an App Password at [https://myaccount.google.co
 ### Step 2: Connect in Omni
 
 1. Navigate to **Settings** → **Sources** in Omni
-2. Find **IMAP Email** and click **Connect**
+2. Under **Available sources**, find **IMAP Email** and click **Add**
 3. Enter connection details:
    - **Display name** (optional): A label for this account
    - **Host**: IMAP server hostname
@@ -71,7 +71,7 @@ For Gmail, you'll need to create an App Password at [https://myaccount.google.co
    - **Max message size**: Limit for individual messages (0 = unlimited)
    - **Webmail URL template**: Template for linking back to the source in webmail, with `{folder}`, `{uid}`, and `{message_id}` placeholders (e.g. `https://mail.example.com/?folder={folder}&msg={uid}`)
 5. Click **Connect**
-6. Click **Sync** to start the initial sync
+6. Click **Sync now** to start the initial sync
 
 <Check>
 Your IMAP connector is now configured. Initial indexing may take a while depending on the number of emails in your mailbox.
@@ -81,7 +81,7 @@ Your IMAP connector is now configured. Initial indexing may take a while dependi
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
+Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click a source for more details and sync history.
 
 ### Sync Modes
 
@@ -103,8 +103,8 @@ You can override this behavior by configuring the folder denylist in the connect
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the IMAP source
-3. Click **Delete Permanently**
+2. Open the IMAP source under **Connected sources**
+3. Click **Delete source**
 
 ## Troubleshooting
 

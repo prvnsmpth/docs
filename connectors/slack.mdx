@@ -19,7 +19,7 @@ Many decisions are made in Slack and never written down anywhere else. With Slac
 | Channel Messages | Messages from public and private channels (where bot is a member) |
 | Threads | Full thread conversations with all replies |
 | Direct Messages | 1:1 DMs and group DMs the bot is a participant in |
-| Files | File attachments — text, PDFs, DOCX/PPTX/XLSX, images (via OCR), etc. |
+| Files | File attachments — text, PDFs, DOCX/PPTX/XLSX, images (when image OCR is on), etc. |
 
 ### How It Works
 
@@ -156,10 +156,10 @@ Public channels are automatically indexed — the bot joins them during each syn
 ### Step 5: Connect in Omni
 
 1. Navigate to **Settings** → **Sources** in Omni
-2. Find **Slack** and click **Connect**
+2. Under **Available sources**, find **Slack** and click **Add**
 3. Enter your Slack **Bot User OAuth Token** and, optionally, the **App-Level Token** for real-time updates
 4. Click **Connect**
-5. Click **Settings** against the Slack source to adjust source settings, then click **Sync** to start the initial sync.
+5. Open the Slack source under **Connected sources** to adjust source settings, then click **Sync now** to start the initial sync.
 
 <Check>
 Your Slack connector is now configured. Initial indexing may take a while depending on the amount of content in your channels.
@@ -169,7 +169,7 @@ Your Slack connector is now configured. Initial indexing may take a while depend
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
+Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click a source for more details and sync history.
 
 ### Sync Modes
 
@@ -193,8 +193,8 @@ To index additional channels:
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the Slack source
-3. Click **Delete Permanently**
+2. Open the Slack source under **Connected sources**
+3. Click **Delete source**
 4. Optionally, uninstall the Omni app from your Slack workspace
 
 ## Advanced configuration
@@ -239,7 +239,7 @@ The Slack connector reads a few optional environment variables at startup. These
   </Accordion>
 
   <Accordion title="Files not being indexed">
-    Most file types — text, PDFs, Office docs (DOCX/PPTX/XLSX), and images (via OCR) — are extracted automatically. Audio/video and other unsupported binary formats are skipped silently.
+    Most file types — text, PDFs, Office docs (DOCX/PPTX/XLSX) — are extracted automatically. Images are read only when [image OCR](/deployment/configuration#text-extraction) or Docling is on. Audio/video and other unsupported binary formats are skipped silently.
 
     If a specific file is missing, common causes:
     - The bot lost access to the channel where the file was shared

@@ -111,7 +111,7 @@ You don't need JWT Bearer Flow, an integration user, a certificate, or a private
 
 ### Step 2: Create the Omni source
 
-1. Open **Admin Settings → Sources → Connect Salesforce**.
+1. Go to **Settings** → **Sources** and click **Add** next to **Salesforce**.
 2. Select the **Actions only** tab.
 3. Enter the app's **Client ID** and **Client Secret**, and the **Login URL**: `https://login.salesforce.com` for production or `https://test.salesforce.com` for a sandbox.
 4. Select **Connect**.
@@ -189,7 +189,7 @@ To let users run native actions, also set up OAuth on the same app:
 
 ### Step 5: Create the sync source
 
-1. Open **Admin Settings → Sources → Connect Salesforce** and select **External Client App (JWT)**.
+1. Go to **Settings** → **Sources**, click **Add** next to **Salesforce**, and select **External Client App (JWT)**.
 2. Enter the **Consumer Key**, **Private Key (PEM)**, the integration user's **Username**, and the **Login URL** (`https://login.salesforce.com` for production or `https://test.salesforce.com` for a sandbox).
 3. Enter the exact Salesforce **Instance URL**. It binds the source to your org.
 4. Select **Connect**, then set the sync interval.
@@ -202,7 +202,7 @@ The dialog also has an **Access Token** tab for quick trials. The token expires 
 
 Native actions don't appear in chat until this step is done.
 
-1. Open the Salesforce source under **Admin Settings → Sources**.
+1. Open the Salesforce source under **Settings** → **Sources**.
 2. In the **User OAuth** card, select **Configure user OAuth client**.
 3. Enter the app's **Client ID** and **Client Secret** and save. If you use Dynamic Client Registration instead, enter an administrator-issued initial access token. Omni deletes the token after registration.
 4. Optionally select **Authorize Salesforce** to connect your own account.

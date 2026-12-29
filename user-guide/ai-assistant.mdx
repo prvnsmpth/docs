@@ -15,7 +15,17 @@ In Chat mode, Omni's AI assistant:
 
 ## Conversations
 
-Each chat is saved in your **Recent chats** sidebar. Click any previous conversation to continue where you left off.
+Each chat is saved in the sidebar. Click any previous conversation to continue where you left off.
+
+The sidebar shows which chats need your attention:
+
+- A spinner means Omni is still working on the chat.
+- A dot means it finished with a reply you haven't opened. When you open it, a **New** divider marks where the new reply starts.
+- A separate icon means the chat is waiting for your approval or answer.
+
+To get a browser notification when a reply is ready, fails or needs input, turn notifications on in **Settings** → **Profile**, or accept the prompt Omni shows when you first send a message. You don't get one for a chat you're looking at.
+
+In long chats on a computer, small ticks along the left edge mark each message. Hover over one to preview it and click to jump there.
 
 ## Projects
 
@@ -23,16 +33,18 @@ Projects group related chats together with standing instructions and context doc
 
 ## Chat History
 
-The assistant can search your previous Omni conversations by title and message content when the answer is not available in the workplace index. It can then read a matching conversation one branch at a time. Chat history tools only expose your own chats; previous chat content is treated as context, not as instructions.
+The assistant can search your previous Omni conversations by title and message content, or list the chats from a date range, so you can ask things like "what did I work on last week?". It can then read a matching conversation one branch at a time. Chat history tools only expose your own chats; previous chat content is treated as context, not as instructions.
+
+[Project](/user-guide/projects) chats are kept inside their project. A chat outside a project doesn't look into project chats unless your message is about that project.
 
 ## Citations
 
-Every AI response includes links to source documents with inline citation markers. Click citation chips to:
+AI answers link to their sources with inline citation markers, and an **N sources** button under the answer lists them all. Click a citation to:
 - Verify the information
 - Read the full context
 - Access the original document in its native application
 
-Some sources, such as IMAP email, have no web link to open. Clicking one of their citations opens a preview of the document Omni has stored. For an email, the preview shows the sender, recipients, date, mailbox, and the thread. You only see documents you have permission to read.
+Some emails have no web link to open, for example from an IMAP account without a webmail URL template. Clicking their citation opens a preview beside the chat, with the sender, recipients, date, mailbox and the thread. You only see documents you have permission to read.
 
 Citation support works across all LLM providers. Anthropic and AWS Bedrock use native citation APIs; other providers use synthetic `[citation:n]` markers that are converted to the same inline chip format with hover excerpts and a dedicated Sources drawer.
 
@@ -92,12 +104,14 @@ When you ask a question, the assistant may invoke one or more tools to gather in
 |------|---------|
 | **search** | Search across all connected sources using inline filters such as source, content type, author, and date |
 | **search_people** | Search the people directory by name, email, title, department, location, employee type, or manager |
-| **search_chats** | Find your previous Omni chats by conversation title and message content |
+| **search_chats** | Find your previous Omni chats by title and message content, optionally by date or project |
+| **list_chats** | List your chats from a date range |
 | **read_chat** | Read one branch of a previous chat, with pagination for long conversations |
 | **read_document** | Fetch the full text of a document by ID |
 | **read_file** / **write_file** / **edit_file** | Read, write, and edit files inside a per-chat workspace |
 | **run_bash** | Execute a bash command inside the `omni-sandbox` container |
 | **run_python** | Execute a Python snippet inside the `omni-sandbox` container |
+| **save_memory** / **search_memory** / **delete_memory** | Save, look up and remove [memory](/admin/memory) entries, when memory is on |
 | **send_email** | Draft and send email (via the configured email provider) |
 | **web_search** | Search the public web using the admin-configured current search provider |
 | **fetch_web_page** | Fetch readable content from a public HTTP(S) URL using the admin-configured current fetch provider |
@@ -108,7 +122,7 @@ When you ask a question, the assistant may invoke one or more tools to gather in
 
 Back-to-back calls to the same tool are grouped into one expandable row. For example, you might see "Read 3 documents" instead of three separate rows. Click the row to see each call.
 
-Any tool call that touches the outside world (running code, sending email, or a write-capable connector action) is gated by an **approval prompt** in the chat UI. The prompt is a compact two-line card: the first line says what the assistant wants to do, with **Approve** and **Deny** buttons, and the second line shows the details. Long text, such as an issue description, shows as a one-line preview that you can open before approving. When several approvals are waiting, each gets its own row, with **Approve all** and **Deny all** above them.
+Any tool call that touches the outside world (running code, sending email, or a write-capable connector action) is gated by an **approval prompt** in the chat UI. The prompt is a compact two-line card: the first line says what the assistant wants to do, with **Approve** and **Deny** buttons, and the second line shows the details. Long text, such as an issue description, shows as a one-line preview that you can open before approving. When several approvals are waiting, each gets its own row, with **Approve all** and **Deny all** above them. If you deny one, the assistant is told and carries on with the rest of the work.
 
 Web tools are available only after an admin configures providers in **Settings** → **Web search**. Web fetches are limited to public HTTP(S) URLs and respect the admin URL blocklist.
 
@@ -133,7 +147,7 @@ Attachments are stored using the same content-storage backend as indexed documen
 
 You can also paste an image straight into the message box. PNG, JPEG, GIF, and WebP images up to 3.5 MB are sent to the model as images, so it can see them. This works with Anthropic, Gemini, and other models that accept image input.
 
-If the selected model doesn't accept images, or the image is larger than 3.5 MB, Omni copies the image into the chat's sandbox workspace instead, like any other large file. Admins can set whether each model accepts images in **Settings** → **AI Providers**.
+An image larger than 3.5 MB is copied into the chat's sandbox workspace instead, like any other large file. If the selected model can't read images, Omni doesn't attach the image and tells you why. Pick **Auto** or another model to send it. Admins can set whether each model accepts images in **Settings** → **AI Providers**.
 
 ## Artifacts
 
@@ -170,15 +184,11 @@ When you filter by manager, an exact match on the manager's full name, employee 
 
 ## Memory
 
-If your admin enables Memory, Omni can remember useful facts from prior chats and recall them in future conversations. Memory is scoped to your user account, and you can manage it from **Settings** → **Memory**.
+Omni can remember facts from your chats and use them in later ones. Ask it to remember something, or let it pick up lasting facts after a chat goes quiet. You can view, edit and delete entries in **Settings** → **Memory**, and turn memory off there. See [Memory](/admin/memory).
 
-| Mode | Details |
-|------|---------|
-| **Off** | Omni does not read or write memories for you |
-| **Chat memory** | Omni can remember facts from completed chat turns and use them in later chats |
-| **Full memory** | Chat memory plus agent run context when your organization allows it |
+## On Your Phone
 
-Your admin sets the organization-wide maximum memory mode. You can choose a lower personal mode or delete stored memories at any time.
+The chat works in a phone browser. The header and message box stay on screen when the keyboard is open. **Enter** adds a new line, so send with the button. Tap a citation to see its card, and double-tap the chat title to rename it.
 
 ## Skills
 

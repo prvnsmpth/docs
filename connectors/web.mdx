@@ -4,7 +4,7 @@ sidebarTitle: "Web Connector"
 description: "Crawl and index content from any public website"
 ---
 
-The Web Connector allows you to crawl and index content from any publicly accessible website, making it searchable in Omni.
+The Web Connector allows you to crawl and index content from any website, making it searchable in Omni.
 
 ## Overview
 
@@ -23,14 +23,14 @@ The Web Connector allows you to crawl and index content from any publicly access
 4. Subsequent syncs check for updated content
 
 <Note>
-The connector only accesses publicly available content. It respects robots.txt by default.
+The connector only reads pages that don't need a login. It only crawls public addresses unless you mark the site as being on a private network. It respects robots.txt by default.
 </Note>
 
 ## Prerequisites
 
 Before setting up the Web Connector, ensure you have:
 
-- **Target website URL** that is publicly accessible (HTTP or HTTPS)
+- **Target website URL** (HTTP or HTTPS) that the Omni server can reach
 - **Permission to crawl** the target website (check their terms of service)
 
 ## Setup
@@ -38,7 +38,7 @@ Before setting up the Web Connector, ensure you have:
 ### Step 1: Navigate to Sources
 
 1. Go to **Settings** → **Sources** in Omni
-2. Find **Web** in Available Integrations and click **Connect**
+2. Under **Available sources**, find **Web** and click **Add**
 
 ### Step 2: Configure the Crawler
 
@@ -52,6 +52,7 @@ Enter the following configuration:
 | Respect Robots.txt | No | Yes | Whether to honor the site's robots.txt rules |
 | Include Subdomains | No | No | Whether to crawl subdomains of the root URL |
 | Blacklist Patterns | No | Empty | URL patterns to exclude from crawling |
+| This site is on a private network | No | No | Turn on for an internal site, such as a company wiki. Only admins can set it, on organization sources |
 | User Agent | No | Default | Custom user agent string for HTTP requests |
 
 ### Step 3: Connect
@@ -106,12 +107,12 @@ Enabling subdomains can significantly increase the crawl scope. Monitor page cou
 
 ### Viewing Sync Status
 
-Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click **Settings** on a source for more details and sync history.
+Navigate to **Settings** → **Sources** to view the sync status for each source directly on the list, including last sync time, number of indexed items, and any errors. Click a source for more details and sync history.
 
 ### Updating Configuration
 
 1. Navigate to **Settings** → **Sources**
-2. Find your web source and click **Settings**
+2. Open your web source under **Connected sources**
 3. Update settings as needed
 4. Click **Save** to apply changes
 
@@ -120,8 +121,8 @@ Changes take effect on the next sync cycle.
 ### Removing the Integration
 
 1. Navigate to **Settings** → **Sources**
-2. Click **Settings** against the web source
-3. Click **Delete Permanently**
+2. Open the web source under **Connected sources**
+3. Click **Delete source**
 
 ---
 
@@ -165,7 +166,7 @@ Changes take effect on the next sync cycle.
 
 - **Respect robots.txt**: Keep this enabled to follow site owner preferences
 - **Rate limiting**: The crawler automatically rate-limits requests to avoid overloading servers
-- **Public content only**: Only publicly accessible pages are indexed
+- **Public addresses by default**: Turn on the private network setting only for internal sites you trust
 - **No authentication**: The crawler cannot access login-protected content
 
 ## What's Next

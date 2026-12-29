@@ -39,11 +39,12 @@ REDIS_URL=redis://:password@redis:6379
 |----------|----------|---------|-------------|
 | `APP_URL` | Yes | `http://localhost:3000` | Public-facing application URL (include protocol) |
 | `OMNI_DOMAIN` | No | `localhost` | Domain name for the application |
-| `OMNI_VERSION` | No | `latest` | Docker image version tag for all Omni services (e.g., `v0.1.9`) |
+| `OMNI_VERSION` | No | `latest` | Docker image version tag for all Omni services (e.g., `0.2.4`) |
 | `SESSION_SECRET` | Yes | - | Secret key for session encryption (32+ characters) |
 | `SESSION_COOKIE_NAME` | No | `auth-session` | Name of the session cookie |
 | `SESSION_DURATION_DAYS` | No | `7` | Session expiry in days |
 | `ACME_EMAIL` | No | - | Email for Let's Encrypt notifications (for automatic HTTPS) |
+| `HIDDEN_CONNECTORS` | No | - | Comma-separated connector ids to leave out of the list of available sources |
 
 <Warning>
 Never use the same `SESSION_SECRET` across different environments. Generate unique secrets for dev, staging, and production.
@@ -55,6 +56,58 @@ Never use the same `SESSION_SECRET` across different environments. Generate uniq
 |----------|----------|---------|-------------|
 | `ENCRYPTION_KEY` | Yes | - | Encryption key for sensitive credentials (32+ characters) |
 | `ENCRYPTION_SALT` | Yes | - | Salt for key derivation (16+ characters) |
+
+## Reverse Proxy
+
+The web service uses the client's address for rate limits and sign-in records. It only reads the forwarded header when the connection comes from a trusted proxy. Docker Compose trusts the bundled Caddy. If you use your own proxy, list it here. In the Helm chart, set `web.clientIp` instead. It trusts private ranges when `ingress.enabled` is true.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `TRUSTED_PROXIES` | No | `caddy` in Compose | IPs, CIDR ranges or hostnames of your proxies. `private` means every private range. Set it to an empty value to trust none |
+| `TRUSTED_PROXY_COUNT` | No | `1` | Number of proxies in a row that append to the header |
+| `CLIENT_IP_HEADER` | No | `x-forwarded-for` | Header that carries the client's address |
+
+## Email Sender
+
+A default SMTP sender, used until an admin connects a provider in **Settings** → **Email**. It's off unless `EMAIL_SMTP_HOST` and `EMAIL_FROM` are set.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `EMAIL_SMTP_HOST` | No | - | SMTP server |
+| `EMAIL_FROM` | No | - | Sender address, such as `Omni <omni@example.com>` |
+| `EMAIL_SMTP_PORT` | No | `587` | SMTP port |
+| `EMAIL_SMTP_USER` | No | - | SMTP username |
+| `EMAIL_SMTP_PASSWORD` | No | - | SMTP password |
+| `EMAIL_SMTP_SECURE` | No | `false` | `true` for implicit TLS (port 465) |
+| `EMAIL_DAILY_LIMIT` | No | - | Most emails this sender sends a day. `0` or unset means no limit |
+
+## Sign-In Tokens
+
+Another service that already knows who your users are can sign them in with a one-time token. It's off unless both variables are set. The service signs an EdDSA JWT and sends the browser to `/auth/token?token=...`. The token must name this install's hostname as `aud`, the user's email and a unique `jti`, and last at most 2 minutes. It signs in existing users only.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `SIGN_IN_TOKEN_ISSUER` | No | - | Issuer name the token must carry |
+| `SIGN_IN_TOKEN_PUBLIC_KEY` | No | - | Ed25519 public key, as PEM or as base64 DER on one line |
+
+## Rate Limits
+
+Limits per user and per workspace, to protect the server from abuse. Each variable ends in `_USER` or `_WORKSPACE`, such as `RATE_LIMIT_CHAT_PER_MINUTE_USER`. Set one to `0` to turn it off.
+
+| Variable prefix | User default | Workspace default |
+|-----------------|--------------|-------------------|
+| `RATE_LIMIT_CHAT_PER_MINUTE` | 30 | 300 |
+| `RATE_LIMIT_UPLOADS_PER_DAY` | 200 | 2,000 |
+| `RATE_LIMIT_UPLOAD_BYTES_PER_DAY` | 1 GiB | 10 GiB |
+| `RATE_LIMIT_API_KEYS_PER_DAY` | 10 | 100 |
+| `RATE_LIMIT_SOURCES_PER_HOUR` | 20 | 100 |
+| `RATE_LIMIT_SYNCS_PER_HOUR` | 60 | 600 |
+
+## Network Access
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `ALLOW_PRIVATE_ADDRESSES` | No | `true` | Set to `false` if the AI service and web crawler shouldn't connect to addresses on your private network, such as a self-hosted model server or an internal website |
 
 ## Service Ports
 
@@ -254,7 +307,7 @@ Public web providers are configured through **Settings** → **Web search** and 
 
 | Provider kind | Supported providers | Agent tool |
 |---------------|---------------------|------------|
-| **Search** | Exa, Serper, Brave Search | `web_search` |
+| **Search** | Exa, Serper, Brave Search, Keenable | `web_search` |
 | **Fetch** | Exa, Firecrawl | `fetch_web_page` |
 
 Admins can connect multiple providers, set the current provider for each kind, override a provider base URL when needed, and maintain a URL blocklist. The fetch tool rejects localhost, private/internal IP addresses, and blocklisted domains or URL prefixes.
@@ -265,20 +318,6 @@ Admins can connect multiple providers, set the current provider for each kind, o
 |----------|----------|---------|-------------|
 | `AI_ANSWER_ENABLED` | No | `false` in `.env.example` | Enable or disable AI-generated answers in search results |
 | `AGENTS_ENABLED` | No | `false` | Enable background AI agents (scheduled tasks) |
-| `MEMORY_ENABLED` | No | `false` | Enable the Memory settings pages and AI-service memory provider |
-| `MEMORY_PROVIDER` | No | `mem0` | Memory backend provider. `mem0` is the currently supported provider |
-
-## Memory Configuration
-
-Memory lets Omni recall selected context across future chats and agent runs. Set `MEMORY_ENABLED=true`, configure an embedding provider in the admin UI, then use **Settings** → **Memory** to choose the organization-wide default mode and memory LLM.
-
-| Mode | Behavior |
-|------|----------|
-| **Off** | Memory is disabled for users and agents |
-| **Chat memory** | Completed chat turns can be summarized into memories and recalled in later chats |
-| **Full memory** | Chat memory plus agent run context for background agents |
-
-The organization default is a ceiling: users can lower their personal memory level from **Settings** → **Memory**, but cannot choose a mode above the admin default.
 
 ## Background Agents Configuration
 
@@ -359,30 +398,43 @@ The connector-manager service orchestrates all connector operations including sc
 | `MAX_CONCURRENT_SYNCS_PER_TYPE` | No | `3` | Maximum concurrent syncs per connector type |
 | `SCHEDULER_POLL_INTERVAL_SECONDS` | No | `60` | How often the scheduler checks for due syncs |
 | `STALE_SYNC_TIMEOUT_MINUTES` | No | `60` | Timeout to mark a sync as stale/failed |
-| `EXTRACTION_CONCURRENCY` | No | `2` | Maximum concurrent document extraction requests handled by connector-manager |
-| `EXTRACTION_RETRY_AFTER_SECONDS` | No | `30` | Retry delay advertised when extraction capacity is saturated |
-| `CONNECTOR_MANAGER_MAX_EXTRACT_INPUT_BYTES` | No | `52428800` | Maximum binary payload size accepted for extraction requests |
-| `CONNECTOR_MANAGER_MAX_EXTRACTED_TEXT_BYTES` | No | `5242880` | Maximum extracted text returned from connector-manager extraction requests |
-| `CONNECTOR_MANAGER_SPREADSHEET_MAX_INDEXED_ROWS` | No | `1000` | Maximum spreadsheet rows indexed through connector-manager extraction |
+| `CONNECTOR_DEMAND_URL` | No | - | Receives an empty POST when a source needs a connector that isn't running, so your deployment can start it |
+
+## Text Extraction
+
+The AI service extracts text from synced files. The connector manager passes the connectors' requests on to it.
+
+| Variable | Service | Default | Description |
+|----------|---------|---------|-------------|
+| `EXTRACTION_CONCURRENCY` | connector-manager | `2` | Most extraction requests passed on to the AI service at once |
+| `AI_EXTRACTION_WORKERS` | ai | `2` | Extraction processes for each `AI_WORKERS` process, so 4 in all by default. The Helm chart sets it with `ai.extractionWorkers`, which defaults to `1` |
+| `EXTRACTION_RETRY_AFTER_SECONDS` | connector-manager | `30` | How long connectors wait before retrying when extraction is busy or down |
+| `OCR_ENABLED` | ai | `true` | Run Tesseract OCR on PDF pages that have no text layer |
+| `OCR_IMAGES_ENABLED` | ai | `false` | Also OCR image files such as scans. Photos and small images yield no text |
+| `OCR_LANGUAGES` | ai | `eng` | Tesseract languages, such as `deu+eng`. Each needs its language pack in the image |
+| `OCR_LANGUAGE_PACKS` | build | `eng` | Language packs to add when you build the `omni-ai` image yourself. Published images include English |
+| `OCR_MAX_PAGES` | ai | `20` | Most pages of one file to OCR |
+| `OCR_TIMEOUT_SECONDS` | ai | `600` | Time limit for OCR of one file |
+| `CONNECTOR_MANAGER_MAX_EXTRACT_INPUT_BYTES` | connector-manager | `52428800` | Maximum file size accepted for extraction |
+| `CONNECTOR_MANAGER_MAX_EXTRACTED_TEXT_BYTES` | connector-manager | `5242880` | Maximum text returned from one extraction |
+| `CONNECTOR_MANAGER_SPREADSHEET_MAX_INDEXED_ROWS` | connector-manager | `1000` | Maximum spreadsheet rows indexed |
 
 ## Document Conversion (Docling)
 
-Docling is an optional service for extracting structured text from PDFs, Word documents, Excel files, PowerPoint, and common image formats. It can be toggled per-instance from **Settings** → **Document Conversion** in the admin UI. When disabled, Omni falls back to lightweight built-in extractors.
+Docling is an optional service that reads scans and complex layouts better than the built-in readers, and is slower. Admins turn it on with **Use AI extraction** in **Settings** → **Document conversion**, and pick a quality:
 
-The same admin page also exposes a **quality preset** that controls how aggressively Docling parses each file:
+| Quality | Behavior |
+|---------|----------|
+| **Fast** | OCR off, fast table-former mode, no code/formula enrichment. For text-heavy documents where basic tables are fine |
+| **Balanced** *(default)* | OCR off, accurate table-former mode. Best tradeoff for most deployments |
+| **Best** | OCR on, accurate table-former mode, 1.5× image scale, code and formula enrichment. Slowest |
 
-| Preset | Behavior |
-|--------|----------|
-| **Fast** | OCR off, fast table-former mode, no code/formula enrichment. Use for text-heavy docs where basic tables are fine. |
-| **Balanced** *(default)* | OCR off, accurate table-former mode. Best tradeoff for most deployments. |
-| **Quality** | OCR on, accurate table-former mode, 1.5× image scale, code and formula enrichment enabled. Slowest, but highest fidelity. |
-
-The preset is stored in Redis and picked up by indexers and connector-manager on every extraction — no restart needed.
+Changes apply without a restart.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `DOCLING_ENABLED` | No | `false` | Expose the Document Conversion admin page. Also set the Compose `docling` profile to deploy the service |
-| `DOCLING_URL` | No | `http://docling:${DOCLING_PORT}` | Docling service URL used by indexer and connector-manager extraction paths |
+| `DOCLING_ENABLED` | No | `false` | Show the Document conversion admin page. Also set the Compose `docling` profile to deploy the service |
+| `DOCLING_URL` | No | `http://docling:${DOCLING_PORT}` | Docling service URL used by the AI service |
 | `DOCLING_DEVICE` | No | - | Leave empty for the CPU-only image; set to `cuda` to pull the CUDA-enabled image |
 | `DOCLING_MEMORY` | No | `2g` | Memory limit for the Docling container |
 | `DOCLING_MAX_CONCURRENT_CONVERSIONS` | No | `1` | Maximum concurrent conversions inside the Docling service |
@@ -425,6 +477,14 @@ S3_REGION=us-east-1
 <Note>
 Google Drive webhook URLs are derived from `OMNI_DOMAIN` as `https://<domain>/google-webhook`. Webhooks are disabled automatically when `OMNI_DOMAIN=localhost`.
 </Note>
+
+### Web Connector
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `WEB_CONNECTOR_FORCE_ROBOTS_TXT` | No | - | `true` makes every crawl respect robots.txt |
+| `WEB_CONNECTOR_MAX_PAGES_CAP` | No | - | Upper limit on **Max Pages** for any web source |
+| `WEB_CONNECTOR_MAX_DEPTH_CAP` | No | - | Upper limit on **Max Depth** for any web source |
 
 ## Logging & Monitoring
 

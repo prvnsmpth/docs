@@ -100,10 +100,10 @@ Store the client secret securely. Rotate it before expiry to avoid service disru
 ### Step 4: Connect in Omni
 
 1. Navigate to **Settings** → **Sources** in Omni
-2. Find **Microsoft 365** and click **Connect**
+2. Under **Available sources**, find **Microsoft 365** and click **Add**
 3. Enter your **Tenant ID**, **Client ID**, and **Client Secret**
 4. Click **Connect**
-5. Click **Sync** on each created Microsoft source to start the initial sync
+5. Click **Sync now** on each created Microsoft source to start the initial sync
 
 <Note>
 All five source types (OneDrive, SharePoint, Outlook Mail, Calendar, Teams Chats) are created automatically in a single setup flow. Omni also saves tenant-specific OAuth endpoints from this app registration so users can authorize delegated Microsoft tool access when needed.
@@ -158,8 +158,8 @@ Org-wide sync uses application credentials. Interactive AI tool calls run as the
 
 ### Removing the Integration
 
-1. Navigate to **Settings** → **Sources** and click **Settings** against the source you wish to remove
-2. Click **Delete Permanently**
+1. Navigate to **Settings** → **Sources** and open the source you want to remove
+2. Click **Delete source**
 3. Optionally, delete the app registration from Entra ID
 
 ## Troubleshooting
