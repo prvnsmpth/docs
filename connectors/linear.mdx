@@ -25,7 +25,7 @@ Linear tracks what your team is building, but the reasons behind the work usuall
 1. You create a Linear API key with read access
 2. The connector syncs issues, projects, and documents from your workspace
 3. Optionally filter issue fetching by specific teams using team keys
-4. Linear permission metadata is preserved where available; projects and documents without retained team keys are indexed as public
+4. Omni works out who can find each issue, project, and document from the teams and people it belongs to in Linear
 
 <Note>
 The connector uses read-only access. Omni cannot create, modify, or delete any content in your Linear workspace.
@@ -83,7 +83,7 @@ After the initial full sync, the connector automatically performs incremental sy
 
 ### Team Filtering
 
-To limit issue syncing to specific teams, provide team keys during setup. Team keys are the short identifiers visible in your Linear URLs (e.g., the "ENG" in ENG-123). Projects and documents are fetched workspace-wide; items without a retained team key are indexed as public.
+To limit issue syncing to specific teams, provide team keys during setup. Team keys are the short identifiers visible in your Linear URLs (e.g., the "ENG" in ENG-123). Omni still fetches projects and documents from every team, and only shows each one to the people it belongs to (see [Security Considerations](#security-considerations)).
 
 ### Removing the Integration
 
@@ -123,7 +123,9 @@ To limit issue syncing to specific teams, provide team keys during setup. Team k
 ## Security Considerations
 
 - **Read-only access**: The API key only has read permissions
-- **Team filtering**: Team keys limit issue fetching; they do not limit workspace-wide project and document fetching
+- **Access to issues and projects**: Only members of the team can find them, even if the team isn't private in Linear
+- **Access to documents**: A document follows the project, team, issue, or initiative it belongs to. Everyone in the workspace except guests can find workspace documents. Only the owner, and people it's shared with, can find a personal document
+- **Team filtering**: Team keys limit which issues Omni fetches. They don't limit projects and documents
 - **Token security**: API keys should be treated like passwords
 - **Encrypted storage**: Credentials are encrypted at rest in Omni
 

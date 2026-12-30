@@ -3,6 +3,12 @@ title: "Upgrades"
 description: "Upgrading your Omni instance to a new version"
 ---
 
+## Update Notice
+
+When a newer release is out, admins see a notice in the sidebar with links to this guide and the release notes. Members don't see it. You can dismiss it until the next release.
+
+To check, the web service asks GitHub for the list of Omni releases, and sends nothing about your install. Set `UPDATE_CHECK_ENABLED=false` to turn the check off, or `config.updateCheckEnabled: false` with Helm.
+
 ## Omni CLI
 
 If you installed Omni with the CLI, [update the CLI](/deployment/cli#install), then run:
@@ -29,7 +35,7 @@ A new release can change the Compose file as well as the images, so update both.
 omni upgrade
 ```
 
-If it stops because `.env` was edited locally, run `omni upgrade --force`. It keeps your `.env` values, but replaces your edits to `docker/docker-compose.yml` and `Caddyfile`. Save those edits first. Backups also go to `.omni/backups/`.
+It keeps your `.env` values. If it stops because you edited `docker/docker-compose.yml` or `Caddyfile`, save your edits, then run `omni upgrade --force`, which replaces both files. Backups go to `.omni/backups/`.
 
 To upgrade by hand, first replace `docker/docker-compose.yml` and `Caddyfile` with the ones in the new release's `omni-docker-compose.tar.gz`, and check its `.env.example` for new variables. Then pull the images and restart:
 

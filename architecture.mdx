@@ -30,7 +30,7 @@ Omni is designed for organizations with up to ~5 million documents. Beyond that 
 | **omni-web** | SvelteKit frontend and API gateway. Handles auth, serves the UI, and routes requests to backend services. |
 | **omni-searcher** | Rust service that executes hybrid search (full-text + vector) against PostgreSQL and applies permission filtering. |
 | **omni-indexer** | Rust service that consumes events from the message queue, queues embedding work on the generic task queue, and writes to PostgreSQL. |
-| **omni-ai** | Python/FastAPI service that extracts text from synced files (with OCR for scanned PDFs), generates queued embeddings and orchestrates LLM interactions. Supports Anthropic, OpenAI, Google Gemini, AWS Bedrock, Vertex AI, Azure AI Foundry, and any OpenAI-compatible endpoint (e.g. self-hosted `llama.cpp`). Includes built-in memory, conversation compaction, token usage tracking, background agents, and public web search/fetch tools when admins configure web providers. |
+| **omni-ai** | Python/FastAPI service that extracts text from synced files (with OCR for scanned PDFs), generates queued embeddings and orchestrates LLM interactions. Supports Anthropic, OpenAI, Google Gemini, AWS Bedrock, Vertex AI, Azure AI Foundry, and any OpenAI-compatible endpoint (e.g. self-hosted `llama.cpp`). Includes built-in memory, conversation compaction, token usage tracking, scheduled tasks, and public web search/fetch tools when admins configure web providers. |
 | **omni-connector-manager** | Rust service that orchestrates connector sync operations, manages scheduling, tracks progress, and provides SDK endpoints for custom connectors. |
 | **omni-sandbox** | Rust service providing an isolated execution environment for agent tools — bash, Python, and file manipulation — invoked by the AI service during chats. It also converts Word, Excel and PowerPoint files to PDF with LibreOffice so the web app can preview them. |
 | **omni-docling** | Optional Python service (Docling) that the AI service can use to read scans and complex layouts. Toggled on or off per-instance from the admin UI. |
@@ -44,7 +44,7 @@ Omni inherits permissions from source systems. Users only see documents they hav
 
 1. **Sync**: Connectors pull permission metadata alongside documents
 2. **Store**: Permissions are stored in PostgreSQL, linked to each document
-3. **Query**: Every search filters results by the requesting user's access
+3. **Query**: Every search filters results by the requesting user's access. Postgres [checks it too](/user-guide/access-control#how-it-works), so a query that misses the filter still can't return documents the user can't read
 4. **Refresh**: Permissions re-sync periodically or via webhooks
 
 ## Next Steps

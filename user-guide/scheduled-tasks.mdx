@@ -1,0 +1,60 @@
+---
+title: "Scheduled Tasks"
+description: "Have Omni do things for you at set times"
+---
+
+A scheduled task is a set of instructions that Omni runs on its own, once or on a repeating schedule. For example, you can ask for a brief every weekday morning that covers your calendar and unread email.
+
+A task runs with your access. It can read what you can read, and it [asks before it makes changes](#when-a-run-needs-you).
+
+## Create a task
+
+You can ask in a chat:
+
+> Every Monday at 9, summarize what changed in our open Linear projects.
+
+Omni shows you the full instructions and the schedule, and creates the task after you approve it. You can change, pause, run or delete your tasks by asking too. Omni asks for your approval first, except when it only lists or pauses them.
+
+You can also create one yourself:
+
+1. Open **Scheduled** in the sidebar.
+2. Click **New task**.
+3. Give it a name and say what Omni should do. Write instructions that make sense on their own, because each run starts in a new chat.
+4. Pick how often it runs: once, every hour, every day, on weekdays, every week or every month.
+5. Click **Schedule task**.
+
+A task can run once an hour at most. In chat you can ask for other schedules, such as the last day of each month. You can have up to 20 active tasks.
+
+A task you create from a [project](/user-guide/projects) chat belongs to that project.
+
+## Results
+
+Each run is a chat of its own, so you can read the answer and ask follow-up questions. Runs stay out of your chat list until you reply to one or star it. Open **Scheduled** to see your tasks and their past runs.
+
+On a task's page you can change its instructions, schedule and model. **Run now** starts a run right away.
+
+## Email
+
+If your admin has [set up email](/admin/email-provider), each task has an **Email me** setting:
+
+- **If it fails or needs me** (the default)
+- **After every run**, which also sends you the result
+- **Never**
+
+Runs you start with **Run now** don't send email.
+
+## When a run needs you
+
+A run can stop to ask a question, or to get your approval for a change. It waits for your answer, and the task shows **Needs you**. If the next run starts before you answer, Omni drops the old request.
+
+[Auto-approve mode](/user-guide/ai-assistant#approvals) is a per-chat setting, so it doesn't apply to scheduled runs. Actions you chose to **always allow** do.
+
+## Failed runs
+
+Omni tries a failed run up to three times. It doesn't try again if the run already made a change without asking you, so the change can't happen twice. After five failed scheduled runs in a row, Omni pauses the task. You can turn it back on from its page.
+
+Tasks don't run while your account is deactivated.
+
+## Turn scheduled tasks off
+
+Scheduled tasks are on by default. Admins can turn them off for everyone in **Settings** → **Scheduled tasks**. Tasks are kept while the setting is off, and runs that have already started still finish.

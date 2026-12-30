@@ -44,7 +44,7 @@ Outbound HTTP requests create a CLIENT span, producing **parent/child relationsh
 
 ### Queue Processing
 
-The indexer and connector-manager consume events from Postgres-based queues (`connector_events_queue`, the generic `tasks` queue used for document embeddings, and `agent_runs`). Queue rows do not currently carry trace context, so consumer processing starts a new root trace independent of the producer.
+The indexer and connector-manager consume events from Postgres-based queues (`connector_events_queue`, and the generic `tasks` queue used for document embeddings and scheduled task runs). Queue rows do not currently carry trace context, so consumer processing starts a new root trace independent of the producer.
 
 ## Logs
 

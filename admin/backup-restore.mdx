@@ -36,6 +36,14 @@ aws ecs execute-command --cluster omni --task <postgres-task-id> \
   --command "pg_dump -U omni omni" | gzip > backup_$(date +%Y%m%d).sql.gz
 ```
 
+### Backups with another database login
+
+If you back up with your own database login instead of `omni`, it needs the right to skip row level security. Without it, `pg_dump` stops with an error about the `documents` table:
+
+```sql
+ALTER ROLE backup_login BYPASSRLS;
+```
+
 ## Restore
 
 ### Docker Compose
@@ -43,6 +51,8 @@ aws ecs execute-command --cluster omni --task <postgres-task-id> \
 ```bash
 gunzip < backup.sql.gz | omni-compose exec -T postgres psql -U omni omni
 ```
+
+On a new server, this prints errors such as `role "omni_service" does not exist` or `role "omni_service_document_reader" does not exist`. You can ignore them. Those are the database login and role that Omni's services use. The migrator creates them again when you start Omni, and until it has run, the services can't read any documents.
 
 ### AWS (Terraform)
 

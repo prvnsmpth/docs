@@ -5,7 +5,7 @@ description: "Configure an email provider for transactional emails and AI-powere
 
 ## Overview
 
-Omni sends email for [user invites](/admin/user-management#creating-users), sign-in links, password resets and AI-initiated emails. An admin connects a provider in **Settings** → **Email**, or the deployment sets a default sender in the environment.
+Omni sends email for [user invites](/admin/user-management#creating-users), sign-in links, password resets and [scheduled tasks](/user-guide/scheduled-tasks#email). An admin connects a provider in **Settings** → **Email**, or the deployment sets a default sender in the environment.
 
 ## Supported Providers
 
@@ -65,8 +65,6 @@ EMAIL_FROM="Omni <omni@example.com>"
 
 `EMAIL_SMTP_HOST` and `EMAIL_FROM` turn it on. A provider connected in the admin panel replaces it. See [Email Sender](/deployment/configuration#email-sender) for all the variables.
 
-## AI Email Sending
+## Email from the Assistant
 
-In addition to transactional emails, the AI assistant can send emails on behalf of users during chat. When a user asks the AI to send an email in a conversation, the AI drafts the message and the user is asked to **approve or reject** before it is sent.
-
-[Background agents](/admin/background-agents) with the email action enabled can also send emails autonomously as part of their scheduled tasks.
+The email provider only sends Omni's own emails, such as invites, password resets and [scheduled task](/user-guide/scheduled-tasks#email) results. When someone asks the assistant to send an email in a chat, it uses their connected mail app, such as Gmail, and asks them to [approve it](/user-guide/ai-assistant#approvals) first.

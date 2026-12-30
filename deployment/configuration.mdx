@@ -15,12 +15,31 @@ All environment variables can be set in your `.env` file for Docker Compose depl
 |----------|----------|---------|-------------|
 | `DATABASE_HOST` | Yes | `postgres` | Database hostname or IP address |
 | `DATABASE_PORT` | Yes | `5432` | Database port |
-| `DATABASE_USERNAME` | Yes | `omni` | Database username |
-| `DATABASE_PASSWORD` | Yes | - | Database password (use strong password) |
+| `DATABASE_USERNAME` | Yes | `omni` | Admin username. Only the migrator uses it |
+| `DATABASE_PASSWORD` | Yes | - | Password of the admin login. Use a strong one |
+| `DATABASE_SERVICE_USERNAME` | No | `<DATABASE_USERNAME>_service` | Login that Omni's services use |
+| `DATABASE_SERVICE_PASSWORD` | No | Generated | Password of that login. Set your own only if you want to choose it |
 | `DATABASE_NAME` | Yes | `omni` | Database name |
 | `DATABASE_SSL` | No | `false` | Enable SSL for database connection |
 | `DB_MAX_CONNECTIONS` | No | `10` | Connection pool size per service |
 | `DB_ACQUIRE_TIMEOUT_SECONDS` | No | `3` | Connection acquisition timeout |
+
+Omni's services don't connect to Postgres as the admin. The migrator creates a second login for them, which can read and write Omni's data but can't change tables or run commands on the database server. With Docker Compose, the migrator generates its password once and keeps it in the `omni-database-login` volume. You don't need to do anything when you upgrade an existing install.
+
+If you use your own Postgres server, the admin login needs the `CREATEROLE` right for this. Without it, the services keep using the admin login, and the migrator logs a warning. You can also create the second login yourself and set both `DATABASE_SERVICE_*` variables.
+
+Postgres also checks which documents each person can read. For this, the migrator creates a role named after the services' login, such as `omni_service_document_reader`. Nobody can log in with it. If the admin login can't create roles, the services make the same check in their own queries, and the migrator logs a warning. To have Postgres make the check, ask an administrator to create the role and then run the migrator again:
+
+```sql
+CREATE ROLE omni_service_document_reader NOLOGIN;
+GRANT omni_service_document_reader TO omni_service WITH INHERIT FALSE, SET TRUE;
+```
+
+## Service Authentication
+
+The AI service, searcher and connector manager check which service or connector is calling them, using secrets. Docker Compose, the Helm chart and Terraform create these secrets and keep them on upgrade, so you don't set anything. They don't start without them, so upgrade the Compose file, chart or Terraform module together with the images.
+
+A connector that you build yourself needs its own `CONNECTOR_SECRET`. See [Building Custom Connectors](/developers/sdk-overview#connector-secret).
 
 ## Redis Configuration
 
@@ -45,6 +64,7 @@ REDIS_URL=redis://:password@redis:6379
 | `SESSION_DURATION_DAYS` | No | `7` | Session expiry in days |
 | `ACME_EMAIL` | No | - | Email for Let's Encrypt notifications (for automatic HTTPS) |
 | `HIDDEN_CONNECTORS` | No | - | Comma-separated connector ids to leave out of the list of available sources |
+| `UPDATE_CHECK_ENABLED` | No | `true` | Tell admins when [a newer release](/admin/upgrades#update-notice) is out |
 
 <Warning>
 Never use the same `SESSION_SECRET` across different environments. Generate unique secrets for dev, staging, and production.
@@ -317,29 +337,19 @@ Admins can connect multiple providers, set the current provider for each kind, o
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `AI_ANSWER_ENABLED` | No | `false` in `.env.example` | Enable or disable AI-generated answers in search results |
-| `AGENTS_ENABLED` | No | `false` | Enable background AI agents (scheduled tasks) |
-
-## Background Agents Configuration
-
-Controls the background agent scheduler and execution limits. Requires `AGENTS_ENABLED=true`.
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `AGENT_SCHEDULER_POLL_INTERVAL` | No | `30` | Seconds between scheduler poll checks |
-| `AGENT_MAX_CONCURRENT_RUNS` | No | `3` | Maximum concurrent agent executions |
-| `AGENT_MAX_ITERATIONS` | No | `50` | Maximum steps (model calls) per chat turn or agent run. When a chat turn hits the limit, the user can click **Continue** to resume it |
 
 ## AI Service Configuration
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `AI_WORKERS` | No | `2` | Number of uvicorn worker processes |
+| `AGENT_MAX_ITERATIONS` | No | `50` | Maximum steps (model calls) per chat turn or scheduled run. When a chat turn hits the limit, the user can click **Continue** to resume it |
 | `DEFAULT_MAX_TOKENS` | No | `32768` | Maximum output tokens for a model reply. Only sent to models that require a limit, such as Anthropic models; other models use their own limit. In long chats it shrinks to fit the context window |
 | `MODEL_PATH` | No | `/models` | Directory for model storage |
-| `APPROVAL_TIMEOUT_SECONDS` | No | `600` | How long interactive-chat tool approval prompts wait for a user decision before expiring (background agents don't use approval prompts) |
+| `APPROVAL_TIMEOUT_SECONDS` | No | `600` | How long approval prompts in a chat wait for a decision before expiring |
 
 <Note>
-Token usage for every LLM call (chat, agent run, compaction, title generation) is recorded in the `model_usage` table in Postgres, broken down by user, provider, and model. No additional configuration is required.
+Token usage for every LLM call (chat, scheduled run, compaction, title generation) is recorded in the `model_usage` table in Postgres, broken down by user, provider, and model. No additional configuration is required.
 </Note>
 
 ## Model Routing
@@ -384,7 +394,7 @@ Controls automatic compaction of long conversations to stay within model context
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `RAG_CONTEXT_WINDOW` | No | `2` | Number of surrounding chunks to fetch in RAG search |
-| `SEMANTIC_SEARCH_TIMEOUT_MS` | No | `1000` | Timeout for semantic (vector) search in milliseconds |
+| `SEMANTIC_SEARCH_TIMEOUT_MS` | No | `5000` | Time limit for vector search, including the request to the embedding provider. Hybrid search falls back to keyword results when it takes longer |
 | `RECENCY_BOOST_WEIGHT` | No | `0.2` | Weight for recency in search ranking (0.0–1.0) |
 | `RECENCY_HALF_LIFE_DAYS` | No | `30.0` | Days for document relevance to decay to 50% |
 
@@ -467,7 +477,6 @@ S3_REGION=us-east-1
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `WEBHOOK_RENEWAL_CHECK_INTERVAL_SECONDS` | No | `3600` | How often to check and renew Google Drive webhooks |
 | `GOOGLE_MAX_AGE_DAYS` | No | `730` | Maximum age of documents to index |
 | `GOOGLE_DRIVE_MAX_DOWNLOAD_BYTES` | No | `52428800` | Maximum bytes downloaded for a single Drive file |
 | `GOOGLE_DRIVE_PARALLEL_USERS` | No | `3` | Number of Drive users processed concurrently during sync |

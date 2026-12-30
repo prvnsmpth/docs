@@ -25,7 +25,7 @@ A sub-agent can fail or stop with a partial result. When that happens, the assis
 
 ## Approvals and Connections
 
-Sub-agents follow the same rules as the assistant. If a sub-agent wants to run code, send an email, or use a write-capable connector action, you get the usual [approval prompt](/user-guide/ai-assistant#agent-tools). The prompt says the sub-agent is asking. The sub-agent waits until you answer. If you deny the request, it doesn't retry and says so in its report.
+Sub-agents follow the same rules as the assistant. If a sub-agent wants to change something in a connected app, you get the usual [approval prompt](/user-guide/ai-assistant#approvals). Auto-approve mode and actions you always allow apply to sub-agents too. The prompt says the sub-agent is asking. The sub-agent waits until you answer. If you deny the request, it doesn't retry and says so in its report.
 
 A sub-agent can also stop at a **Connection required** card when it needs you to sign in to an app. Connect, and it continues.
 

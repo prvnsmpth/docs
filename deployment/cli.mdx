@@ -64,7 +64,7 @@ The upgrade command:
 3. updates managed files such as `docker/docker-compose.yml`, `.env.example`, and `Caddyfile`;
 4. updates `OMNI_VERSION` in `.env` to the release image tag;
 5. warns about variables missing from `.env` and prompts you to append new values;
-6. warns about variables in your `.env` that no longer appear in `.env.example`;
+6. removes variables that the release dropped from `.env.example`, or comments them out if you changed their value;
 7. runs `docker compose pull` and `docker compose up -d --remove-orphans`;
 8. runs a doctor summary.
 
@@ -95,7 +95,9 @@ After a successful upgrade, the CLI records hashes for managed files in `.omni/m
 
 `.env.example` is the canonical template for a release. During upgrade, the CLI preserves your existing `.env` values, updates `OMNI_VERSION`, and prompts for variables that exist in the target `.env.example` but not in your `.env`.
 
-Missing variables are warnings, not hard errors, because not every variable is required in every deployment.
+Missing variables are warnings, not hard errors, because not every variable is required in every deployment. Variables you added yourself stay. Editing `.env` never needs `--force`.
+
+If `SEMANTIC_SEARCH_TIMEOUT_MS` is exactly `1000`, which used to be the default, the CLI raises it to the release's default.
 
 Preview env changes without upgrading:
 

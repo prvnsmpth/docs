@@ -37,6 +37,7 @@ The chart installs without any `--set` flags, but then the encryption key, salt 
 |------|--------|
 | Keep credentials out of values files | `encryption.existingSecret`, `postgresql.auth.existingSecret` |
 | Use your own Postgres (needs `pg_search` and `pgvector`) | `postgresql.enabled=false`, `externalDatabase.host`, `externalDatabase.existingSecret` |
+| Give the services their own login on your Postgres server | `databaseServiceLogin.enabled=true` (already on with the bundled Postgres) |
 | Use your own Redis | `redis.enabled=false`, `externalRedis.url` |
 | Turn on a connector | `connectors.<name>.enabled=true`, for example `connectors.slack.enabled=true` |
 | Run Docling for PDFs and office files | `docling.enabled=true` |
@@ -48,7 +49,7 @@ All connectors are off by default except web.
 
 ## Hardening
 
-Omni's services trust each other and don't authenticate calls between them. If you run Omni next to other workloads, turn on both options:
+The AI service, searcher and connector manager check who is calling them. If you run Omni next to other workloads, also turn on both of these options:
 
 ```bash
 helm upgrade omni oci://ghcr.io/getomnico/omni/charts/omni --version <release> --reset-then-reuse-values \

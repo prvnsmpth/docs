@@ -11,6 +11,12 @@
     "light": "/logo/omni-logo-dark-256.png",
     "dark": "/logo/omni-logo-256.png"
   },
+  "redirects": [
+    {
+      "source": "/admin/background-agents",
+      "destination": "/user-guide/scheduled-tasks"
+    }
+  ],
   "navigation": {
     "groups": [
       {
@@ -72,6 +78,7 @@
           "user-guide/chat-vs-search",
           "user-guide/ai-assistant",
           "user-guide/sub-agents",
+          "user-guide/scheduled-tasks",
           "user-guide/projects",
           "user-guide/search",
           "user-guide/access-control"
@@ -86,7 +93,6 @@
           "admin/email-provider",
           "admin/web-providers",
           "admin/memory",
-          "admin/background-agents",
           "admin/backup-restore",
           "admin/upgrades"
         ]

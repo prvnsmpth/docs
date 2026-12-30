@@ -112,10 +112,10 @@ On Omni Cloud, Omni starts a connector when someone adds a source for it. The so
 
 On a self-hosted install, you choose which connectors run:
 
-- **Docker Compose**: add the connector's name to `ENABLED_CONNECTORS` in `.env`, then run `docker compose up -d` again. For example, `ENABLED_CONNECTORS=google,slack,web`. The [Docker Compose guide](/deployment/docker-compose) lists every name.
+- **Docker Compose**: add the connector's name to `ENABLED_CONNECTORS` in `.env`, then run `docker compose -f docker/docker-compose.yml --env-file .env up -d` again. For example, `ENABLED_CONNECTORS=google,slack,web`. The [Docker Compose guide](/deployment/docker-compose) lists every name.
 - **Helm**: set `connectors.<name>.enabled: true` in your values file and upgrade the release.
 
-If you add a source for a connector that isn't running, the source shows **Not running** until you enable it. It syncs on its own once the connector starts.
+If you add a source for a connector that isn't running, the source shows **Not running** until you enable it. Apps with nothing to choose, such as Notion, Linear, GitHub and Slack, sync on their own once the connector starts. Apps where you pick what to sync, such as Google Drive or Confluence, stay paused until you click **Start syncing**.
 
 To leave connectors out of the list altogether, set `HIDDEN_CONNECTORS` on the web service to a comma-separated list of connector ids, such as `HIDDEN_CONNECTORS=filesystem`.
 

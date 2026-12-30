@@ -21,6 +21,8 @@ When you search, Omni:
    - You belong to one of the document's listed groups
 3. Returns only content you're authorized to view
 
+Postgres makes this check itself with row-level security, so a query that leaves out the filter still returns only what the person can read. On a database where Omni can't create the role this needs, the services apply the same condition in their own queries. See [Database Configuration](/deployment/configuration#database-configuration).
+
 The same permission filter applies to the AI assistant's `search` and `read_document` tools, and to citation previews. They can't retrieve or show any document you wouldn't see in Search. If you ask for a document you can't read, Omni reports it as not found.
 
 You have to be signed in to search or get AI answers. Omni doesn't serve any indexed content to anonymous requests.
@@ -40,6 +42,7 @@ Most connectors mirror a source's own access model. A few behaviors are worth ca
 | Source | Permission behavior |
 |--------|---------------------|
 | **Salesforce** | Document permissions mirror record ownership, role hierarchy (when *Grant Access Using Hierarchies* is enabled), sharing rules and manual shares, and org-wide defaults. Only active users with an email address receive grants, and only objects explicitly marked public-read are visible to everyone |
+| **Linear** | Access follows the teams and people an issue, project or document belongs to. See [Linear](/connectors/linear#security-considerations) |
 | **Windshift** | Personal source — each user's sync uses their own credential and indexed items are visible only to that user |
 | **Atlassian (Rovo MCP)** and **Salesforce** | Actions run with the authorizing user's own provider identity, not a shared service account, so they can only see and change what that user can |
 

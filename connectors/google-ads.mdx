@@ -28,7 +28,7 @@ Numeric performance metrics are fetched live by connector actions instead of bei
 2. You provide a Google Ads developer token and one or more customer IDs
 3. Omni sends you through Google's OAuth flow to authorize Ads API access
 4. The connector syncs configured account entities and checkpoints progress per customer/entity pair
-5. The AI assistant can run live GAQL and curated report actions when the source is allowed for the chat or agent
+5. The AI assistant can run live GAQL and curated report actions when the source is available to the chat
 
 <Note>
 The connector uses the Google Ads API. Your Google Ads developer token must have access to the customer accounts you configure.
@@ -101,7 +101,7 @@ The connector registers source-specific operators that work in Search and Chat o
 
 ### AI Assistant Actions
 
-When Google Ads actions are available to a chat or background agent, the assistant can:
+When Google Ads actions are available to a chat, the assistant can:
 
 - Run live GAQL queries
 - Export GAQL results as CSV or XLSX
@@ -141,7 +141,7 @@ Some actions return downloadable CSV/XLSX artifacts for deeper analysis.
 
 - **Credential storage**: Developer tokens and OAuth tokens are encrypted at rest in Omni
 - **OAuth scope**: The connector uses the Google Ads API scope `https://www.googleapis.com/auth/adwords`
-- **Action access**: Live report actions only run when the source and action are available to the current chat or agent
+- **Action access**: Live report actions only run when the source and action are available to the current chat
 - **Token rotation**: Reauthorize the source if access is revoked or expires
 
 ## What's Next

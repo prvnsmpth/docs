@@ -280,11 +280,22 @@ services:
       CONNECTOR_MANAGER_URL: ${CONNECTOR_MANAGER_URL}
       CONNECTOR_HOST_NAME: my-connector
       PORT: ${MY_CONNECTOR_PORT}
+      CONNECTOR_SECRET: ${MY_CONNECTOR_SECRET}
     networks:
       - omni-network
 ```
 
 Then add the port to `.env.example` and document the new profile name in the `ENABLED_CONNECTORS` comment.
+
+### Connector Secret
+
+The connector manager only accepts calls from a connector that sends its secret. Omni creates the secrets for its own connectors. For one you build, get it with this command, replacing `my-connector` with your connector's `name`, which can have letters, digits, `_` and `-`:
+
+```bash
+docker exec omni-connector-manager omni-connector-manager connector-secret my-connector
+```
+
+Set the value it prints as `CONNECTOR_SECRET` on your connector's container. The SDKs send it for you. It works only for that name, and gives the connector access to its own sources and, while a sync is running, their credentials.
 
 ### Registration with Connector Manager
 
